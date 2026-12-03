@@ -1,0 +1,124 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const related = (await getCollection('blog', ({ data }) => !data.draft))
+  .filter((p) => p.id !== post.id && p.data.category === post.data.category)
+  .slice(0, 3);
+
+const words = post.body?.split(/\s+/).length ?? 0;
+const minutes = Math.max(1, Math.round(words / 220));
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: post.data.title,
+  description: post.data.description,
+  image: post.data.heroImage ? new URL(post.data.heroImage, Astro.site).toString() : undefined,
+  datePublished: post.data.pubDate.toISOString(),
+  dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
+  author: { '@type': 'Person', name: post.data.author },
+  publisher: { '@type': 'Organization', name: 'mrsalih.top', url: 'https://mrsalih.top' },
+  mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).toString(),
+  articleSection: post.data.category,
+  keywords: post.data.tags.join(', '),
+};
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  image={post.data.heroImage}
+  type="article"
+  publishedTime={post.data.pubDate.toISOString()}
+>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <article class="wrap article">
+    <header class="article-head">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a> <span aria-hidden="true">/</span>
+        <a href={`/categories/${post.data.category.toLowerCase().replace(/\s+/g, '-')}/`}>{post.data.category}</a>
+      </nav>
+      <h1>{post.data.title}</h1>
+      <p class="standfirst">{post.data.description}</p>
+      <div class="byline">
+        <span>{post.data.author}</span>
+        <span aria-hidden="true">·</span>
+        <time datetime={post.data.pubDate.toISOString()}>
+          {post.data.pubDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
+        </time>
+        <span aria-hidden="true">·</span>
+        <span>{minutes} min read</span>
+        {post.data.generator === 'n8n' && <span class="gen-flag" title="Drafted with automation, reviewed before publishing">reviewed draft</span>}
+      </div>
+    </header>
+
+    {post.data.heroImage && (
+      <figure class="hero-fig">
+        <img src={post.data.heroImage} alt={post.data.heroAlt ?? ''} width="1200" height="675" />
+        {post.data.heroAlt && <figcaption>{post.data.heroAlt}</figcaption>}
+      </figure>
+    )}
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {post.data.tags.length > 0 && (
+      <footer class="article-foot">
+        <div class="tags" aria-label="Tags">
+          {post.data.tags.map((t) => (
+            <a href={`/tags/${t.toLowerCase().replace(/\s+/g, '-')}/`} class="tag">{t}</a>
+          ))}
+        </div>
+        {post.data.sources.length > 0 && (
+          <section class="sources">
+            <h2>Sources</h2>
+            <ol>
+              {post.data.sources.map((s) => (
+                <li><a href={s.url} rel="noopener nofollow" target="_blank">{s.title}</a></li>
+              ))}
+            </ol>
+          </section>
+        )}
+      </footer>
+    )}
+  </article>
+
+  {related.length > 0 && (
+    <div class="wrap">
+      <PostList limit={3} heading="Related" excludeId={post.id} />
+    </div>
+  )}
+</Base>
+
+<style>
+  .article { max-width: 760px; padding-top: 40px; }
+  .article-head { margin-bottom: 30px; }
+  .crumbs { font-size: 0.82rem; color: var(--muted); display: flex; gap: 6px; margin-bottom: 16px; }
+  .article-head h1 { font-size: clamp(1.75rem, 4.2vw, 2.6rem); line-height: 1.14; letter-spacing: -0.028em; margin: 0 0 14px; font-weight: 700; }
+  .standfirst { font-size: 1.09rem; color: var(--muted); margin: 0 0 18px; line-height: 1.5; }
+  .byline { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.84rem; color: var(--muted); font-variant-numeric: tabular-nums; align-items: center; }
+  .gen-flag { font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid var(--border); padding: 2px 7px; border-radius: 999px; }
+  .hero-fig { margin: 0 0 34px; }
+  .hero-fig img { border-radius: var(--radius); border: 1px solid var(--border); }
+  .hero-fig figcaption { font-size: 0.8rem; color: var(--muted); margin-top: 9px; }
+  .article-foot { margin-top: 44px; padding-top: 24px; border-top: 1px solid var(--border); }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  .tag { font-size: 0.78rem; border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; color: var(--muted); }
+  .tag:hover { border-color: var(--accent); color: var(--accent); }
+  .sources h2 { font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+  .sources ol { margin: 0; padding-left: 1.2em; font-size: 0.88rem; }
+  .sources li { margin-bottom: 6px; }
+  .sources a { color: var(--accent); }
+</style>

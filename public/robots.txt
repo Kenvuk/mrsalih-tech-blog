@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# No point indexing search result pages
+Disallow: /search
+
+Sitemap: https://mrsalih.top/sitemap-index.xml

@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="About" description="Who publishes mrsalih.top, and how the reporting is produced.">
+  <div class="wrap doc">
+    <h1>About</h1>
+    <p class="lede">An independent record of what is actually happening in technology.</p>
+
+    <p>
+      mrsalih.top covers artificial intelligence, software engineering, and the digital
+      shifts that change how people work. The aim is narrow and deliberate: explain what
+      happened, why it matters, and what to do about it — in language that does not
+      require a subscription to a research newsletter.
+    </p>
+
+    <h2>How articles are produced</h2>
+    <p>
+      Topics are discovered from public trend data. Sources are gathered and re-read
+      before a claim is written down. Drafts are produced with automation and then
+      reviewed by a person before publication — every automated article carries a
+      <em>reviewed draft</em> label and lists its sources at the foot of the page.
+    </p>
+    <p>
+      If a source cannot be verified, the claim does not ship. Corrections are published
+      rather than silently edited.
+    </p>
+
+    <h2>What this site does not do</h2>
+    <ul>
+      <li>No paywall.</li>
+      <li>No advertising network.</li>
+      <li>No third-party tracking scripts.</li>
+      <li>No invented quotes or fabricated sources. Ever.</li>
+    </ul>
+
+    <h2>Contact</h2>
+    <p>Corrections, tips, or complaints: <a href="/contact">get in touch</a>.</p>
+  </div>
+</Base>
+
+<style>
+  .doc { max-width: 720px; padding-top: 52px; }
+  .doc h1 { font-size: clamp(1.9rem, 4vw, 2.5rem); letter-spacing: -0.03em; margin: 0 0 10px; }
+  .doc > p.lede { color: var(--muted); margin: 0 0 30px; font-size: 1.05rem; }
+  .doc h2 { font-size: 1.15rem; margin: 2em 0 0.5em; }
+  .doc p { margin: 0 0 1em; }
+  .doc ul { padding-left: 1.2em; }
+  .doc li { margin-bottom: 0.4em; }
+  .doc a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+</style>

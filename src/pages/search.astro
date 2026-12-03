@@ -1,0 +1,132 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+// The index is generated at build time: static hosting, no search service,
+// no third-party script. ~4 KB per article of plain text.
+const index = posts.map((p) => ({
+  t: p.data.title,
+  d: p.data.description,
+  u: `/blog/${p.id}/`,
+  c: p.data.category,
+  g: p.data.tags.join(' '),
+  b: (p.body ?? '').replace(/```[\s\S]*?```/g, '').replace(/[#>*_`\[\]]/g, '').slice(0, 4000),
+}));
+---
+
+<Base title="Search" description="Search every article on mrsalih.top.">
+  <div class="wrap search-page">
+    <header class="page-head">
+      <h1>Search</h1>
+      <p>Find an article by title, topic or text.</p>
+    </header>
+
+    <input
+      id="q"
+      type="search"
+      placeholder="Try “AI agents” or “Cloudflare”"
+      autocomplete="off"
+      aria-label="Search articles"
+      autofocus
+    />
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <ul id="results" class="results"></ul>
+  </div>
+
+  <script type="application/json" id="idx" set:html={JSON.stringify(index)} />
+
+  <script>
+    const raw = document.getElementById('idx')!.textContent ?? '[]';
+    const data = JSON.parse(raw) as Array<{ t: string; d: string; u: string; c: string; g: string; b: string }>;
+    const q = document.getElementById('q') as HTMLInputElement;
+    const out = document.getElementById('results') as HTMLUListElement;
+    const status = document.getElementById('status') as HTMLElement;
+
+    const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ');
+
+    function score(item: (typeof data)[number], terms: string[]): number {
+      const title = norm(item.t);
+      const desc = norm(item.d);
+      const tags = norm(item.g);
+      const body = norm(item.b);
+      let s = 0;
+      for (const term of terms) {
+        if (!term) continue;
+        let hit = 0;
+        if (title.includes(term)) hit += 12;
+        if (tags.includes(term)) hit += 6;
+        if (desc.includes(term)) hit += 4;
+        if (body.includes(term)) hit += 1;
+        if (hit === 0) return 0; // every term must appear somewhere
+        s += hit;
+      }
+      return s;
+    }
+
+    function render(terms: string[]) {
+      out.innerHTML = '';
+      if (!terms.length) { status.textContent = ''; return; }
+      const hits = data
+        .map((item) => ({ item, s: score(item, terms) }))
+        .filter((h) => h.s > 0)
+        .sort((a, b) => b.s - a.s)
+        .slice(0, 30);
+
+      status.textContent = hits.length
+        ? `${hits.length} result${hits.length === 1 ? '' : 's'}`
+        : 'No articles matched.';
+
+      for (const { item } of hits) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = item.u;
+        const h = document.createElement('h2');
+        h.textContent = item.t;
+        const p = document.createElement('p');
+        p.textContent = item.d;
+        const meta = document.createElement('span');
+        meta.className = 'res-meta';
+        meta.textContent = item.c;
+        a.append(meta, h, p);
+        li.append(a);
+        out.append(li);
+      }
+    }
+
+    const params = new URLSearchParams(location.search);
+    if (params.get('q')) {
+      q.value = params.get('q')!;
+      render(norm(q.value).split(/\s+/).filter(Boolean));
+    }
+    q.addEventListener('input', () => {
+      const terms = norm(q.value).split(/\s+/).filter(Boolean);
+      render(terms);
+      const u = new URL(location.href);
+      if (q.value) u.searchParams.set('q', q.value); else u.searchParams.delete('q');
+      history.replaceState(null, '', u);
+    });
+  </script>
+</Base>
+
+<style>
+  .search-page { max-width: 760px; }
+  .page-head { padding: 52px 0 24px; }
+  .page-head h1 { font-size: clamp(1.9rem, 4vw, 2.5rem); letter-spacing: -0.03em; margin: 0 0 8px; }
+  .page-head p { margin: 0; color: var(--muted); }
+  #q {
+    width: 100%; padding: 14px 16px; font-size: 1rem; font-family: inherit;
+    background: var(--surface); color: var(--fg);
+    border: 1px solid var(--border); border-radius: var(--radius);
+  }
+  #q:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  .status { font-size: 0.84rem; color: var(--muted); margin: 12px 0 0; min-height: 1.2em; }
+  .results { list-style: none; margin: 18px 0 0; padding: 0; }
+  .results li { border-bottom: 1px solid var(--border); }
+  .results a { display: block; padding: 16px 2px; }
+  .results h2 { font-size: 1.05rem; margin: 4px 0 5px; line-height: 1.35; }
+  .results p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+  .res-meta { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+</style>

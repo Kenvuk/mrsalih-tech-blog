@@ -1,0 +1,45 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const posts = await getCollection('blog', ({ data }) => !data.draft);
+const counts = new Map<string, { name: string; n: number }>();
+for (const p of posts) {
+  const slug = p.data.category.toLowerCase().replace(/\s+/g, '-');
+  const cur = counts.get(slug) ?? { name: p.data.category, n: 0 };
+  cur.n += 1;
+  counts.set(slug, cur);
+}
+const cats = [...counts].sort((a, b) => b[1].n - a[1].n);
+---
+
+<Base title="Categories" description="Browse mrsalih.top by topic.">
+  <div class="wrap">
+    <header class="page-head">
+      <h1>Categories</h1>
+      <p>Browse by topic.</p>
+    </header>
+    <ul class="cat-list">
+      {cats.map(([slug, c]) => (
+        <li>
+          <a href={`/categories/${slug}/`}>
+            <span>{c.name}</span>
+            <span class="count">{c.n}</span>
+          </a>
+        </li>
+      ))}
+      {cats.length === 0 && <li class="none">No categories yet.</li>}
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .page-head { padding: 52px 0 26px; }
+  .page-head h1 { font-size: clamp(1.9rem, 4vw, 2.5rem); letter-spacing: -0.03em; margin: 0 0 8px; }
+  .page-head p { margin: 0; color: var(--muted); }
+  .cat-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+  .cat-list li { border-bottom: 1px solid var(--border); }
+  .cat-list a { display: flex; justify-content: space-between; padding: 16px 2px; font-size: 1.02rem; }
+  .count { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+  .none { padding: 16px 2px; color: var(--muted); }
+</style>

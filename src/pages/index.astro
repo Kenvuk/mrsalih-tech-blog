@@ -1,0 +1,108 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { getCollection } from 'astro:content';
+
+const all = await getCollection('blog', ({ data }) => !data.draft);
+const posts = all.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const feature = posts[0];
+const rest = posts.slice(1);
+
+const latest = posts.slice(0, 4);
+---
+
+<Base
+  title="mrsalih.top — technology, AI and digital trends"
+  description="Independent reporting on technology, artificial intelligence, and the digital trends shaping how we work and live."
+>
+  <div class="wrap">
+    <section class="hero">
+      <p class="kicker">Independent technology reporting</p>
+      <h1>Technology, explained<br /><span class="dim">without the hype.</span></h1>
+      <p class="lede">
+        Clear reporting on AI, software, and the digital shifts that actually change how
+        people work — sourced, verified, and written to be understood.
+      </p>
+    </section>
+
+    {feature ? (
+      <section class="feature">
+        <a href={`/blog/${feature.id}/`} class="feature-link">
+          {feature.data.heroImage && (
+            <div class="feature-media">
+              <img src={feature.data.heroImage} alt={feature.data.heroAlt ?? ''} width="1200" height="675" />
+            </div>
+          )}
+          <div class="feature-body">
+            <span class="chip">{feature.data.category}</span>
+            <h2>{feature.data.title}</h2>
+            <p>{feature.data.description}</p>
+            <span class="meta">
+              <time datetime={feature.data.pubDate.toISOString()}>
+                {feature.data.pubDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
+              </time>
+              <span aria-hidden="true">·</span>
+              <span>{feature.data.author}</span>
+            </span>
+          </div>
+        </a>
+      </section>
+    ) : (
+      <section class="empty">
+        <h2>No articles yet</h2>
+        <p>Content pulled from <code>src/content/blog</code>. Add a Markdown file to publish.</p>
+      </section>
+    )}
+
+    {rest.length > 0 && <PostList limit={6} heading="Also worth reading" excludeId={feature?.id} />}
+
+    <section class="pitch">
+      <h2>What this is</h2>
+      <div class="pitch-grid">
+        <div>
+          <h3>Sourced, not scraped</h3>
+          <p>Every claim links to where it came from. If a source can't be verified, the claim doesn't ship.</p>
+        </div>
+        <div>
+          <h3>Human-reviewed</h3>
+          <p>Articles are drafted with automation and published only after a person has read them.</p>
+        </div>
+        <div>
+          <h3>No paywall, no tracking</h3>
+          <p>Static pages, no ad network, no third-party analytics snitches. Just the article.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .hero { padding: 62px 0 34px; max-width: 40ch; }
+  .kicker { font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); margin: 0 0 16px; font-weight: 640; }
+  .hero h1 { font-size: clamp(2.1rem, 5.6vw, 3.35rem); line-height: 1.07; letter-spacing: -0.035em; margin: 0; font-weight: 700; }
+  .dim { color: var(--muted); }
+  .lede { margin: 22px 0 0; color: var(--muted); font-size: 1.05rem; max-width: 52ch; }
+
+  .feature { margin-top: 26px; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--surface); }
+  .feature-link { display: grid; grid-template-columns: 1.15fr 1fr; text-decoration: none; }
+  .feature-media { aspect-ratio: 16 / 10; overflow: hidden; background: var(--border); }
+  .feature-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+  .feature-link:hover .feature-media img { transform: scale(1.03); }
+  .feature-body { padding: 30px 32px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+  .chip { align-self: flex-start; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); background: var(--accent-dim); padding: 4px 9px; border-radius: 999px; font-weight: 640; }
+  .feature-body h2 { margin: 0; font-size: clamp(1.35rem, 2.5vw, 1.85rem); line-height: 1.2; letter-spacing: -0.022em; }
+  .feature-body p { margin: 0; color: var(--muted); font-size: 0.97rem; }
+  .meta { display: flex; gap: 8px; font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  @media (max-width: 780px) { .feature-link { grid-template-columns: 1fr; } .feature-body { padding: 22px; } }
+
+  .empty { margin-top: 30px; border: 1px dashed var(--border); border-radius: var(--radius); padding: 34px; text-align: center; }
+  .empty h2 { margin: 0 0 8px; font-size: 1.1rem; }
+  .empty p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+  .empty code { font-family: var(--font-mono); font-size: 0.85em; }
+
+  .pitch { margin-top: 72px; border-top: 1px solid var(--border); padding-top: 40px; }
+  .pitch h2 { font-size: 1.12rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 26px; font-weight: 620; }
+  .pitch-grid { display: grid; gap: 30px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .pitch-grid h3 { margin: 0 0 8px; font-size: 1rem; }
+  .pitch-grid p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+</style>

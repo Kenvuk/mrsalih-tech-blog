@@ -1,0 +1,145 @@
+# Pages CMS configuration — https://pagescms.org
+#
+# This file is the contract for the browser-based editor. Every field here
+# maps 1:1 onto a field in src/content.config.ts. If you add a field to one,
+# add it to the other, or the CMS will silently drop data on save.
+#
+# Editors: log in at app.pagescms.org, connect this repository, and the
+# "Articles" collection below appears as a form.
+
+content:
+  - name: articles
+    label: Articles
+    type: collection
+    path: src/content/blog
+    # New articles get a dated filename so the folder sorts chronologically
+    # and two writers can never collide on "article-copy.md".
+    filename:
+      template: '{year}-{month}-{day}-{primary}.md'
+      fields:
+        primary: title
+    view:
+      fields: [title, category, pubDate, draft, generator]
+      sort: [pubDate, title]
+      default:
+        sort: pubDate
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+        description: Max 120 characters. This becomes the page's H1 and its <title> tag.
+
+      - name: description
+        label: Summary
+        type: text
+        required: true
+        description: Max 200 characters. Used for meta description, cards and social previews.
+
+      - name: pubDate
+        label: Published on
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+
+      - name: updatedDate
+        label: Updated on
+        type: date
+        required: false
+        options:
+          format: yyyy-MM-dd
+
+      - name: draft
+        label: Draft
+        type: boolean
+        default: false
+        description: Drafts are excluded from the site, the sitemap and RSS.
+
+      - name: category
+        label: Category
+        type: string
+        required: true
+        default: Technology
+        description: One category per article. Values become /categories/<slug>/ pages.
+
+      - name: tags
+        label: Tags
+        type: list
+        required: false
+        field:
+          type: string
+        description: Free-form keywords. Each becomes a /tags/<slug>/ page.
+
+      - name: heroImage
+        label: Featured image
+        type: image
+        required: false
+        options:
+          paths:
+            media: public/images
+          extensions: [jpg, jpeg, png, webp, svg]
+        description: >-
+          Path under /images. Use a 16:9 image at 1200x675 or larger.
+
+      - name: heroAlt
+        label: Image description
+        type: string
+        required: false
+        description: Describes the image for screen readers and search engines.
+
+      - name: author
+        label: Author
+        type: string
+        default: Salih Howto
+
+      - name: generator
+        label: Produced by
+        type: select
+        default: human
+        options:
+          values:
+            - value: human
+              label: Human
+            - value: n8n
+              label: Automation (reviewed)
+        description: >-
+          Automation-produced articles display a "reviewed draft" label. Do not
+          change this to hide the label — it exists so readers can see provenance.
+
+      - name: sources
+        label: Sources
+        type: object
+        list: true
+        required: false
+        fields:
+          - name: title
+            label: Source title
+            type: string
+            required: true
+          - name: url
+            label: Source URL
+            type: string
+            required: true
+            pattern: '^https?://.+'
+        description: >-
+          Required for automated articles. Rendered at the foot of the page.
+
+      - name: topicKey
+        label: Topic key
+        type: string
+        required: false
+        description: >-
+          Internal. A stable slug the automation uses to avoid regenerating the
+          same topic. Do not edit by hand unless you are deliberately re-queuing
+          a topic.
+
+      - name: body
+        label: Article body
+        type: rich-text
+        options:
+          format: markdown
+          media: public/images
+        description: >-
+          Markdown. Do not paste raw HTML — the renderer strips it for safety.

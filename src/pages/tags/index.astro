@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const posts = await getCollection('blog', ({ data }) => !data.draft);
+const counts = new Map<string, { name: string; n: number }>();
+for (const p of posts) {
+  for (const t of p.data.tags) {
+    const slug = t.toLowerCase().replace(/\s+/g, '-');
+    const cur = counts.get(slug) ?? { name: t, n: 0 };
+    cur.n += 1;
+    counts.set(slug, cur);
+  }
+}
+const tags = [...counts].sort((a, b) => b[1].n - a[1].n);
+---
+
+<Base title="Tags" description="Every tag used on mrsalih.top.">
+  <div class="wrap">
+    <header class="page-head">
+      <h1>Tags</h1>
+      <p>Every topic mentioned across the publication.</p>
+    </header>
+    <ul class="tag-cloud">
+      {tags.map(([slug, t]) => (
+        <li><a href={`/tags/${slug}/`}>{t.name} <span class="count">{t.n}</span></a></li>
+      ))}
+      {tags.length === 0 && <li class="none">No tags yet.</li>}
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .page-head { padding: 52px 0 26px; }
+  .page-head h1 { font-size: clamp(1.9rem, 4vw, 2.5rem); letter-spacing: -0.03em; margin: 0 0 8px; }
+  .page-head p { margin: 0; color: var(--muted); }
+  .tag-cloud { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .tag-cloud a { display: inline-flex; gap: 7px; align-items: baseline; border: 1px solid var(--border); padding: 7px 13px; border-radius: 999px; font-size: 0.9rem; }
+  .tag-cloud a:hover { border-color: var(--accent); }
+  .count { color: var(--muted); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+  .none { color: var(--muted); }
+</style>
