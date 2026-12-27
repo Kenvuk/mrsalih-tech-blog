@@ -1,0 +1,133 @@
+---
+/**
+ * Cover — deterministic neon-abstract artwork.
+ *
+ * Every article gets its own generated image: same seed always renders the same
+ * composition, no network request, no stock photo, no licence to clear. Four
+ * pattern families (strata / bloom / lattice / waveform) × category palette.
+ */
+interface Props {
+  seed: string;
+  category?: string;
+  alt?: string;
+  eager?: boolean;
+  class?: string;
+}
+const { seed, category = '', alt, eager = false, class: className } = Astro.props;
+
+const fnv = (s: string) => {
+  let x = 2166136261;
+  for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); }
+  x ^= x >>> 15; x = Math.imul(x, 2246822507); x ^= x >>> 13;
+  return x >>> 0;
+};
+const rnd = (n: number, i: number) => {
+  let x = Math.imul(n ^ (i * 374761393), 668265263); x ^= x >>> 13;
+  x = Math.imul(x, 1274126177); return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+};
+
+const c = category.toLowerCase();
+let a = '#c8ff3d', b = '#46e6ff';
+if (/relat|love|dating|people|psych|sex|family/.test(c)) { a = '#ff4d9d'; b = '#ffb86b'; }
+else if (/web|tech|software|cloud|dev|code/.test(c)) { a = '#46e6ff'; b = '#8f5bff'; }
+else if (/security|policy|privacy|law|business/.test(c)) { a = '#c8ff3d'; b = '#ff4d9d'; }
+else if (/ai|model|agent|machine|robot/.test(c)) { a = '#c8ff3d'; b = '#46e6ff'; }
+
+const n = fnv(seed + '|' + category);
+const variant = n % 4;
+const id = 'k' + (n % 99991).toString(36);
+const R = (i: number) => rnd(n, i);
+
+let shapes = '';
+
+if (variant === 0) {
+  // strata — skewed neon bands
+  for (let i = 0; i < 7; i++) {
+    const y = 60 + i * 86 + R(i) * 26;
+    const h = 8 + R(i + 20) * 34;
+    const w = 520 + R(i + 40) * 760;
+    const x = R(i + 60) * 420 - 60;
+    const col = i % 3 === 1 ? b : a;
+    shapes += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(h / 2).toFixed(1)}" fill="${col}" opacity="${(0.1 + R(i + 80) * 0.55).toFixed(2)}" transform="skewY(-9)"/>`;
+  }
+  const bx = 120 + R(7) * 420;
+  shapes += `<rect x="${bx.toFixed(1)}" y="${(300 + R(8) * 90).toFixed(1)}" width="${(700 + R(9) * 300).toFixed(1)}" height="16" rx="8" fill="url(#${id}l)" transform="skewY(-9)"/>`;
+} else if (variant === 1) {
+  // bloom — orbital rings around a bright centre
+  const cx = 420 + R(1) * 380, cy = 260 + R(2) * 170;
+  shapes += `<circle cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="330" fill="url(#${id}ga)" opacity=".9"/>`;
+  for (let i = 0; i < 9; i++) {
+    const rx = 90 + i * 56 + R(i + 10) * 20;
+    const ry = rx * (0.42 + R(i + 30) * 0.5);
+    const col = i % 2 ? b : a;
+    shapes += `<ellipse cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" rx="${rx.toFixed(0)}" ry="${ry.toFixed(0)}" fill="none" stroke="${col}" stroke-width="${i % 3 === 0 ? 2.2 : 1.2}" opacity="${(0.72 - i * 0.062).toFixed(2)}" transform="rotate(${(-26 + i * 7 + R(i + 50) * 8).toFixed(1)} ${cx.toFixed(0)} ${cy.toFixed(0)})"/>`;
+  }
+  shapes += `<circle cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="15" fill="${a}"/><circle cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="44" fill="none" stroke="${b}" stroke-width="2" stroke-dasharray="4 9" opacity=".85"/>`;
+} else if (variant === 2) {
+  // lattice — grid carved into a circular window
+  const cx = 480 + R(1) * 260, cy = 330 + R(2) * 40, rad = 268 + R(3) * 34;
+  shapes += `<clipPath id="${id}clip"><circle cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="${rad.toFixed(0)}"/></clipPath>`;
+  shapes += `<circle cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="${(rad + 70).toFixed(0)}" fill="url(#${id}ga)" opacity=".8"/>`;
+  let g = '';
+  for (let x = cx - rad; x <= cx + rad; x += 44) g += `<line x1="${x.toFixed(0)}" y1="${(cy - rad).toFixed(0)}" x2="${x.toFixed(0)}" y2="${(cy + rad).toFixed(0)}" stroke="${a}" stroke-width="1.2" opacity=".42"/>`;
+  for (let y = cy - rad; y <= cy + rad; y += 44) g += `<line x1="${(cx - rad).toFixed(0)}" y1="${y.toFixed(0)}" x2="${(cx + rad).toFixed(0)}" y2="${y.toFixed(0)}" stroke="${b}" stroke-width="1.2" opacity=".3"/>`;
+  shapes += `<g clip-path="url(#${id}clip)">${g}</g>`;
+  shapes += `<circle cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="${rad.toFixed(0)}" fill="none" stroke="${a}" stroke-width="2.4" opacity=".9"/>`;
+  const ang = R(6) * 60 - 30, len = 520;
+  shapes += `<line x1="${(cx - len / 2).toFixed(0)}" y1="${cy.toFixed(0)}" x2="${(cx + len / 2).toFixed(0)}" y2="${cy.toFixed(0)}" stroke="url(#${id}l)" stroke-width="10" stroke-linecap="round" transform="rotate(${ang.toFixed(1)} ${cx.toFixed(0)} ${cy.toFixed(0)})" opacity=".85"/>`;
+} else {
+  // waveform — mirrored neon bars
+  const phase = R(1) * 6.283, freq = 0.16 + R(2) * 0.12, mid = 356;
+  for (let i = 0; i < 44; i++) {
+    const x = 36 + i * 26;
+    const amp = (Math.sin(i * freq + phase) * 0.5 + 0.5) * (120 + R(i + 12) * 150) + 18;
+    const col = i % 4 === 0 ? b : a;
+    shapes += `<rect x="${x}" y="${(mid - amp).toFixed(1)}" width="12" height="${(amp * 2).toFixed(1)}" rx="6" fill="${col}" opacity="${(0.34 + R(i + 30) * 0.5).toFixed(2)}"/>`;
+  }
+  shapes += `<rect x="0" y="${mid - 1}" width="1200" height="2" fill="url(#${id}l)" opacity=".55"/>`;
+}
+
+const altText = alt ?? 'Abstract neon artwork';
+---
+
+<svg
+  class={className}
+  viewBox="0 0 1200 675"
+  width="1200"
+  height="675"
+  preserveAspectRatio="xMidYMid slice"
+  role={alt ? 'img' : 'presentation'}
+  aria-label={alt ?? undefined}
+  aria-hidden={alt ? undefined : 'true'}
+  data-eager={eager ? 'true' : undefined}
+>
+  <defs>
+    <linearGradient id={`${id}bg`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d0a1a" />
+      <stop offset="0.55" stop-color="#070610" />
+      <stop offset="1" stop-color="#04030a" />
+    </linearGradient>
+    <radialGradient id={`${id}ga`} cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color={a} stop-opacity="0.5" />
+      <stop offset="1" stop-color={a} stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id={`${id}gb`} cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color={b} stop-opacity="0.42" />
+      <stop offset="1" stop-color={b} stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id={`${id}l`} x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color={a} />
+      <stop offset="1" stop-color={b} />
+    </linearGradient>
+    <radialGradient id={`${id}v`} cx="50%" cy="46%" r="72%">
+      <stop offset="0.55" stop-color="#000" stop-opacity="0" />
+      <stop offset="1" stop-color="#000" stop-opacity="0.72" />
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="675" fill={`url(#${id}bg)`} />
+  <circle cx={String(1000 - R(4) * 220)} cy={String(90 + R(5) * 120)} r="470" fill={`url(#${id}gb)`} />
+  <circle cx={String(190 + R(6) * 180)} cy={String(600 - R(7) * 120)} r="430" fill={`url(#${id}ga)`} />
+  <g set:html={shapes} />
+  <rect width="1200" height="675" fill={`url(#${id}v)`} />
+</svg>

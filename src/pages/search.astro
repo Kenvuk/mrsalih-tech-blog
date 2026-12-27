@@ -110,23 +110,3 @@ const index = posts.map((p) => ({
     });
   </script>
 </Base>
-
-<style>
-  .search-page { max-width: 760px; }
-  .page-head { padding: 52px 0 24px; }
-  .page-head h1 { font-size: clamp(1.9rem, 4vw, 2.5rem); letter-spacing: -0.03em; margin: 0 0 8px; }
-  .page-head p { margin: 0; color: var(--muted); }
-  #q {
-    width: 100%; padding: 14px 16px; font-size: 1rem; font-family: inherit;
-    background: var(--surface); color: var(--fg);
-    border: 1px solid var(--border); border-radius: var(--radius);
-  }
-  #q:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
-  .status { font-size: 0.84rem; color: var(--muted); margin: 12px 0 0; min-height: 1.2em; }
-  .results { list-style: none; margin: 18px 0 0; padding: 0; }
-  .results li { border-bottom: 1px solid var(--border); }
-  .results a { display: block; padding: 16px 2px; }
-  .results h2 { font-size: 1.05rem; margin: 4px 0 5px; line-height: 1.35; }
-  .results p { margin: 0; font-size: 0.9rem; color: var(--muted); }
-  .res-meta { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
-</style>
