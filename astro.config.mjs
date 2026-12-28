@@ -8,13 +8,13 @@ export default defineConfig({
   output: 'static',
   i18n: {
     defaultLocale: 'en',
-    locales: ['en', 'ar', 'fr', 'ja', 'bg', 'ru', 'la'],
+    locales: ['en', 'ar', 'fr', 'ja', 'bg', 'ru', 'es'],
   },
   integrations: [
     sitemap({
       i18n: {
         defaultLocale: 'en',
-        locales: { en: 'en', ar: 'ar', fr: 'fr', ja: 'ja', bg: 'bg', ru: 'ru', la: 'la' },
+        locales: { en: 'en', ar: 'ar', fr: 'fr', ja: 'ja', bg: 'bg', ru: 'ru', es: 'es' },
       },
     }),
   ],
