@@ -23,8 +23,8 @@ import Base from '../layouts/Base.astro';
     <h2>What this website collects</h2>
     <p>
       This is a static website. There are no accounts, no advertising cookies, and no
-      third-party analytics or tracking scripts. Pages are plain HTML served from a content
-      delivery network.
+      cross-site tracking. Pages are plain HTML served from a content delivery network, and
+      page views are counted in aggregate without cookies (see below).
     </p>
     <ul>
       <li>
@@ -36,6 +36,12 @@ import Base from '../layouts/Base.astro';
         <strong>Search queries.</strong> The search feature runs entirely inside your
         browser. Your query is never sent to a server; it appears in the page URL only so
         that results can be shared or bookmarked.
+      </li>
+      <li>
+        <strong>Aggregate analytics.</strong> Page views, referrer domains, country, browser and
+        device type are counted by Cloudflare Web Analytics. It does not set cookies, does not
+        fingerprint your device and does not build a profile or link visits across other sites.
+        The counts are aggregated; no individual visitor record is kept.
       </li>
       <li>
         <strong>Reader preferences.</strong> If the site offers to continue an article you
