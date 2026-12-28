@@ -32,6 +32,22 @@ const desks = [...counts].map(([slug, v]) => ({ slug, ...v })).sort((a, b) => b.
   description="Independent reporting on AI, relationships and the technology reshaping how we work and live."
 >
   <div class="wrap front">
+    <a id="resume" class="resume glass" hidden></a>
+    <script is:inline>
+      (() => {
+        try {
+          const raw = localStorage.getItem('mrsalih:read');
+          if (!raw) return;
+          const s = JSON.parse(raw);
+          const el = document.getElementById('resume');
+          if (!el || !s || !s.u || s.u === location.pathname || Date.now() - (s.ts || 0) > 1000 * 60 * 60 * 24 * 30) return;
+          el.hidden = false;
+          el.href = s.u;
+          el.innerHTML = '<span class="resume-k">Continue reading</span><span class="resume-t"></span><span class="resume-x" aria-hidden="true">→</span>';
+          el.querySelector('.resume-t').textContent = s.t || 'Your last article';
+        } catch (e) {}
+      })();
+    </script>
     <div class="front-strip rise">
       <span class="kicker">Independent</span>
       <span class="strip-items">AI <i>/</i> Relationships <i>/</i> Technology</span>

@@ -38,6 +38,13 @@ const blog = defineCollection({
       .default([]),
     // Prevents the same topic being regenerated forever.
     topicKey: z.string().optional(),
+    // Structured extras (all optional) — summary box, FAQ accordion + FAQPage
+    // structured data for answer engines, and disclosed affiliate links.
+    tldr: z.array(z.string()).default([]),
+    faq: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
+    affiliate: z
+      .array(z.object({ label: z.string(), url: z.string().url(), note: z.string().optional() }))
+      .default([]),
   }),
 });
 

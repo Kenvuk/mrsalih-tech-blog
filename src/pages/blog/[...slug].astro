@@ -21,6 +21,9 @@ const related = (await getCollection('blog', ({ data }) => !data.draft))
 const words = post.body?.split(/\s+/).length ?? 0;
 const minutes = Math.max(1, Math.round(words / 220));
 const isPlaceholder = (src?: string) => !src || src.includes('sample-hero');
+const faq = post.data.faq ?? [];
+const tldr = post.data.tldr ?? [];
+const affiliate = post.data.affiliate ?? [];
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -35,7 +38,24 @@ const jsonLd = {
   mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).toString(),
   articleSection: post.data.category,
   keywords: post.data.tags.join(', '),
+  wordCount: words,
+  timeRequired: `PT${minutes}M`,
+  isAccessibleForFree: true,
+  inLanguage: 'en',
+  speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.tldr', '.article-head h1', '.standfirst'] },
 };
+
+const faqLd = faq.length
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faq.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    }
+  : null;
 ---
 
 <Base
@@ -46,8 +66,9 @@ const jsonLd = {
   publishedTime={post.data.pubDate.toISOString()}
 >
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  {faqLd && <script type="application/ld+json" set:html={JSON.stringify(faqLd)} />}
 
-  <article class="wrap article">
+  <article class="wrap article" id="article">
     <header class="article-head rise">
       <nav class="crumbs" aria-label="Breadcrumb">
         <a href="/">Home</a> <span aria-hidden="true">/</span>
@@ -64,6 +85,14 @@ const jsonLd = {
         </time>
         <span aria-hidden="true">·</span>
         <span>{minutes} min read</span>
+        <span aria-hidden="true">·</span>
+        <span>{words.toLocaleString('en-GB')} words</span>
+        {post.data.sources.length > 0 && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>{post.data.sources.length} source{post.data.sources.length === 1 ? '' : 's'}</span>
+          </>
+        )}
         {post.data.generator === 'n8n' && (
           <span class="gen-flag" title="Drafted with automation, reviewed before publishing">reviewed draft</span>
         )}
@@ -71,7 +100,7 @@ const jsonLd = {
     </header>
 
     <figure class="hero-fig rise rise-2">
-      <div class="hero-frame">
+      <div class="hero-frame tilt">
         {isPlaceholder(post.data.heroImage) ? (
           <Cover seed={`${post.id}:hero`} category={post.data.category} alt={post.data.heroAlt} eager />
         ) : (
@@ -81,9 +110,51 @@ const jsonLd = {
       {post.data.heroAlt && <figcaption>{post.data.heroAlt}</figcaption>}
     </figure>
 
-    <div class="prose">
+    {tldr.length > 0 && (
+      <aside class="tldr glass" aria-labelledby="tldr-title">
+        <h2 id="tldr-title">The short version</h2>
+        <ol>
+          {tldr.map((t) => <li>{t}</li>)}
+        </ol>
+      </aside>
+    )}
+
+    <div class="prose" id="prose">
       <Content />
     </div>
+
+    {affiliate.length > 0 && (
+      <aside class="affiliate" aria-label="Affiliate links">
+        <h2>Tools mentioned</h2>
+        <div class="affiliate-list">
+          {affiliate.map((a) => (
+            <a class="affiliate-card" href={a.url} rel="sponsored noopener nofollow" target="_blank">
+              <span class="affiliate-label">{a.label}</span>
+              {a.note && <span class="affiliate-note">{a.note}</span>}
+              <span class="affiliate-arrow" aria-hidden="true">→</span>
+            </a>
+          ))}
+        </div>
+        <p class="affiliate-disclosure">
+          Disclosure: some links above are affiliate links. If you buy through them this site may earn a
+          commission at no extra cost to you. It never changes what gets covered or how it is rated.
+        </p>
+      </aside>
+    )}
+
+    {faq.length > 0 && (
+      <section class="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">Questions readers ask</h2>
+        <div class="faq-list">
+          {faq.map((f) => (
+            <details class="faq-item">
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    )}
 
     {(post.data.tags.length > 0 || post.data.sources.length > 0) && (
       <footer class="article-foot">
@@ -108,9 +179,78 @@ const jsonLd = {
     )}
   </article>
 
+  <nav class="rail-nav" id="rail-nav" aria-label="Sections in this article"></nav>
+
   {related.length > 0 && (
     <div class="wrap">
       <PostList limit={3} heading="Related" excludeId={post.id} />
     </div>
   )}
 </Base>
+
+<script>
+  // ── section rail: one dot per H2, highlights the section you are reading ──
+  const prose = document.getElementById('prose');
+  const rail = document.getElementById('rail-nav');
+  if (prose && rail) {
+    const heads = Array.from(prose.querySelectorAll('h2'));
+    const links: HTMLAnchorElement[] = [];
+    heads.forEach((h, i) => {
+      const id = h.id || `sec-${i + 1}`;
+      h.id = id;
+      const a = document.createElement('a');
+      a.href = `#${id}`;
+      a.setAttribute('aria-label', h.textContent?.trim() ?? `Section ${i + 1}`);
+      a.innerHTML = '<span class="rail-dot"></span><span class="rail-label"></span>';
+      a.querySelector('.rail-label')!.textContent = h.textContent?.trim() ?? '';
+      rail.appendChild(a);
+      links.push(a);
+    });
+    if (heads.length > 1) {
+      rail.classList.add('on');
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            const idx = heads.indexOf(e.target as HTMLHeadingElement);
+            links.forEach((l, j) => l.classList.toggle('active', j === idx));
+          }
+        },
+        { rootMargin: '-15% 0px -70% 0px', threshold: 0 }
+      );
+      heads.forEach((h) => io.observe(h));
+      links[0]?.classList.add('active');
+    }
+  }
+
+  // ── "continue reading": remember this article for the next visit (device only) ──
+  const titleEl = document.querySelector('.article-head h1');
+  let saveTimer = 0;
+  const save = () => {
+    if (saveTimer || window.scrollY < 400) return;
+    saveTimer = window.setTimeout(() => {
+      saveTimer = 0;
+      try {
+        localStorage.setItem(
+          'mrsalih:read',
+          JSON.stringify({ u: location.pathname, t: titleEl?.textContent?.trim() ?? document.title, ts: Date.now() })
+        );
+      } catch {}
+    }, 600);
+  };
+  window.addEventListener('scroll', save, { passive: true });
+
+  // ── pointer tilt on the cover (fine pointers only) ──
+  const tilt = document.querySelector('.hero-frame.tilt') as HTMLElement | null;
+  if (tilt && matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    tilt.addEventListener('pointermove', (e) => {
+      const r = tilt.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      tilt.style.transform = `perspective(1100px) rotateX(${(py * -4).toFixed(2)}deg) rotateY(${(px * 5).toFixed(2)}deg)`;
+    });
+    tilt.addEventListener('pointerleave', () => {
+      tilt.style.transform = '';
+    });
+  }
+</script>

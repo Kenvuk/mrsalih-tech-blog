@@ -135,6 +135,53 @@ content:
           same topic. Do not edit by hand unless you are deliberately re-queuing
           a topic.
 
+      - name: tldr
+        label: TL;DR (key points)
+        type: string
+        list: true
+        required: false
+        description: >-
+          Three to five one-sentence takeaways. Rendered as a summary box and
+          exposed to answer engines.
+
+      - name: faq
+        label: FAQ
+        type: object
+        list: true
+        required: false
+        fields:
+          - name: q
+            label: Question
+            type: string
+            required: true
+          - name: a
+            label: Answer
+            type: text
+            required: true
+        description: Rendered as an accordion and as FAQPage structured data.
+
+      - name: affiliate
+        label: Affiliate links
+        type: object
+        list: true
+        required: false
+        fields:
+          - name: label
+            label: Label
+            type: string
+            required: true
+          - name: url
+            label: URL
+            type: string
+            required: true
+            pattern: '^https?://.+'
+          - name: note
+            label: Note
+            type: string
+            required: false
+        description: >-
+          Only links the operator supplied. Rendered with a visible disclosure.
+
       - name: body
         label: Article body
         type: rich-text
