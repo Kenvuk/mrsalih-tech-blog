@@ -4,7 +4,7 @@ description: "The gap between agent demos and agent deployments is where most of
 pubDate: 2026-12-03
 category: "AI"
 tags: ["AI agents", "Automation", "Software"]
-heroImage: "/images/sample-hero.svg"
+heroImage: "/images/articles/what-ai-agents-actually-do.jpg"
 heroAlt: "Abstract network diagram suggesting connected software agents"
 author: "Mr Salih"
 generator: n8n

@@ -4,7 +4,7 @@ description: "Pourquoi une étape de build bat un serveur pour publier, et où l
 pubDate: 2026-12-02
 category: Web
 tags: ["Astro", "Performance", "Cloudflare"]
-heroImage: /images/sample-hero.svg
+heroImage: "/images/articles/static-sites-are-faster-than-you-think.jpg"
 heroAlt: "Schéma d'une chaîne de build de site statique"
 author: "Mr Salih"
 generator: n8n

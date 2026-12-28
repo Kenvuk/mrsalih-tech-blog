@@ -4,7 +4,7 @@ description: "لماذا يتفوق وقت البناء على الخادم في
 pubDate: 2026-12-02
 category: Web
 tags: ["Astro", "Performance", "Cloudflare"]
-heroImage: /images/sample-hero.svg
+heroImage: "/images/articles/static-sites-are-faster-than-you-think.jpg"
 heroAlt: "مخطط لخط بناء موقع ثابت"
 author: "Mr Salih"
 generator: n8n

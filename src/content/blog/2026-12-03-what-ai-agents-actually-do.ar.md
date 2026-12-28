@@ -4,7 +4,7 @@ description: "الفجوة بين عروض الوكلاء ونشرهم الفع�
 pubDate: 2026-12-03
 category: AI
 tags: ["AI agents", "Automation", "Software"]
-heroImage: /images/sample-hero.svg
+heroImage: "/images/articles/what-ai-agents-actually-do.jpg"
 heroAlt: "مخطط شبكي تجريدي يوحي بوكلاء برمجيات مترابطة"
 author: "Mr Salih"
 generator: n8n

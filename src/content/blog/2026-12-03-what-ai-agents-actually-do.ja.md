@@ -4,7 +4,7 @@ description: "エージェントのデモと実運用の間にあるギャップ
 pubDate: 2026-12-03
 category: AI
 tags: ["AI agents", "Automation", "Software"]
-heroImage: /images/sample-hero.svg
+heroImage: "/images/articles/what-ai-agents-actually-do.jpg"
 heroAlt: "接続されたソフトウェアエージェントを表す抽象的なネットワーク図"
 author: "Mr Salih"
 generator: n8n

@@ -4,7 +4,7 @@ description: "ビルドステップがサーバーより優れている理由と
 pubDate: 2026-12-02
 category: Web
 tags: ["Astro", "Performance", "Cloudflare"]
-heroImage: /images/sample-hero.svg
+heroImage: "/images/articles/static-sites-are-faster-than-you-think.jpg"
 heroAlt: "静的サイトのビルドパイプラインの図"
 author: "Mr Salih"
 generator: n8n

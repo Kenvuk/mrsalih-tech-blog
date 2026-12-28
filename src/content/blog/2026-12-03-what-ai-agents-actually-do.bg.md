@@ -4,7 +4,7 @@ description: "Разликата между демонстрациите на а
 pubDate: 2026-12-03
 category: AI
 tags: ["AI agents", "Automation", "Software"]
-heroImage: /images/sample-hero.svg
+heroImage: "/images/articles/what-ai-agents-actually-do.jpg"
 heroAlt: "Абстрактна мрежова диаграма, подсказваща свързани софтуерни агенти"
 author: "Mr Salih"
 generator: n8n

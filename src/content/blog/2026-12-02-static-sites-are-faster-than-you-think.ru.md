@@ -4,7 +4,7 @@ description: "Почему сборка на этапе билда выигры�
 pubDate: 2026-12-02
 category: Web
 tags: ["Astro", "Performance", "Cloudflare"]
-heroImage: /images/sample-hero.svg
+heroImage: "/images/articles/static-sites-are-faster-than-you-think.jpg"
 heroAlt: "Схема конвейера сборки статического сайта"
 author: "Mr Salih"
 generator: n8n

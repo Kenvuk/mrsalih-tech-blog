@@ -4,7 +4,7 @@ description: "Why a build step beats a server for publishing, and where the trad
 pubDate: 2026-12-02
 category: "Web"
 tags: ["Astro", "Performance", "Cloudflare"]
-heroImage: "/images/sample-hero.svg"
+heroImage: "/images/articles/static-sites-are-faster-than-you-think.jpg"
 heroAlt: "Diagram of a static site build pipeline"
 author: "Mr Salih"
 generator: human
