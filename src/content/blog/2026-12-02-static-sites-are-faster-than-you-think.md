@@ -6,7 +6,7 @@ category: "Web"
 tags: ["Astro", "Performance", "Cloudflare"]
 heroImage: "/images/sample-hero.svg"
 heroAlt: "Diagram of a static site build pipeline"
-author: "Salih Howto"
+author: "Mr Salih"
 generator: human
 ---
 

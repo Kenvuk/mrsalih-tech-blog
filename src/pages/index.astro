@@ -4,8 +4,9 @@ import PostList from '../components/PostList.astro';
 import Cover from '../components/Cover.astro';
 import { getCollection } from 'astro:content';
 import { toneFor, hexFor, slugify } from '../lib/tone';
+import { langOf } from '../i18n/ui';
 
-const all = (await getCollection('blog', ({ data }) => !data.draft))
+const all = (await getCollection('blog', ({ data }) => !data.draft && langOf(data) === 'en'))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 const feature = all[0];
 const rail = all.slice(1, 7);

@@ -92,7 +92,7 @@ content:
       - name: author
         label: Author
         type: string
-        default: Salih Howto
+        default: Mr Salih
 
       - name: generator
         label: Produced by
@@ -134,6 +134,24 @@ content:
           Internal. A stable slug the automation uses to avoid regenerating the
           same topic. Do not edit by hand unless you are deliberately re-queuing
           a topic.
+
+      - name: lang
+        label: Language
+        type: select
+        default: en
+        options:
+          values: ['en', 'ar', 'fr', 'ja', 'bg', 'ru', 'la']
+        description: >-
+          Language of this file. Leave 'en' for the original article; the
+          translator writes the other languages.
+
+      - name: translationKey
+        label: Translation key
+        type: string
+        required: false
+        description: >-
+          Internal. Shared by an article and its translations. Defaults to the
+          file name when empty.
 
       - name: tldr
         label: TL;DR (key points)

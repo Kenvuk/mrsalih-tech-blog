@@ -1,8 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { langOf } from '../../i18n/ui';
 import { getCollection } from 'astro:content';
 
-const posts = await getCollection('blog', ({ data }) => !data.draft);
+const posts = await getCollection('blog', ({ data }) => !data.draft && langOf(data) === 'en');
 const counts = new Map<string, { name: string; n: number }>();
 for (const p of posts) {
   for (const t of p.data.tags) {
