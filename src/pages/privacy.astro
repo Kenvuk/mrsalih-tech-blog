@@ -5,7 +5,7 @@ import Base from '../layouts/Base.astro';
 <Base title="Privacy Policy" description="How mrsalih.top handles your data, including Google and YouTube account information.">
   <div class="wrap doc">
     <h1>Privacy Policy</h1>
-    <p class="lede">Last updated: <time datetime="2026-12-03">3 December 2026</time></p>
+    <p class="lede">Last updated: <time datetime="2026-12-28">28 December 2026</time></p>
 
     <p>
       This policy explains what data mrsalih.top collects, how it is used, and how you can
@@ -20,6 +20,17 @@ import Base from '../layouts/Base.astro';
       <a href="mailto:salihhowto@gmail.com">salihhowto@gmail.com</a>.
     </p>
 
+    <h2>Data protection authority</h2>
+    <p>
+      The site owner is based in Morocco, and processing of personal data connected with
+      this site is subject to Moroccan Law No. 09-08 on the protection of individuals with
+      regard to the processing of personal data. Because visitor IP addresses are not
+      retained by the owner and the analytics kept are aggregate counts, the owner's
+      position is that this site's own processing is limited; that position has not yet
+      been confirmed by the CNDP. Where the law requires a declaration, it is covered by:
+      <strong>[CNDP declaration No. — pending]</strong>.
+    </p>
+
     <h2>What this website collects</h2>
     <p>
       This is a static website. There are no accounts, no advertising cookies, and no
@@ -28,9 +39,13 @@ import Base from '../layouts/Base.astro';
     </p>
     <ul>
       <li>
-        <strong>Server logs.</strong> The hosting provider records standard request data
-        (IP address, user agent, requested URL) for security and abuse prevention. These are
-        retained for a short period and are not used to build user profiles.
+        <strong>Server logs.</strong> This site is served entirely from Cloudflare's edge
+        network. The site owner does not run an origin web server and keeps no request logs,
+        so no raw visitor IP address is stored anywhere the site owner controls. Cloudflare
+        processes the connecting IP address at its edge in order to deliver each page and to
+        produce the aggregate analytics described below; the owner sees counts only, never
+        individual visitors. Any connection data Cloudflare itself keeps for security and
+        abuse prevention is handled under Cloudflare's own privacy policy.
       </li>
       <li>
         <strong>Search queries.</strong> The search feature runs entirely inside your
@@ -77,15 +92,31 @@ import Base from '../layouts/Base.astro';
         owner's channel, with the title, description, tags, visibility and thumbnail
         supplied by the owner.
       </li>
+      <li>
+        <strong>Requested scopes</strong> — the sign-in request asks for the YouTube
+        upload scope together with the wider YouTube scopes that the publishing library
+        bundles: <code>youtube.upload</code>, <code>youtube</code>,
+        <code>youtube.force-ssl</code>, <code>youtubepartner</code> and
+        <code>youtubepartner-channel-audit</code>. Only the upload and own-video
+        management described on this page are used.
+      </li>
     </ul>
 
     <h3>What is not accessed</h3>
     <ul>
       <li>No access to other users' YouTube channels or data.</li>
-      <li>No reading of viewer comments, subscriptions, or watch history.</li>
-      <li>No access to Gmail, Google Drive, Google Photos, Contacts, or Calendar.</li>
-      <li>No access to analytics beyond what YouTube returns for the owner's own uploads.</li>
+      <li>The tool does not read viewer comments, subscriptions, playlists or watch
+        history, even where one of the bundled scopes would technically permit it.</li>
+      <li>The publishing tool does not touch Gmail, Google Drive, Google Photos,
+        Contacts, or Calendar.</li>
+      <li>No analytics beyond what YouTube returns for the owner's own uploads.</li>
     </ul>
+    <p>
+      Separately from this tool, the owner runs private automation that holds Google
+      credentials for Drive, Sheets and Blogger to move the owner's own files between the
+      owner's own accounts. Those credentials never receive visitor data and have no
+      connection to this website.
+    </p>
 
     <h3>How it is used</h3>
     <p>
@@ -110,6 +141,10 @@ import Base from '../layouts/Base.astro';
       parties except as necessary to provide or improve the single feature described above,
       is not used for advertising, and is not used to train or improve generalized
       artificial intelligence or machine learning models.
+    </p>
+    <p>
+      Use of YouTube data through the publishing tool is also subject to the
+      <a href="https://www.youtube.com/t/terms" rel="noopener nofollow" target="_blank">YouTube Terms of Service</a>.
     </p>
 
     <h2>How to revoke access and delete your data</h2>

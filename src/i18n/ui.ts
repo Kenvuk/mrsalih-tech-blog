@@ -60,7 +60,7 @@ export const UI: Record<Lang, UIStrings> = {
     autoDraftTitle: 'Produced by an automated pipeline and checked automatically; corrections are published',
     categories: 'Categories', search: 'Search', continueReading: 'Continue reading',
     translatedFrom: 'Translated from English', readIn: 'Read in', noArticles: 'No articles in this language yet.',
-    desks: 'Desks', footerLine: 'Notes on AI, psychology and software by Mr Salih. No paywall, no ads, no trackers.',
+    desks: 'Desks', footerLine: 'Notes on AI, psychology and software by Mr Salih. No paywall, no ads, no advertising cookies or cross-site tracking.',
     cat: CAT('AI', 'Technology', 'Psychology', 'Open Source', 'Web'),
   },
   ar: {
@@ -73,7 +73,7 @@ export const UI: Record<Lang, UIStrings> = {
     autoDraftTitle: 'أُنتجت بواسطة خط أتمتة وخضعت لفحص آلي؛ وتُنشر التصحيحات علنًا',
     categories: 'التصنيفات', search: 'بحث', continueReading: 'متابعة القراءة',
     translatedFrom: 'مترجم من الإنجليزية', readIn: 'اقرأ بـ', noArticles: 'لا توجد مقالات بهذه اللغة بعد.',
-    desks: 'الأقسام', footerLine: 'مقالات عن الذكاء الاصطناعي وعلم النفس والبرمجيات بقلم السيد صالح. بلا جدار دفع، بلا إعلانات، بلا متتبعات.',
+    desks: 'الأقسام', footerLine: 'مقالات عن الذكاء الاصطناعي وعلم النفس والبرمجيات بقلم السيد صالح. بلا جدار دفع، بلا إعلانات، بلا كوكيز إعلانية ولا تتبّع عبر المواقع.',
     cat: CAT('الذكاء الاصطناعي', 'التقنية', 'علم النفس', 'المصادر المفتوحة', 'الويب'),
   },
   fr: {
@@ -86,7 +86,7 @@ export const UI: Record<Lang, UIStrings> = {
     autoDraftTitle: 'Produit par une chaîne automatisée et vérifié automatiquement ; les corrections sont publiées',
     categories: 'Catégories', search: 'Recherche', continueReading: 'Reprendre la lecture',
     translatedFrom: 'Traduit de l’anglais', readIn: 'Lire en', noArticles: 'Aucun article dans cette langue pour le moment.',
-    desks: 'Rubriques', footerLine: 'Notes sur l’IA, la psychologie et le logiciel, par Mr Salih. Sans péage, sans publicité, sans traceurs.',
+    desks: 'Rubriques', footerLine: 'Notes sur l’IA, la psychologie et le logiciel, par Mr Salih. Sans péage, sans publicité, sans cookies publicitaires ni suivi entre sites.',
     cat: CAT('IA', 'Technologie', 'Psychologie', 'Open Source', 'Web'),
   },
   ja: {
@@ -98,7 +98,7 @@ export const UI: Record<Lang, UIStrings> = {
     autoDraftTitle: '自動パイプラインで生成し、自動チェックを通過しています。修正は公開されます',
     categories: 'カテゴリー', search: '検索', continueReading: '続きを読む',
     translatedFrom: '英語からの翻訳', readIn: '言語を切替', noArticles: 'この言語の記事はまだありません。',
-    desks: '分野', footerLine: 'AI・心理学・ソフトウェアについての記事。著者はMr Salih。課金なし、広告なし、追跡なし。',
+    desks: '分野', footerLine: 'AI・心理学・ソフトウェアについての記事。著者はMr Salih。課金なし、広告なし、広告Cookieやサイト間追跡なし。',
     cat: CAT('AI', 'テクノロジー', '心理学', 'オープンソース', 'ウェブ'),
   },
   bg: {
@@ -111,7 +111,7 @@ export const UI: Record<Lang, UIStrings> = {
     autoDraftTitle: 'Създадено от автоматизиран процес и проверено автоматично; корекциите се публикуват',
     categories: 'Категории', search: 'Търсене', continueReading: 'Продължи четенето',
     translatedFrom: 'Превод от английски', readIn: 'Чети на', noArticles: 'Все още няма статии на този език.',
-    desks: 'Раздели', footerLine: 'Бележки за ИИ, психологията и софтуера от г-н Салих. Без платен достъп, без реклами, без проследяване.',
+    desks: 'Раздели', footerLine: 'Бележки за ИИ, психологията и софтуера от г-н Салих. Без платен достъп, без реклами, без рекламни бисквитки и проследяване между сайтове.',
     cat: CAT('ИИ', 'Технологии', 'Психология', 'Отворен код', 'Уеб'),
   },
   ru: {
@@ -124,7 +124,7 @@ export const UI: Record<Lang, UIStrings> = {
     autoDraftTitle: 'Подготовлено автоматическим конвейером и проверено автоматически; исправления публикуются',
     categories: 'Категории', search: 'Поиск', continueReading: 'Продолжить чтение',
     translatedFrom: 'Переведено с английского', readIn: 'Читать на', noArticles: 'Статей на этом языке пока нет.',
-    desks: 'Разделы', footerLine: 'Заметки об ИИ, психологии и софте от г-на Салиха. Без платного доступа, без рекламы, без трекеров.',
+    desks: 'Разделы', footerLine: 'Заметки об ИИ, психологии и софте от г-на Салиха. Без платного доступа, без рекламы, без рекламных cookie и межсайтового трекинга.',
     cat: CAT('ИИ', 'Технологии', 'Психология', 'Открытый код', 'Веб'),
   },
   es: {
@@ -136,7 +136,7 @@ export const UI: Record<Lang, UIStrings> = {
     autoDraftTitle: 'Producido por una cadena automática y revisado automáticamente; las correcciones se publican',
     categories: 'Categorías', search: 'Buscar', continueReading: 'Seguir leyendo',
     translatedFrom: 'Traducido del inglés', readIn: 'Leer en', noArticles: 'Aún no hay artículos en este idioma.',
-    desks: 'Secciones', footerLine: 'Apuntes sobre IA, psicología y software, por Mr Salih. Sin muro de pago, sin anuncios, sin rastreadores.',
+    desks: 'Secciones', footerLine: 'Apuntes sobre IA, psicología y software, por Mr Salih. Sin muro de pago, sin anuncios, sin cookies publicitarias ni seguimiento entre sitios.',
     cat: CAT('IA', 'Tecnología', 'Psicología', 'Código abierto', 'Web'),
   },
 };
