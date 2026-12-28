@@ -6,7 +6,7 @@ category: AI
 tags: ["AI agents", "Automation", "Software"]
 heroImage: /images/sample-hero.svg
 heroAlt: "مخطط شبكي تجريدي يوحي بوكلاء برمجيات مترابطة"
-author: "Salih Howto"
+author: "Mr Salih"
 generator: n8n
 lang: "ar"
 translationKey: "2026-12-03-what-ai-agents-actually-do"

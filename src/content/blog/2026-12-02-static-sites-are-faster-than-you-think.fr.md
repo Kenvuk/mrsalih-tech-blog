@@ -6,7 +6,7 @@ category: Web
 tags: ["Astro", "Performance", "Cloudflare"]
 heroImage: /images/sample-hero.svg
 heroAlt: "Schéma d'une chaîne de build de site statique"
-author: "Salih Howto"
+author: "Mr Salih"
 generator: n8n
 lang: "fr"
 translationKey: "2026-12-02-static-sites-are-faster-than-you-think"

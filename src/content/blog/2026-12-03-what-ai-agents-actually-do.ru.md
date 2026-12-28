@@ -6,7 +6,7 @@ category: AI
 tags: ["AI agents", "Automation", "Software"]
 heroImage: /images/sample-hero.svg
 heroAlt: "Абстрактная сетевая диаграмма, изображающая связанных программных агентов"
-author: "Salih Howto"
+author: "Mr Salih"
 generator: n8n
 lang: "ru"
 translationKey: "2026-12-03-what-ai-agents-actually-do"

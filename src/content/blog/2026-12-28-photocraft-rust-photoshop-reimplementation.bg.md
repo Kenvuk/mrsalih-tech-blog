@@ -6,7 +6,7 @@ category: Open Source
 tags: ["Open Source", "Rust", "Image Editing", "PSD", "Apache-2.0"]
 heroImage: /images/articles/photocraft-rust-photoshop-reimplementation.jpg
 heroAlt: "Абстрактни неоново осветени полупрозрачни равнини, напомнящи слоеве на изображение върху тъмновиолетов фон"
-author: "Salih Howto"
+author: "Mr Salih"
 generator: n8n
 lang: "bg"
 translationKey: "2026-12-28-photocraft-rust-photoshop-reimplementation"

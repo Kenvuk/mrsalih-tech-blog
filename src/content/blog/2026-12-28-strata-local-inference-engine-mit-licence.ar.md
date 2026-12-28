@@ -6,7 +6,7 @@ category: Open Source
 tags: ["Strata", "Local AI", "Inference Engine", "MIT Licence", "GGUF", "Consumer Hardware"]
 heroImage: /images/articles/strata-local-inference-engine-mit-licence.jpg
 heroAlt: "ألواح شفافة متراكبة متوهجة بالأخضر الليموني والسماوي على خلفية بنفسجية داكنة."
-author: "Salih Howto"
+author: "Mr Salih"
 generator: n8n
 lang: "ar"
 translationKey: "2026-12-28-strata-local-inference-engine-mit-licence"

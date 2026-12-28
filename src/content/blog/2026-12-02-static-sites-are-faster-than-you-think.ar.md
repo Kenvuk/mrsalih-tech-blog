@@ -6,7 +6,7 @@ category: Web
 tags: ["Astro", "Performance", "Cloudflare"]
 heroImage: /images/sample-hero.svg
 heroAlt: "مخطط لخط بناء موقع ثابت"
-author: "Salih Howto"
+author: "Mr Salih"
 generator: n8n
 lang: "ar"
 translationKey: "2026-12-02-static-sites-are-faster-than-you-think"

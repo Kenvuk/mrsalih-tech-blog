@@ -6,7 +6,7 @@ category: Open Source
 tags: ["Open Source", "Rust", "Image Editing", "PSD", "Apache-2.0"]
 heroImage: /images/articles/photocraft-rust-photoshop-reimplementation.jpg
 heroAlt: "مستويات شفافة متراكبة مضاءة بالنيون على خلفية بنفسجية داكنة توحي بطبقات الصورة"
-author: "Salih Howto"
+author: "Mr Salih"
 generator: n8n
 lang: "ar"
 translationKey: "2026-12-28-photocraft-rust-photoshop-reimplementation"

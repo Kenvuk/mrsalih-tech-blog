@@ -6,7 +6,7 @@ category: Open Source
 tags: ["Open Source", "Rust", "Image Editing", "PSD", "Apache-2.0"]
 heroImage: /images/articles/photocraft-rust-photoshop-reimplementation.jpg
 heroAlt: "Plans translucides empilés éclairés de néon abstrait, évoquant des calques d'image sur fond violet sombre"
-author: "Salih Howto"
+author: "Mr Salih"
 generator: n8n
 lang: "fr"
 translationKey: "2026-12-28-photocraft-rust-photoshop-reimplementation"

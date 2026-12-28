@@ -6,7 +6,7 @@ category: AI
 tags: ["AI agents", "Automation", "Software"]
 heroImage: /images/sample-hero.svg
 heroAlt: "Diagramma retis abstractum agentes programmaturae conexos suggerens"
-author: "Salih Howto"
+author: "Mr Salih"
 generator: n8n
 lang: "la"
 translationKey: "2026-12-03-what-ai-agents-actually-do"

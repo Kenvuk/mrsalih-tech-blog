@@ -6,7 +6,7 @@ category: Open Source
 tags: ["Open Source", "Android TV", "Google TV", "ADB", "Privacy", "Debloat"]
 heroImage: /images/articles/cleanyourtv-debloat-android-tv-wifi.jpg
 heroAlt: "رسم هندسي نيون مجرّد لشكل تلفاز يتفكك إلى مستطيلات نظيفة متراصة على خلفية بنفسجية داكنة"
-author: "Salih Howto"
+author: "Mr Salih"
 generator: n8n
 lang: "ar"
 translationKey: "2026-12-28-cleanyourtv-debloat-android-tv-wifi"
