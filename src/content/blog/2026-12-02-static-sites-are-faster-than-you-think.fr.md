@@ -3,15 +3,13 @@ title: "Les sites statiques sont plus rapides que votre application, et c'est tr
 description: "Pourquoi une étape de build bat un serveur pour publier, et où le compromis fait vraiment mal."
 pubDate: 2026-12-02
 category: Web
-tags: []
+tags: ["Astro", "Performance", "Cloudflare"]
 heroImage: /images/sample-hero.svg
 heroAlt: "Schéma d'une chaîne de build de site statique"
 author: "Salih Howto"
 generator: n8n
 lang: "fr"
 translationKey: "2026-12-02-static-sites-are-faster-than-you-think"
-tldr:
-faq:
 ---
 
 Servir un fichier HTML pré-rendu est difficile à battre. Pas de requête, pas de rendu, pas de cache manqué sur une base de données. Le CDN transmet des octets qu'il possède déjà.
