@@ -41,10 +41,10 @@ export interface UIStrings {
   cat: Record<string, string>;
 }
 
-const CAT = (ai: string, tech: string, rel: string, oss: string, web: string) => ({
+const CAT = (ai: string, tech: string, psych: string, oss: string, web: string) => ({
   AI: ai,
   Technology: tech,
-  Relationships: rel,
+  Psychology: psych,
   'Open Source': oss,
   Web: web,
 });
@@ -60,8 +60,8 @@ export const UI: Record<Lang, UIStrings> = {
     autoDraftTitle: 'Produced by an automated pipeline and checked automatically; corrections are published',
     categories: 'Categories', search: 'Search', continueReading: 'Continue reading',
     translatedFrom: 'Translated from English', readIn: 'Read in', noArticles: 'No articles in this language yet.',
-    desks: 'Desks', footerLine: 'Independent reporting on AI, relationships and technology — sourced, human-reviewed, no paywall, no trackers.',
-    cat: CAT('AI', 'Technology', 'Relationships', 'Open Source', 'Web'),
+    desks: 'Desks', footerLine: 'Independent reporting on AI, psychology and technology — sourced, edited, no paywall, no trackers.',
+    cat: CAT('AI', 'Technology', 'Psychology', 'Open Source', 'Web'),
   },
   ar: {
     latest: 'الأحدث', about: 'حول', home: 'الرئيسية', allArticles: 'كل المقالات', theLatest: 'آخر الأخبار',
@@ -73,8 +73,8 @@ export const UI: Record<Lang, UIStrings> = {
     autoDraftTitle: 'أُنتجت بواسطة خط أتمتة وخضعت لفحص آلي؛ وتُنشر التصحيحات علنًا',
     categories: 'التصنيفات', search: 'بحث', continueReading: 'متابعة القراءة',
     translatedFrom: 'مترجم من الإنجليزية', readIn: 'اقرأ بـ', noArticles: 'لا توجد مقالات بهذه اللغة بعد.',
-    desks: 'الأقسام', footerLine: 'تغطية مستقلة للذكاء الاصطناعي والعلاقات والتقنية — بمصادر، بلا جدار دفع، بلا متتبعات.',
-    cat: CAT('الذكاء الاصطناعي', 'التقنية', 'العلاقات', 'المصادر المفتوحة', 'الويب'),
+    desks: 'الأقسام', footerLine: 'تغطية مستقلة للذكاء الاصطناعي وعلم النفس والتقنية — بمصادر، بلا جدار دفع، بلا متتبعات.',
+    cat: CAT('الذكاء الاصطناعي', 'التقنية', 'علم النفس', 'المصادر المفتوحة', 'الويب'),
   },
   fr: {
     latest: 'Derniers', about: 'À propos', home: 'Accueil', allArticles: 'Tous les articles', theLatest: 'À la une',
@@ -86,8 +86,8 @@ export const UI: Record<Lang, UIStrings> = {
     autoDraftTitle: 'Produit par une chaîne automatisée et vérifié automatiquement ; les corrections sont publiées',
     categories: 'Catégories', search: 'Recherche', continueReading: 'Reprendre la lecture',
     translatedFrom: 'Traduit de l’anglais', readIn: 'Lire en', noArticles: 'Aucun article dans cette langue pour le moment.',
-    desks: 'Rubriques', footerLine: 'Enquêtes indépendantes sur l’IA, les relations et la technologie — sourcées, sans péage, sans traceurs.',
-    cat: CAT('IA', 'Technologie', 'Relations', 'Open Source', 'Web'),
+    desks: 'Rubriques', footerLine: 'Enquêtes indépendantes sur l’IA, la psychologie et la technologie — sourcées, sans péage, sans traceurs.',
+    cat: CAT('IA', 'Technologie', 'Psychologie', 'Open Source', 'Web'),
   },
   ja: {
     latest: '最新', about: '概要', home: 'ホーム', allArticles: 'すべての記事', theLatest: '最新記事',
@@ -98,8 +98,8 @@ export const UI: Record<Lang, UIStrings> = {
     autoDraftTitle: '自動パイプラインで生成し、自動チェックを通過しています。修正は公開されます',
     categories: 'カテゴリー', search: '検索', continueReading: '続きを読む',
     translatedFrom: '英語からの翻訳', readIn: '言語を切替', noArticles: 'この言語の記事はまだありません。',
-    desks: '分野', footerLine: 'AI・人間関係・テクノロジーを独立取材。出典明記、追跡なし。',
-    cat: CAT('AI', 'テクノロジー', '人間関係', 'オープンソース', 'ウェブ'),
+    desks: '分野', footerLine: 'AI・心理学・テクノロジーを独立取材。出典明記、追跡なし。',
+    cat: CAT('AI', 'テクノロジー', '心理学', 'オープンソース', 'ウェブ'),
   },
   bg: {
     latest: 'Последни', about: 'Относно', home: 'Начало', allArticles: 'Всички статии', theLatest: 'Последно',
@@ -111,8 +111,8 @@ export const UI: Record<Lang, UIStrings> = {
     autoDraftTitle: 'Създадено от автоматизиран процес и проверено автоматично; корекциите се публикуват',
     categories: 'Категории', search: 'Търсене', continueReading: 'Продължи четенето',
     translatedFrom: 'Превод от английски', readIn: 'Чети на', noArticles: 'Все още няма статии на този език.',
-    desks: 'Раздели', footerLine: 'Независимо отразяване на ИИ, отношения и технологии — с източници, без платен достъп, без проследяване.',
-    cat: CAT('ИИ', 'Технологии', 'Отношения', 'Отворен код', 'Уеб'),
+    desks: 'Раздели', footerLine: 'Независимо отразяване на ИИ, психология и технологии — с източници, без платен достъп, без проследяване.',
+    cat: CAT('ИИ', 'Технологии', 'Психология', 'Отворен код', 'Уеб'),
   },
   ru: {
     latest: 'Последние', about: 'О проекте', home: 'Главная', allArticles: 'Все статьи', theLatest: 'Главное',
@@ -124,8 +124,8 @@ export const UI: Record<Lang, UIStrings> = {
     autoDraftTitle: 'Подготовлено автоматическим конвейером и проверено автоматически; исправления публикуются',
     categories: 'Категории', search: 'Поиск', continueReading: 'Продолжить чтение',
     translatedFrom: 'Переведено с английского', readIn: 'Читать на', noArticles: 'Статей на этом языке пока нет.',
-    desks: 'Разделы', footerLine: 'Независимые материалы об ИИ, отношениях и технологиях — с источниками, без платного доступа и трекеров.',
-    cat: CAT('ИИ', 'Технологии', 'Отношения', 'Открытый код', 'Веб'),
+    desks: 'Разделы', footerLine: 'Независимые материалы об ИИ, психологии и технологиях — с источниками, без платного доступа и трекеров.',
+    cat: CAT('ИИ', 'Технологии', 'Психология', 'Открытый код', 'Веб'),
   },
   la: {
     latest: 'Novissima', about: 'De nobis', home: 'Domus', allArticles: 'Omnia scripta', theLatest: 'In primis',
@@ -136,8 +136,8 @@ export const UI: Record<Lang, UIStrings> = {
     autoDraftTitle: 'A machina confecta et a machina examinata; correctiones palam eduntur',
     categories: 'Categoriae', search: 'Quaerere', continueReading: 'Perge legere',
     translatedFrom: 'Ex Anglico conversum', readIn: 'Lege', noArticles: 'Nulla scripta hac lingua adhuc.',
-    desks: 'Partes', footerLine: 'Relatio independens de intellegentia artificiali, necessitudinibus, technologia — cum fontibus, sine pretio, sine vestigiis.',
-    cat: CAT('Intellegentia artificialis', 'Technologia', 'Necessitudines', 'Fons apertus', 'Interrete'),
+    desks: 'Partes', footerLine: 'Relatio independens de intellegentia artificiali, psychologia, technologia — cum fontibus, sine pretio, sine vestigiis.',
+    cat: CAT('Intellegentia artificialis', 'Technologia', 'Psychologia', 'Fons apertus', 'Interrete'),
   },
 };
 

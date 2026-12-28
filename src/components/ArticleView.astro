@@ -109,9 +109,6 @@ const faqLd = faq.length
             <span>{post.data.sources.length}</span>
           </>
         )}
-        {post.data.generator === 'n8n' && (
-          <span class="gen-flag" title={t.autoDraftTitle}>{t.autoDraft}</span>
-        )}
         <button id="tts" class="tts-btn" type="button" data-speech={LANG_META[(LOCALES as readonly string[]).includes(lang) ? (lang as Lang) : 'en'].speech} hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <path d="M4 9v6h4l5 4V5L8 9H4Z" /><path d="M16.5 8.5a5 5 0 0 1 0 7" />
