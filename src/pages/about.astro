@@ -2,28 +2,30 @@
 import Base from '../layouts/Base.astro';
 ---
 
-<Base title="About" description="Who publishes mrsalih.top, and how the reporting is produced.">
+<Base title="About" description="Who runs mrsalih.top, what it covers, and how the articles are made.">
   <div class="wrap doc">
     <h1>About</h1>
-    <p class="lede">An independent record of what is actually happening in technology.</p>
+    <p class="lede">A small site about AI, psychology and software, run by Mr Salih.</p>
 
     <p>
-      mrsalih.top covers artificial intelligence, software engineering, and the digital
-      shifts that change how people work. The aim is narrow and deliberate: explain what
-      happened, why it matters, and what to do about it — in language that does not
-      require a subscription to a research newsletter.
+      mrsalih.top covers the parts of technology that touch ordinary life: how AI systems
+      are built and paid for, what research says about attention, habits and memory, and
+      the software tools that are worth the time. There is no newsroom here. I set the
+      topics, keep the rules, and answer for what gets published.
     </p>
 
     <h2>How articles are produced</h2>
     <p>
-      Topics are discovered from public trend data. Sources are gathered and re-read
-      before a claim is written down. Drafts may be produced with automation, are checked
-      for sourcing, length and structure, and are published with the list of sources at
-      the foot of the page under the editor&rsquo;s responsibility.
+      Each section has a list of topics I keep by hand, plus trending GitHub repositories
+      for the open source desk. Sources are fetched and read before anything is written.
+      Drafts are written by a script, then checked by code for word count, structure and
+      links. An article only goes up if every specific claim traces back to a source in
+      the list at the bottom of the page.
     </p>
     <p>
-      If a source cannot be verified, the claim does not ship. Corrections are published
-      rather than silently edited, and a person can revise any article after it goes live.
+      If something is wrong after publication, I correct it on the page rather than
+      deleting the old version. Anything that cannot be corrected with a source gets
+      pulled.
     </p>
 
     <h2>What this site does not do</h2>
@@ -31,10 +33,20 @@ import Base from '../layouts/Base.astro';
       <li>No paywall.</li>
       <li>No advertising network.</li>
       <li>No advertising trackers or cross-site tracking. Page views are counted without cookies.</li>
-      <li>No invented quotes or fabricated sources. Ever.</li>
+      <li>No invented quotes or made-up sources. Ever.</li>
     </ul>
 
+    <h2>Languages</h2>
+    <p>
+      Articles are published in English and translated into Arabic, French, Japanese,
+      Bulgarian, Russian and Spanish. Translations are generated from the English text
+      and marked as such at the top of the page.
+    </p>
+
     <h2>Contact</h2>
-    <p>Corrections, tips, or complaints: <a href="/contact">get in touch</a>.</p>
+    <p>
+      Write to <a href="mailto:salihhowto@gmail.com">salihhowto@gmail.com</a>. Corrections
+      and tips both go to the same address.
+    </p>
   </div>
 </Base>

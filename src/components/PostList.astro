@@ -6,7 +6,7 @@ import { LOCALES, langOf, tOf } from '../i18n/ui';
 import { urlOf } from '../lib/posts';
 
 interface Props { limit?: number; heading?: string; excludeId?: string; lang?: string }
-const { limit = 6, heading = 'More stories', excludeId } = Astro.props;
+const { limit = 6, heading = 'Latest articles', excludeId } = Astro.props;
 const seg = Astro.url.pathname.split('/')[1];
 const lang = (Astro.props as Props).lang ?? ((LOCALES as readonly string[]).includes(seg) ? seg : 'en');
 const t = tOf(lang);
@@ -18,7 +18,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft && langOf(d
   .slice(0, limit);
 
 const isPlaceholder = (src?: string) => !src || src.includes('sample-hero');
-const dateLocale = lang === 'la' ? 'en-GB' : lang;
+const dateLocale = lang;
 const fmt = (d: Date) =>
   d.toLocaleDateString(dateLocale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const bandId = heading ? `band-${heading.toLowerCase().replace(/\s+/g, '-')}` : undefined;

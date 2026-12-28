@@ -71,10 +71,11 @@ for (const p of parts) {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#06050b" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f7f3ea" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="generator" content={Astro.generator} />
 
     {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
@@ -118,18 +119,12 @@ for (const p of parts) {
   <body>
     <a href="#main" class="skip">Skip to content</a>
 
-    <div class="fx" aria-hidden="true">
-      <span class="blob b1"></span>
-      <span class="blob b2"></span>
-      <span class="blob b3"></span>
-    </div>
-
     <div class="progress" aria-hidden="true"></div>
 
     <header class="site-head" id="top">
       <div class="wrap head-inner">
         <a href={homeHref} class="brand" aria-label="mrsalih.top home">
-          <span class="brand-mark" aria-hidden="true">m</span>
+          <span class="brand-mark" aria-hidden="true">S</span>
           <span class="brand-word">mrsalih<span class="brand-tld">.top</span></span>
         </a>
 
@@ -187,7 +182,7 @@ for (const p of parts) {
         <div class="foot-grid">
           <div class="foot-brand">
             <a href={homeHref} class="brand" aria-label="mrsalih.top home">
-              <span class="brand-mark" aria-hidden="true">m</span>
+              <span class="brand-mark" aria-hidden="true">S</span>
               <span class="brand-word">mrsalih<span class="brand-tld">.top</span></span>
             </a>
             <p class="foot-copy">{t.footerLine}</p>
@@ -280,7 +275,7 @@ for (const p of parts) {
         const links = Array.from(document.querySelectorAll('link[rel="alternate"][hreflang]')) as HTMLLinkElement[];
         if (!links.length) return;
         const here = document.documentElement.lang || 'en';
-        const names: Record<string, string> = { ar: 'العربية', fr: 'Français', ja: '日本語', bg: 'Български', ru: 'Русский', la: 'Latina', en: 'English' };
+        const names: Record<string, string> = { ar: 'العربية', fr: 'Français', ja: '日本語', bg: 'Български', ru: 'Русский', es: 'Español', en: 'English' };
         const prefs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''])
           .map((s) => String(s).toLowerCase().split('-')[0]);
         for (const code of prefs) {

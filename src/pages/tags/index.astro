@@ -1,4 +1,5 @@
 ---
+import { slugify } from '../../lib/tone';
 import Base from '../../layouts/Base.astro';
 import { langOf } from '../../i18n/ui';
 import { getCollection } from 'astro:content';
@@ -7,7 +8,7 @@ const posts = await getCollection('blog', ({ data }) => !data.draft && langOf(da
 const counts = new Map<string, { name: string; n: number }>();
 for (const p of posts) {
   for (const t of p.data.tags) {
-    const slug = t.toLowerCase().replace(/\s+/g, '-');
+    const slug = slugify(t);
     const cur = counts.get(slug) ?? { name: t, n: 0 };
     cur.n += 1;
     counts.set(slug, cur);

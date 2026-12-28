@@ -1,4 +1,5 @@
 ---
+import { slugify } from '../../lib/tone';
 import Base from '../../layouts/Base.astro';
 import { langOf } from '../../i18n/ui';
 import PostList from '../../components/PostList.astro';
@@ -8,7 +9,7 @@ export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => !data.draft && langOf(data) === 'en');
   const tags = new Map<string, string>();
   for (const p of posts) {
-    for (const t of p.data.tags) tags.set(t.toLowerCase().replace(/\s+/g, '-'), t);
+    for (const t of p.data.tags) tags.set(slugify(t), t);
   }
   return [...tags].map(([slug, name]) => ({ params: { tag: slug }, props: { name } }));
 }

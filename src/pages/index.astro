@@ -10,6 +10,7 @@ const all = (await getCollection('blog', ({ data }) => !data.draft && langOf(dat
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 const feature = all[0];
 const rail = all.slice(1, 7);
+const featureHero = feature?.data.heroImage && !feature.data.heroImage.includes('sample-hero') ? feature.data.heroImage : null;
 
 const words = (body?: string) => body?.split(/\s+/).length ?? 0;
 const minutes = (body?: string) => Math.max(1, Math.round(words(body) / 220));
@@ -29,8 +30,8 @@ const desks = [...counts].map(([slug, v]) => ({ slug, ...v })).sort((a, b) => b.
 ---
 
 <Base
-  title="mrsalih.top — technology, AI and digital trends"
-  description="Independent reporting on AI, psychology and the technology reshaping how we work and live."
+  title="mrsalih.top — AI, psychology and technology"
+  description="Essays, explainers and repo write-ups on AI, psychology and software, by Mr Salih. No paywall, no ads."
 >
   <div class="wrap front">
     <a id="resume" class="resume glass" hidden></a>
@@ -50,16 +51,20 @@ const desks = [...counts].map(([slug, v]) => ({ slug, ...v })).sort((a, b) => b.
       })();
     </script>
     <div class="front-strip rise">
-      <span class="kicker">Independent</span>
+      <span class="kicker">mrsalih.top</span>
       <span class="strip-items">AI <i>/</i> Psychology <i>/</i> Technology</span>
-      <span class="strip-meta">No paywall · no trackers · human-reviewed</span>
+      <span class="strip-meta">Written and edited by Mr Salih</span>
     </div>
 
     <div class="front-grid">
       {feature ? (
         <a class="lead rise" href={`/blog/${feature.id}/`}>
           <div class="lead-media">
-            <Cover seed={feature.id} category={feature.data.category} alt={feature.data.heroAlt} eager />
+            {featureHero ? (
+              <img src={featureHero} alt={feature.data.heroAlt} width="1200" height="675" loading="eager" fetchpriority="high" />
+            ) : (
+              <Cover seed={feature.id} category={feature.data.category} alt={feature.data.heroAlt} eager />
+            )}
           </div>
           <div class="lead-body">
             <span class="sticker" data-tone={toneFor(feature.data.category) === 'lime' ? undefined : toneFor(feature.data.category)}>
@@ -120,7 +125,7 @@ const desks = [...counts].map(([slug, v]) => ({ slug, ...v })).sort((a, b) => b.
       </aside>
     </div>
 
-    {rail.length >= 2 && <PostList limit={6} heading="More stories" excludeId={feature?.id} />}
+    {rail.length >= 2 && <PostList limit={6} heading="Latest articles" excludeId={feature?.id} />}
 
     {desks.length > 0 && (
       <section class="band reveal" aria-labelledby="desks-title">

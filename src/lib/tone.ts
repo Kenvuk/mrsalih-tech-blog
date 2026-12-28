@@ -10,10 +10,12 @@ export function toneFor(category: string): Tone {
 }
 
 export const hexFor: Record<Tone, string> = {
-  lime: '#c8ff3d',
-  cyan: '#46e6ff',
-  magenta: '#ff4d9d',
-  violet: '#8f5bff',
+  lime: '#c2401f',
+  cyan: '#1e49b8',
+  magenta: '#8a2b5f',
+  violet: '#5f6a1f',
 };
 
-export const slugify = (s: string) => s.toLowerCase().replace(/\s+/g, '-');
+export const slugify = (s: string) =>
+  s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'x';

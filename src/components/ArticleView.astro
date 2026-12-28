@@ -33,7 +33,7 @@ const isPlaceholder = (src?: string) => !src || src.includes('sample-hero');
 const faq = post.data.faq ?? [];
 const tldr = post.data.tldr ?? [];
 const affiliate = post.data.affiliate ?? [];
-const dateLocale = lang === 'la' ? 'en-GB' : lang;
+const dateLocale = lang;
 
 const jsonLd: Record<string, unknown> = {
   '@context': 'https://schema.org',
@@ -306,7 +306,7 @@ const faqLd = faq.length
       : document.documentElement.lang === 'ja' ? '停止'
       : document.documentElement.lang === 'bg' ? 'Стоп'
       : document.documentElement.lang === 'ru' ? 'Стоп'
-      : document.documentElement.lang === 'la' ? 'Desine' : 'Stop';
+      : document.documentElement.lang === 'es' ? 'Detener' : 'Stop';
     let speaking = false;
     let queue: SpeechSynthesisUtterance[] = [];
 

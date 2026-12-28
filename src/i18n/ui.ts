@@ -1,4 +1,4 @@
-export const LOCALES = ['en', 'ar', 'fr', 'ja', 'bg', 'ru', 'la'] as const;
+export const LOCALES = ['en', 'ar', 'fr', 'ja', 'bg', 'ru', 'es'] as const;
 export type Lang = (typeof LOCALES)[number];
 export const DEFAULT_LANG: Lang = 'en';
 export const RTL_LANGS: Lang[] = ['ar'];
@@ -10,7 +10,7 @@ export const LANG_META: Record<Lang, { name: string; native: string; speech: str
   ja: { name: 'Japanese', native: '日本語', speech: 'ja-JP' },
   bg: { name: 'Bulgarian', native: 'Български', speech: 'bg-BG' },
   ru: { name: 'Russian', native: 'Русский', speech: 'ru-RU' },
-  la: { name: 'Latin', native: 'Latina', speech: 'it-IT' },
+  es: { name: 'Spanish', native: 'Español', speech: 'es-ES' },
 };
 
 export interface UIStrings {
@@ -60,7 +60,7 @@ export const UI: Record<Lang, UIStrings> = {
     autoDraftTitle: 'Produced by an automated pipeline and checked automatically; corrections are published',
     categories: 'Categories', search: 'Search', continueReading: 'Continue reading',
     translatedFrom: 'Translated from English', readIn: 'Read in', noArticles: 'No articles in this language yet.',
-    desks: 'Desks', footerLine: 'Independent reporting on AI, psychology and technology — sourced, edited, no paywall, no trackers.',
+    desks: 'Desks', footerLine: 'Notes on AI, psychology and software by Mr Salih. No paywall, no ads, no trackers.',
     cat: CAT('AI', 'Technology', 'Psychology', 'Open Source', 'Web'),
   },
   ar: {
@@ -73,7 +73,7 @@ export const UI: Record<Lang, UIStrings> = {
     autoDraftTitle: 'أُنتجت بواسطة خط أتمتة وخضعت لفحص آلي؛ وتُنشر التصحيحات علنًا',
     categories: 'التصنيفات', search: 'بحث', continueReading: 'متابعة القراءة',
     translatedFrom: 'مترجم من الإنجليزية', readIn: 'اقرأ بـ', noArticles: 'لا توجد مقالات بهذه اللغة بعد.',
-    desks: 'الأقسام', footerLine: 'تغطية مستقلة للذكاء الاصطناعي وعلم النفس والتقنية — بمصادر، بلا جدار دفع، بلا متتبعات.',
+    desks: 'الأقسام', footerLine: 'مقالات عن الذكاء الاصطناعي وعلم النفس والبرمجيات بقلم السيد صالح. بلا جدار دفع، بلا إعلانات، بلا متتبعات.',
     cat: CAT('الذكاء الاصطناعي', 'التقنية', 'علم النفس', 'المصادر المفتوحة', 'الويب'),
   },
   fr: {
@@ -86,7 +86,7 @@ export const UI: Record<Lang, UIStrings> = {
     autoDraftTitle: 'Produit par une chaîne automatisée et vérifié automatiquement ; les corrections sont publiées',
     categories: 'Catégories', search: 'Recherche', continueReading: 'Reprendre la lecture',
     translatedFrom: 'Traduit de l’anglais', readIn: 'Lire en', noArticles: 'Aucun article dans cette langue pour le moment.',
-    desks: 'Rubriques', footerLine: 'Enquêtes indépendantes sur l’IA, la psychologie et la technologie — sourcées, sans péage, sans traceurs.',
+    desks: 'Rubriques', footerLine: 'Notes sur l’IA, la psychologie et le logiciel, par Mr Salih. Sans péage, sans publicité, sans traceurs.',
     cat: CAT('IA', 'Technologie', 'Psychologie', 'Open Source', 'Web'),
   },
   ja: {
@@ -98,7 +98,7 @@ export const UI: Record<Lang, UIStrings> = {
     autoDraftTitle: '自動パイプラインで生成し、自動チェックを通過しています。修正は公開されます',
     categories: 'カテゴリー', search: '検索', continueReading: '続きを読む',
     translatedFrom: '英語からの翻訳', readIn: '言語を切替', noArticles: 'この言語の記事はまだありません。',
-    desks: '分野', footerLine: 'AI・心理学・テクノロジーを独立取材。出典明記、追跡なし。',
+    desks: '分野', footerLine: 'AI・心理学・ソフトウェアについての記事。著者はMr Salih。課金なし、広告なし、追跡なし。',
     cat: CAT('AI', 'テクノロジー', '心理学', 'オープンソース', 'ウェブ'),
   },
   bg: {
@@ -111,7 +111,7 @@ export const UI: Record<Lang, UIStrings> = {
     autoDraftTitle: 'Създадено от автоматизиран процес и проверено автоматично; корекциите се публикуват',
     categories: 'Категории', search: 'Търсене', continueReading: 'Продължи четенето',
     translatedFrom: 'Превод от английски', readIn: 'Чети на', noArticles: 'Все още няма статии на този език.',
-    desks: 'Раздели', footerLine: 'Независимо отразяване на ИИ, психология и технологии — с източници, без платен достъп, без проследяване.',
+    desks: 'Раздели', footerLine: 'Бележки за ИИ, психологията и софтуера от г-н Салих. Без платен достъп, без реклами, без проследяване.',
     cat: CAT('ИИ', 'Технологии', 'Психология', 'Отворен код', 'Уеб'),
   },
   ru: {
@@ -124,20 +124,20 @@ export const UI: Record<Lang, UIStrings> = {
     autoDraftTitle: 'Подготовлено автоматическим конвейером и проверено автоматически; исправления публикуются',
     categories: 'Категории', search: 'Поиск', continueReading: 'Продолжить чтение',
     translatedFrom: 'Переведено с английского', readIn: 'Читать на', noArticles: 'Статей на этом языке пока нет.',
-    desks: 'Разделы', footerLine: 'Независимые материалы об ИИ, психологии и технологиях — с источниками, без платного доступа и трекеров.',
+    desks: 'Разделы', footerLine: 'Заметки об ИИ, психологии и софте от г-на Салиха. Без платного доступа, без рекламы, без трекеров.',
     cat: CAT('ИИ', 'Технологии', 'Психология', 'Открытый код', 'Веб'),
   },
-  la: {
-    latest: 'Novissima', about: 'De nobis', home: 'Domus', allArticles: 'Omnia scripta', theLatest: 'In primis',
-    shortVersion: 'Breve', faqTitle: 'Quaestiones legentium', sources: 'Fontes', toolsMentioned: 'Instrumenta memorata',
+  es: {
+    latest: 'Últimos', about: 'Acerca de', home: 'Inicio', allArticles: 'Todos los artículos', theLatest: 'Lo último',
+    shortVersion: 'En resumen', faqTitle: 'Preguntas de los lectores', sources: 'Fuentes', toolsMentioned: 'Herramientas mencionadas',
     disclosure:
-      'Declaratio: nonnulli nexus supra socii sunt. Si per eos emeris, hic situs mercedem capere potest sine sumptu tuo addito. Id numquam mutat quae tractemus aut quomodo iudicemus.',
-    related: 'Similia', minRead: 'minuta legendi', listen: 'Audi', stop: 'Desine', autoDraft: 'scheda automata',
-    autoDraftTitle: 'A machina confecta et a machina examinata; correctiones palam eduntur',
-    categories: 'Categoriae', search: 'Quaerere', continueReading: 'Perge legere',
-    translatedFrom: 'Ex Anglico conversum', readIn: 'Lege', noArticles: 'Nulla scripta hac lingua adhuc.',
-    desks: 'Partes', footerLine: 'Relatio independens de intellegentia artificiali, psychologia, technologia — cum fontibus, sine pretio, sine vestigiis.',
-    cat: CAT('Intellegentia artificialis', 'Technologia', 'Psychologia', 'Fons apertus', 'Interrete'),
+      'Divulgación: algunos enlaces son de afiliados. Si compras a través de ellos, este sitio puede recibir una comisión sin coste adicional para ti. Nunca cambia lo que cubrimos ni cómo lo valoramos.',
+    related: 'Relacionados', minRead: 'min de lectura', listen: 'Escuchar', stop: 'Detener', autoDraft: 'borrador automático',
+    autoDraftTitle: 'Producido por una cadena automática y revisado automáticamente; las correcciones se publican',
+    categories: 'Categorías', search: 'Buscar', continueReading: 'Seguir leyendo',
+    translatedFrom: 'Traducido del inglés', readIn: 'Leer en', noArticles: 'Aún no hay artículos en este idioma.',
+    desks: 'Secciones', footerLine: 'Apuntes sobre IA, psicología y software, por Mr Salih. Sin muro de pago, sin anuncios, sin rastreadores.',
+    cat: CAT('IA', 'Tecnología', 'Psicología', 'Código abierto', 'Web'),
   },
 };
 
@@ -147,5 +147,5 @@ export const speechLang = (lang: string) => LANG_META[(LOCALES as readonly strin
 export const nativeOf = (lang: string) => LANG_META[(LOCALES as readonly string[]).includes(lang) ? (lang as Lang) : 'en'].native;
 
 /** id of a blog entry without the .<lang> suffix the translator appends */
-export const baseId = (id: string) => id.replace(/\.(ar|fr|ja|bg|ru|la)$/, '');
+export const baseId = (id: string) => id.replace(/\.(ar|fr|ja|bg|ru|es)$/, '');
 export const langOf = (data: { lang?: string }) => (data.lang && (LOCALES as readonly string[]).includes(data.lang) ? data.lang : 'en');
