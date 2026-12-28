@@ -28,7 +28,8 @@ const rnd = (n: number, i: number) => {
 const c = category.toLowerCase();
 const INK = '#17140e', PAPER = '#f1ebdd';
 let accent = '#c2401f';
-if (/relat|love|dating|people|psych|sex|family/.test(c)) accent = '#8a2b5f';
+if (/psych|relat|love|dating|people|sex|family/.test(c)) accent = '#8a2b5f';
+else if (/open source|open-source|github|repo|licen[cs]e/.test(c)) accent = '#5f6a1f';
 else if (/web|tech|software|cloud|dev|code/.test(c)) accent = '#1e49b8';
 else if (/security|policy|privacy|law|business/.test(c)) accent = '#5f6a1f';
 else if (/ai|model|agent|machine|robot/.test(c)) accent = '#c2401f';
