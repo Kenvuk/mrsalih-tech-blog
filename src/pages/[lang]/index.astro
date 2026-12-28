@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { langOf, LOCALES, tOf, baseId, LANG_META, type Lang } from '../../i18n/ui';
+import { alternatesFor } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const all = await getCollection('blog', ({ data }) => !data.draft);
+  const langs = new Set(all.map((p) => langOf(p.data)));
+  return (LOCALES as readonly string[])
+    .filter((l) => l !== 'en' && langs.has(l))
+    .map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params as { lang: string };
+const t = tOf(lang);
+const site = Astro.site ?? new URL('https://mrsalih.top');
+const meta = LANG_META[lang as Lang];
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft && langOf(data) === lang))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+// alternates: this language home + English home
+const alts = [
+  { hreflang: 'en', href: new URL('/blog/', site).toString() },
+  { hreflang: lang, href: new URL(`/${lang}/`, site).toString() },
+];
+---
+
+<Base title={`mrsalih.top — ${meta.native}`} description={t.footerLine} lang={lang} alternates={alts.length > 1 ? alts : []}>
+  <div class="wrap">
+    <header class="page-head rise">
+      <p class="kicker">mrsalih.top</p>
+      <h1>{t.latest}</h1>
+      <p>{t.footerLine}</p>
+    </header>
+    {posts.length > 0 ? (
+      <PostList limit={50} heading="" lang={lang} />
+    ) : (
+      <p class="rail-empty">{t.noArticles}</p>
+    )}
+  </div>
+</Base>

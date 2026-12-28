@@ -6,7 +6,7 @@ category: "Open Source"
 tags: ["Open Source", "Rust", "Image Editing", "PSD", "Apache-2.0"]
 heroImage: "/images/articles/photocraft-rust-photoshop-reimplementation.jpg"
 heroAlt: "Abstract neon-lit stacked translucent planes suggesting image layers on a dark violet background"
-author: "Salih Howto"
+author: "Mr Salih"
 generator: n8n
 topicKey: "gh-storytold-photocraft"
 tldr:

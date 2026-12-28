@@ -6,7 +6,7 @@ category: "AI"
 tags: ["AI agents", "Automation", "Software"]
 heroImage: "/images/sample-hero.svg"
 heroAlt: "Abstract network diagram suggesting connected software agents"
-author: "Salih Howto"
+author: "Mr Salih"
 generator: n8n
 topicKey: "ai-agents-enterprise-deployment-2026"
 sources:

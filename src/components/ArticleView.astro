@@ -1,0 +1,392 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from './PostList.astro';
+import Cover from './Cover.astro';
+import { getCollection, render } from 'astro:content';
+import { toneFor, slugify } from '../lib/tone';
+import { tOf, langOf, baseId, LANG_META, LOCALES, type Lang } from '../i18n/ui';
+import { alternatesFor, keyOf, urlOf, type Post } from '../lib/posts';
+
+interface Props { post: Post }
+const { post } = Astro.props;
+
+const lang = langOf(post.data);
+const t = tOf(lang);
+const tone = toneFor(post.data.category);
+const { Content } = await render(post);
+const site = Astro.site ?? new URL('https://mrsalih.top');
+
+const all = await getCollection('blog', ({ data }) => !data.draft);
+const alts = alternatesFor(post, all, site);
+const ownUrl = urlOf(post, site);
+const translations = alts
+  .filter((a) => a.hreflang !== 'x-default' && a.hreflang !== lang)
+  .map((a) => ({ lang: a.hreflang, native: LANG_META[a.hreflang as Lang]?.native ?? a.hreflang, href: a.href }));
+
+const related = all
+  .filter((p) => p.id !== post.id && langOf(p.data) === lang && p.data.category === post.data.category)
+  .slice(0, 3);
+
+const words = post.body?.split(/\s+/).length ?? 0;
+const minutes = Math.max(1, Math.round(words / 220));
+const isPlaceholder = (src?: string) => !src || src.includes('sample-hero');
+const faq = post.data.faq ?? [];
+const tldr = post.data.tldr ?? [];
+const affiliate = post.data.affiliate ?? [];
+const dateLocale = lang === 'la' ? 'en-GB' : lang;
+
+const jsonLd: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: post.data.title,
+  description: post.data.description,
+  image: post.data.heroImage ? new URL(post.data.heroImage, site).toString() : undefined,
+  datePublished: post.data.pubDate.toISOString(),
+  dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
+  author: { '@type': 'Person', name: post.data.author },
+  publisher: { '@type': 'Organization', name: 'mrsalih.top', url: 'https://mrsalih.top' },
+  mainEntityOfPage: new URL(Astro.url.pathname, site).toString(),
+  articleSection: post.data.category,
+  keywords: post.data.tags.join(', '),
+  wordCount: words,
+  timeRequired: `PT${minutes}M`,
+  isAccessibleForFree: true,
+  inLanguage: lang,
+  speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.tldr', '.article-head h1', '.standfirst'] },
+};
+if (lang !== 'en') {
+  jsonLd.translationOfWork = { '@type': 'Article', url: urlOf(all.find((p) => keyOf(p) === keyOf(post) && langOf(p.data) === 'en') ?? post, site) };
+}
+
+const faqLd = faq.length
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      inLanguage: lang,
+      mainEntity: faq.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    }
+  : null;
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  image={post.data.heroImage}
+  type="article"
+  publishedTime={post.data.pubDate.toISOString()}
+  lang={lang}
+  alternates={alts}
+>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  {faqLd && <script type="application/ld+json" set:html={JSON.stringify(faqLd)} />}
+
+  <article class="wrap article" id="article" data-lang={lang}>
+    <header class="article-head rise">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href={lang === 'en' ? '/' : `/${lang}/`}>{t.home}</a> <span aria-hidden="true">/</span>
+        <a href={`/categories/${slugify(post.data.category)}/`}>{t.cat[post.data.category] ?? post.data.category}</a>
+      </nav>
+      <span class="sticker" data-tone={tone === 'lime' ? undefined : tone}>{t.cat[post.data.category] ?? post.data.category}</span>
+      <h1>{post.data.title}</h1>
+      <p class="standfirst">{post.data.description}</p>
+      <div class="byline">
+        <span>{post.data.author}</span>
+        <span aria-hidden="true">·</span>
+        <time datetime={post.data.pubDate.toISOString()}>
+          {post.data.pubDate.toLocaleDateString(dateLocale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
+        </time>
+        <span aria-hidden="true">·</span>
+        <span>{minutes} {t.minRead}</span>
+        <span aria-hidden="true">·</span>
+        <span>{words.toLocaleString('en-GB')} words</span>
+        {post.data.sources.length > 0 && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>{post.data.sources.length}</span>
+          </>
+        )}
+        {post.data.generator === 'n8n' && (
+          <span class="gen-flag" title={t.autoDraftTitle}>{t.autoDraft}</span>
+        )}
+        <button id="tts" class="tts-btn" type="button" data-speech={LANG_META[(LOCALES as readonly string[]).includes(lang) ? (lang as Lang) : 'en'].speech} hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 9v6h4l5 4V5L8 9H4Z" /><path d="M16.5 8.5a5 5 0 0 1 0 7" />
+          </svg>
+          <span class="tts-label">{t.listen}</span>
+        </button>
+        {translations.length > 0 && (
+          <details class="lang-switch">
+            <summary aria-label={t.readIn}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18" />
+              </svg>
+              <span>{t.readIn}</span>
+            </summary>
+            <ul>
+              {translations.map((tr) => (
+                <li><a href={tr.href} hreflang={tr.lang} lang={tr.lang}>{tr.native}</a></li>
+              ))}
+              {lang !== 'en' && (
+                <li><a href={urlOf(all.find((p) => keyOf(p) === keyOf(post) && langOf(p.data) === 'en') ?? post, site)} hreflang="en" lang="en">English</a></li>
+              )}
+            </ul>
+          </details>
+        )}
+      </div>
+      {lang !== 'en' && (
+        <p class="translated-note">{t.translatedFrom}</p>
+      )}
+    </header>
+
+    <figure class="hero-fig rise rise-2">
+      <div class="hero-frame tilt">
+        {isPlaceholder(post.data.heroImage) ? (
+          <Cover seed={`${baseId(post.id)}:hero`} category={post.data.category} alt={post.data.heroAlt} eager />
+        ) : (
+          <img src={post.data.heroImage} alt={post.data.heroAlt ?? ''} width="1200" height="675" />
+        )}
+      </div>
+      {post.data.heroAlt && <figcaption>{post.data.heroAlt}</figcaption>}
+    </figure>
+
+    <div id="readable">
+      {tldr.length > 0 && (
+        <aside class="tldr glass reveal" aria-labelledby="tldr-title">
+          <h2 id="tldr-title">{t.shortVersion}</h2>
+          <ol>
+            {tldr.map((item) => <li>{item}</li>)}
+          </ol>
+        </aside>
+      )}
+
+      <div class="prose" id="prose">
+        <Content />
+      </div>
+    </div>
+
+    {affiliate.length > 0 && (
+      <aside class="affiliate reveal" aria-label={t.toolsMentioned}>
+        <h2>{t.toolsMentioned}</h2>
+        <div class="affiliate-list">
+          {affiliate.map((a) => (
+            <a class="affiliate-card" href={a.url} rel="sponsored noopener nofollow" target="_blank">
+              <span class="affiliate-label">{a.label}</span>
+              {a.note && <span class="affiliate-note">{a.note}</span>}
+              <span class="affiliate-arrow" aria-hidden="true">→</span>
+            </a>
+          ))}
+        </div>
+        <p class="affiliate-disclosure">{t.disclosure}</p>
+      </aside>
+    )}
+
+    {faq.length > 0 && (
+      <section class="faq reveal" aria-labelledby="faq-title">
+        <h2 id="faq-title">{t.faqTitle}</h2>
+        <div class="faq-list">
+          {faq.map((f) => (
+            <details class="faq-item">
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {(post.data.tags.length > 0 || post.data.sources.length > 0) && (
+      <footer class="article-foot">
+        {post.data.tags.length > 0 && (
+          <div class="tags" aria-label="Tags">
+            {post.data.tags.map((tag) => (
+              <a href={`/tags/${slugify(tag)}/`} class="tag">{tag}</a>
+            ))}
+          </div>
+        )}
+        {post.data.sources.length > 0 && (
+          <section class="sources">
+            <h2>{t.sources}</h2>
+            <ol>
+              {post.data.sources.map((s) => (
+                <li><a href={s.url} rel="noopener nofollow" target="_blank">{s.title}</a></li>
+              ))}
+            </ol>
+          </section>
+        )}
+      </footer>
+    )}
+  </article>
+
+  <nav class="rail-nav" id="rail-nav" aria-label="Sections in this article"></nav>
+
+  {related.length > 0 && (
+    <div class="wrap">
+      <PostList limit={3} heading={t.related} excludeId={post.id} />
+    </div>
+  )}
+</Base>
+
+<script>
+  // ── section rail ──
+  const prose = document.getElementById('prose');
+  const rail = document.getElementById('rail-nav');
+  if (prose && rail) {
+    const heads = Array.from(prose.querySelectorAll('h2'));
+    const links: HTMLAnchorElement[] = [];
+    heads.forEach((h, i) => {
+      const id = h.id || `sec-${i + 1}`;
+      h.id = id;
+      const a = document.createElement('a');
+      a.href = `#${id}`;
+      a.setAttribute('aria-label', h.textContent?.trim() ?? `Section ${i + 1}`);
+      a.innerHTML = '<span class="rail-dot"></span><span class="rail-label"></span>';
+      a.querySelector('.rail-label')!.textContent = h.textContent?.trim() ?? '';
+      rail.appendChild(a);
+      links.push(a);
+    });
+    if (heads.length > 1) {
+      rail.classList.add('on');
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            const idx = heads.indexOf(e.target as HTMLHeadingElement);
+            links.forEach((l, j) => l.classList.toggle('active', j === idx));
+          }
+        },
+        { rootMargin: '-15% 0px -70% 0px', threshold: 0 }
+      );
+      heads.forEach((h) => io.observe(h));
+      links[0]?.classList.add('active');
+    }
+  }
+
+  // ── "continue reading" ──
+  const titleEl = document.querySelector('.article-head h1');
+  let saveTimer = 0;
+  const save = () => {
+    if (saveTimer || window.scrollY < 400) return;
+    saveTimer = window.setTimeout(() => {
+      saveTimer = 0;
+      try {
+        localStorage.setItem(
+          'mrsalih:read',
+          JSON.stringify({ u: location.pathname, t: titleEl?.textContent?.trim() ?? document.title, ts: Date.now() })
+        );
+      } catch {}
+    }, 600);
+  };
+  window.addEventListener('scroll', save, { passive: true });
+
+  // ── pointer tilt on the cover ──
+  const tilt = document.querySelector('.hero-frame.tilt') as HTMLElement | null;
+  if (tilt && matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    tilt.addEventListener('pointermove', (e) => {
+      const r = tilt.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      tilt.style.transform = `perspective(1100px) rotateX(${(py * -4).toFixed(2)}deg) rotateY(${(px * 5).toFixed(2)}deg)`;
+    });
+    tilt.addEventListener('pointerleave', () => {
+      tilt.style.transform = '';
+    });
+  }
+
+  // ── Listen: free browser speech synthesis (no server, no third-party request) ──
+  (() => {
+    const btn = document.getElementById('tts') as HTMLButtonElement | null;
+    if (!btn) return;
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
+    btn.hidden = false;
+    const label = btn.querySelector('.tts-label')!;
+    const idle = label.textContent || 'Listen';
+    const stopWord = document.documentElement.lang === 'ar' ? 'إيقاف'
+      : document.documentElement.lang === 'fr' ? 'Arrêter'
+      : document.documentElement.lang === 'ja' ? '停止'
+      : document.documentElement.lang === 'bg' ? 'Стоп'
+      : document.documentElement.lang === 'ru' ? 'Стоп'
+      : document.documentElement.lang === 'la' ? 'Desine' : 'Stop';
+    let speaking = false;
+    let queue: SpeechSynthesisUtterance[] = [];
+
+    const buildText = () => {
+      const bits: string[] = [];
+      const h1 = document.querySelector('.article-head h1');
+      if (h1) bits.push(h1.textContent || '');
+      document.querySelectorAll('#readable .tldr li').forEach((li) => bits.push((li.textContent || '').trim() + '.'));
+      document.querySelectorAll('#readable .prose p, #readable .prose li, #readable .prose h2, #readable .prose h3, #readable .prose blockquote').forEach((el) => {
+        const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (txt) bits.push(txt);
+      });
+      document.querySelectorAll('.faq-item').forEach((d) => {
+        const q = d.querySelector('summary')?.textContent?.trim();
+        const a = d.querySelector('p')?.textContent?.trim();
+        if (q) bits.push(q);
+        if (a) bits.push(a);
+      });
+      return bits.join('. ').replace(/\s+/g, ' ').trim();
+    };
+
+    const chunks = (text: string) => {
+      const out: string[] = [];
+      let buf = '';
+      for (const part of text.split(/(?<=[.!?。！？؟])\s+/)) {
+        if ((buf + ' ' + part).length > 220) {
+          if (buf) out.push(buf);
+          buf = part;
+        } else {
+          buf = buf ? buf + ' ' + part : part;
+        }
+      }
+      if (buf) out.push(buf);
+      return out;
+    };
+
+    const pickVoice = (speech: string) => {
+      const voices = speechSynthesis.getVoices();
+      const lang = speech.toLowerCase();
+      const base = lang.split('-')[0];
+      return voices.find((v) => v.lang.toLowerCase() === lang)
+        || voices.find((v) => v.lang.toLowerCase().startsWith(base))
+        || null;
+    };
+
+    const stop = () => {
+      speechSynthesis.cancel();
+      speaking = false;
+      queue = [];
+      label.textContent = idle;
+      btn.classList.remove('speaking');
+    };
+
+    btn.addEventListener('click', () => {
+      if (speaking) {
+        stop();
+        return;
+      }
+      const text = buildText();
+      if (!text) return;
+      const speech = btn.dataset.speech || 'en-US';
+      queue = chunks(text).map((c) => {
+        const u = new SpeechSynthesisUtterance(c);
+        u.lang = speech;
+        const v = pickVoice(speech);
+        if (v) u.voice = v;
+        u.rate = 1;
+        return u;
+      });
+      if (!queue.length) return;
+      speaking = true;
+      btn.classList.add('speaking');
+      label.textContent = stopWord;
+      queue[queue.length - 1].addEventListener('end', stop);
+      queue.forEach((u) => speechSynthesis.speak(u));
+    });
+    window.addEventListener('pagehide', stop);
+    speechSynthesis.addEventListener('voiceschanged', () => {});
+  })();
+</script>

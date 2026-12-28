@@ -1,8 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
+import { langOf } from '../i18n/ui';
 import { getCollection } from 'astro:content';
 
-const posts = (await getCollection('blog', ({ data }) => !data.draft))
+const posts = (await getCollection('blog', ({ data }) => !data.draft && langOf(data) === 'en'))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
 // The index is generated at build time: static hosting, no search service,

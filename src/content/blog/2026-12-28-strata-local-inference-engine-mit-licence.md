@@ -6,7 +6,7 @@ category: "Open Source"
 tags: ["Strata", "Local AI", "Inference Engine", "MIT Licence", "GGUF", "Consumer Hardware"]
 heroImage: "/images/articles/strata-local-inference-engine-mit-licence.jpg"
 heroAlt: "Abstract stacked translucent slabs glowing lime green and cyan against a dark violet background."
-author: "Salih Howto"
+author: "Mr Salih"
 generator: n8n
 topicKey: "gh-niko1221-strata"
 tldr:

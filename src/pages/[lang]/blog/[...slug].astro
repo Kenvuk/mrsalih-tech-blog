@@ -1,0 +1,20 @@
+---
+import { getCollection } from 'astro:content';
+import ArticleView from '../../../components/ArticleView.astro';
+import { langOf, LOCALES, baseId, type Lang } from '../../../i18n/ui';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft && langOf(data) !== 'en');
+  const nonEn = LOCALES.filter((l) => l !== 'en') as readonly string[];
+  return posts
+    .filter((p) => nonEn.includes(langOf(p.data)))
+    .map((post) => ({
+      params: { lang: langOf(post.data) as Lang, slug: baseId(post.id) },
+      props: { post },
+    }));
+}
+
+const { post } = Astro.props;
+---
+
+<ArticleView post={post} />

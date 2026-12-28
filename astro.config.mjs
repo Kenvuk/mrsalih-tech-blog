@@ -6,7 +6,18 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://mrsalih.top',
   output: 'static',
-  integrations: [sitemap()],
+  i18n: {
+    defaultLocale: 'en',
+    locales: ['en', 'ar', 'fr', 'ja', 'bg', 'ru', 'la'],
+  },
+  integrations: [
+    sitemap({
+      i18n: {
+        defaultLocale: 'en',
+        locales: { en: 'en', ar: 'ar', fr: 'fr', ja: 'ja', bg: 'bg', ru: 'ru', la: 'la' },
+      },
+    }),
+  ],
   markdown: {
     shikiConfig: { theme: 'github-dark-dimmed', wrap: true },
   },
