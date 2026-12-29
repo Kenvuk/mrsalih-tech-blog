@@ -1,0 +1,198 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+
+const faqs = [
+  { q: 'What does this name generator do?', a: 'It takes a name written in Cyrillic (Bulgarian or Russian) and writes a set of decorated versions: uppercase, spaced, dotted, symbol-wrapped with flowers, stars, hearts and brackets, plus a Latin-lookalike version. Each result has a copy button.' },
+  { q: 'Does it work for both Bulgarian and Russian names?', a: 'Yes. Cyrillic letters are the same shapes in both languages; the switch only changes the sample names shown and the placeholder. Names with the Cyrillic letters that look like Latin ones (А, В, Е, К, М, Н, О, Р, С, Т, Х) get the extra Latin-mirror variant.' },
+  { q: 'Why do some symbols show as boxes or empty squares?', a: 'Decorative symbols come from Unicode blocks that not every font contains. Most phones and modern browsers render them; older devices or some fonts show a box for the fancy brackets and stars. Pick a simpler style for maximum compatibility.' },
+  { q: 'Can I use these names on Instagram, TikTok or games?', a: 'The generated strings are plain Unicode text, so they can go into most display names. Some platforms restrict or normalise certain symbols; if one variant gets rejected, try another from the list.' },
+  { q: 'Is anything sent to a server?', a: 'No. The generator is a small script running in your browser; the name you type never leaves the page.' },
+];
+const steps = [
+  { name: 'Choose the language', text: 'Bulgarian or Russian, only the sample names change.' },
+  { name: 'Type the name', text: 'In Cyrillic, for example Иван or Мария.' },
+  { name: 'Copy a style', text: 'Every row has its own Copy button, and Copy all grabs the whole list.' },
+];
+---
+
+<ToolPage
+  title="Cyrillic Name Generator: decorated Bulgarian and Russian names, free"
+  description="Generate decorated names in Bulgarian and Russian: flower, star, heart and bracket styles, spaced letters, Latin-lookalike variants. Free, instant, in your browser."
+  h1="Name Generator (Bulgarian & Russian)"
+  lede="Turn a Bulgarian or Russian name into decorated styles for profiles, games and messages: flowers, stars, brackets, spacing and more."
+  appName="Cyrillic Name Generator"
+  {faqs}
+  {steps}
+  featureList={['Decorated name styles with flowers, stars and brackets', 'Spaced and dotted letter styles', 'Latin-lookalike Cyrillic variant', 'Bulgarian and Russian sample names', 'One-click copy per style and Copy all', 'Runs locally in the browser']}
+  others={[
+    { href: '/tools/arabic-tashkeel/', label: 'Arabic Tashkeel Remover' },
+    { href: '/tools/image-resizer/', label: 'Image Resizer' },
+    { href: '/tools/', label: 'All tools' },
+  ]}
+>
+  <div class="tool-card" id="app">
+    <div class="tabs" role="tablist" aria-label="Language">
+      <button type="button" id="langBg" role="tab" aria-selected="true">Български</button>
+      <button type="button" id="langRu" role="tab" aria-selected="false">Русский</button>
+    </div>
+
+    <div class="controls" style="grid-template-columns: minmax(0, 1fr) auto; align-items: end;">
+      <div class="field">
+        <label for="nameIn">Name / име</label>
+        <input id="nameIn" type="text" value="София" placeholder="Напишете име" maxlength="24" />
+      </div>
+      <button class="btn" id="genBtn" type="button">Generate</button>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-ghost" id="copyAll" type="button">Copy all</button>
+      <span class="row-meta" id="status" aria-live="polite"></span>
+    </div>
+
+    <div class="var-list" id="list"></div>
+  </div>
+
+  <div slot="prose">
+    <h2>Decorated names for Bulgarian and Russian profiles</h2>
+    <p>
+      Usernames and display names on chats, games and social apps accept most Unicode
+      characters, which is why you see names wrapped in flowers, stars and brackets. This
+      page builds those variants from your own name in one click. Type the name once, pick
+      the style you like, copy it.
+    </p>
+    <ol>
+      {steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}
+    </ol>
+
+    <h2>What styles are generated</h2>
+    <ul>
+      <li><strong>Case and spacing:</strong> plain, Title Case, UPPERCASE, lowercase, letters spaced out, dots and stars between letters.</li>
+      <li><strong>Wrapped styles:</strong> flowers ✿ ❀, brackets ꧁ ꧂ and ༺ ༻, stars ★ ✧ ✦, hearts ♡, daggers †, and the popular ★彡 … 彡★ and ⋆｡°✩ … ✩°｡⋆ patterns.</li>
+      <li><strong>Latin mirror:</strong> swaps the Cyrillic letters that share their shape with Latin (А В Е К М Н О Р С Т Х У) so the name looks the same but is typed with Latin characters.</li>
+    </ul>
+
+    <h2>A note on fonts</h2>
+    <p>
+      All the decoration uses standard Unicode symbols. Modern phones and browsers draw them
+      fine; an old Windows machine or a POS terminal may show a box for the more exotic
+      brackets. If a platform refuses a variant, try the next one down the list.
+    </p>
+
+    <h2>Privacy</h2>
+    <p>
+      The name is processed by a script on the page itself. Nothing is sent anywhere and the
+      tool keeps working without an internet connection once loaded.
+    </p>
+  </div>
+</ToolPage>
+
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const nameIn = $('nameIn') as HTMLInputElement;
+  const list = $('list');
+  const status = $('status');
+  const langBg = $('langBg') as HTMLButtonElement;
+  const langRu = $('langRu') as HTMLButtonElement;
+
+  const SAMPLES: Record<string, { name: string; placeholder: string }> = {
+    bg: { name: 'София', placeholder: 'Напишете име (напр. Иван)' },
+    ru: { name: 'Анна', placeholder: 'Введите имя (напр. Иван)' },
+  };
+
+  const LATIN_UPPER: Record<string, string> = {
+    'А': 'A', 'В': 'B', 'Е': 'E', 'К': 'K', 'М': 'M', 'Н': 'H', 'О': 'O', 'Р': 'P', 'С': 'C', 'Т': 'T', 'Х': 'X', 'У': 'Y',
+  };
+  const LATIN_LOWER: Record<string, string> = {
+    'а': 'a', 'е': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'у': 'y', 'х': 'x',
+  };
+
+  function titleCase(s: string): string {
+    return s.toLowerCase().replace(/(^|[\s-])([^\s-])/g, (_, a, b) => a + b.toUpperCase());
+  }
+  function spaceBetween(s: string, sep: string): string {
+    return Array.from(s).join(sep);
+  }
+  function mirror(s: string): string {
+    return Array.from(s).map((ch) => LATIN_UPPER[ch] ?? LATIN_LOWER[ch] ?? ch).join('');
+  }
+
+  function stylesFor(raw: string): { label: string; text: string }[] {
+    const name = raw.trim().replace(/\s+/g, ' ');
+    if (!name) return [];
+    const low = name.toLowerCase();
+    const title = titleCase(name);
+    const upper = name.toUpperCase();
+    const out: { label: string; text: string }[] = [
+      { label: 'Plain', text: name },
+      { label: 'Title case', text: title },
+      { label: 'UPPERCASE', text: upper },
+      { label: 'lowercase', text: low },
+      { label: 'Spaced', text: spaceBetween(title, ' ') },
+      { label: 'Dotted', text: spaceBetween(title, '·') },
+      { label: 'Star dots', text: spaceBetween(title, '⋆') },
+      { label: 'Symbol between', text: spaceBetween(title, '✦') },
+      { label: 'Hearts between', text: spaceBetween(low, '♡') },
+      { label: 'Latin look', text: mirror(title) },
+      { label: 'Flowers ✿', text: `✿ ${title} ✿` },
+      { label: 'Petals ❀', text: `❀ ${title} ❀` },
+      { label: 'Brackets ꧁꧂', text: `꧁ ${title} ꧂` },
+      { label: 'Tibetan ༺༻', text: `༺ ${title} ༻` },
+      { label: 'Stars ✯', text: `✯ ${title} ✯` },
+      { label: 'Sparkle ✧', text: `✧ ${title} ✧` },
+      { label: 'Hearts ♡', text: `♡ ${title} ♡` },
+      { label: 'Daggers †', text: `† ${title} †` },
+      { label: '✧･ﾟ', text: `✧･ﾟ ${title} ﾟ･✧` },
+      { label: 'Popular 彡★', text: `★彡 ${title} 彡★` },
+      { label: 'Popular °｡⋆', text: `⋆｡°✩ ${title} ✩°｡⋆` },
+      { label: 'Divider ─═', text: `─═ ${title} ═─` },
+    ];
+    return out;
+  }
+
+  let current: { label: string; text: string }[] = [];
+
+  async function copy(text: string) {
+    try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
+  }
+
+  function generate() {
+    current = stylesFor(nameIn.value);
+    list.innerHTML = '';
+    for (const st of current) {
+      const row = document.createElement('div');
+      row.className = 'var-row';
+      const span = document.createElement('span');
+      span.className = 'var-text';
+      span.textContent = st.text;
+      span.title = st.label;
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-sm btn-ghost'; btn.type = 'button'; btn.textContent = 'Copy';
+      btn.addEventListener('click', async () => {
+        const ok = await copy(st.text);
+        status.textContent = ok ? `copied: ${st.label}` : 'clipboard blocked; select the text manually';
+      });
+      row.append(span, btn);
+      list.append(row);
+    }
+    status.textContent = current.length ? `${current.length} styles` : '';
+  }
+
+  function setLang(code: 'bg' | 'ru') {
+    langBg.setAttribute('aria-selected', String(code === 'bg'));
+    langRu.setAttribute('aria-selected', String(code === 'ru'));
+    nameIn.value = SAMPLES[code].name;
+    nameIn.placeholder = SAMPLES[code].placeholder;
+    generate();
+  }
+  langBg.addEventListener('click', () => setLang('bg'));
+  langRu.addEventListener('click', () => setLang('ru'));
+  nameIn.addEventListener('input', generate);
+  ($('genBtn') as HTMLButtonElement).addEventListener('click', generate);
+  ($('copyAll') as HTMLButtonElement).addEventListener('click', async () => {
+    if (!current.length) return;
+    const ok = await copy(current.map((s) => s.text).join('\n'));
+    status.textContent = ok ? `copied all ${current.length} styles` : 'clipboard blocked';
+  });
+
+  generate();
+</script>

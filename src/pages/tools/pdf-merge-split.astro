@@ -1,0 +1,335 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+
+const faqs = [
+  { q: 'How do I merge several PDFs into one file?', a: 'Open the Merge tab, drop two or more PDFs, order them with the up and down arrows, then press Merge and download. The pages are copied in the order shown into a single new PDF.' },
+  { q: 'How do I split a PDF or extract only some pages?', a: 'Open the Split tab, drop one PDF, and type the pages you want, for example 1-3,5. Choose Extract to put those pages into one new PDF, or Each page to save every selected page as its own PDF inside a ZIP.' },
+  { q: 'Are my PDFs uploaded to a server?', a: 'No. pdf-lib, a JavaScript PDF library, runs inside your browser tab and reads the bytes of your file locally. The merged or split file is written in memory and downloaded by you. Nothing is transmitted.' },
+  { q: 'What about password protected or signed PDFs?', a: 'Files with an owner password that blocks editing cannot be loaded, and the tool shows an error for them. Digitally signed PDFs can be read and copied, but the signature will no longer be valid on the new file since its bytes change.' },
+  { q: 'Is there a page or size limit?', a: 'The limit is your device memory. Merging a few hundred pages is fine on a laptop. Very large scans of several hundred megabytes may be slow on a phone, so do those on a computer.' },
+];
+const steps = [
+  { name: 'Pick Merge or Split', text: 'Use the tabs at the top of the tool.' },
+  { name: 'Drop your PDF files', text: 'For merging, add two or more and reorder them. For splitting, one file is enough.' },
+  { name: 'Download the result', text: 'Merging produces one PDF. Splitting produces a PDF or a ZIP of single pages.' },
+];
+---
+
+<ToolPage
+  title="Merge and Split PDF: combine PDFs or extract pages, free in your browser"
+  description="Merge several PDFs into one, or split a PDF and extract page ranges (1-3,5). Free, private, no upload, no watermark, works in your browser."
+  h1="Merge and Split PDF"
+  lede="Join PDFs into one file or pull pages out of a PDF. The processing happens in your browser and adds no watermark."
+  appName="PDF Merge and Split"
+  {faqs}
+  {steps}
+  featureList={['Merge unlimited PDFs in any order', 'Extract page ranges (1-3,5,8-)', 'Split every selected page into its own PDF', 'ZIP download for split output', 'No upload, no watermark, no account']}
+  others={[
+    { href: '/tools/image-compressor/', label: 'Image Compressor' },
+    { href: '/tools/remove-metadata/', label: 'Remove Metadata' },
+    { href: '/tools/image-resizer/', label: 'Image Resizer' },
+    { href: '/tools/', label: 'All tools' },
+  ]}
+>
+  <div class="tool-card" id="app">
+    <div class="tabs" role="tablist" aria-label="PDF tool mode">
+      <button type="button" id="tabMerge" role="tab" aria-selected="true">Merge PDFs</button>
+      <button type="button" id="tabSplit" role="tab" aria-selected="false">Split PDF</button>
+    </div>
+
+    <div id="panelMerge">
+      <label class="drop" id="mergeDrop" for="mergeFile">
+        <h2>Drop PDFs here, or click to choose</h2>
+        <p>Add two or more PDFs, order them, merge · nothing is uploaded</p>
+        <input id="mergeFile" type="file" accept="application/pdf,.pdf" multiple />
+      </label>
+      <div class="actions" id="mergeActions" hidden>
+        <button class="btn" id="mergeBtn" type="button" disabled>Merge &amp; download</button>
+        <button class="btn btn-ghost" id="mergeClear" type="button">Clear</button>
+      </div>
+      <p class="note status" id="mergeStatus" aria-live="polite"></p>
+      <div class="list" id="mergeList"></div>
+    </div>
+
+    <div id="panelSplit" class="hide">
+      <label class="drop" id="splitDrop" for="splitFile">
+        <h2>Drop one PDF here, or click to choose</h2>
+        <p>Then pick which pages to keep · nothing is uploaded</p>
+        <input id="splitFile" type="file" accept="application/pdf,.pdf" />
+      </label>
+      <div class="controls" id="splitControls" hidden>
+        <div class="field">
+          <label for="pages">Pages (e.g. 1-3,5,8- or all)</label>
+          <input id="pages" type="text" value="all" placeholder="1-3,5" />
+        </div>
+        <div class="field">
+          <label for="splitMode">Output</label>
+          <select id="splitMode">
+            <option value="one">Selected pages in one PDF</option>
+            <option value="each">Each page as its own PDF (.zip)</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions" id="splitActions" hidden>
+        <button class="btn" id="splitBtn" type="button" disabled>Split &amp; download</button>
+        <button class="btn btn-ghost" id="splitClear" type="button">Clear</button>
+      </div>
+      <p class="note status" id="splitStatus" aria-live="polite"></p>
+      <div class="list" id="splitList"></div>
+    </div>
+  </div>
+
+  <div slot="prose">
+    <h2>How to merge PDFs into one file</h2>
+    <p>
+      Open the Merge tab, drop every PDF in the order you want them, adjust with the arrows
+      if needed, and press Merge and download. Each file keeps its own pages exactly as they
+      were; the tool only assembles a new document that copies those pages in sequence.
+    </p>
+    <h2>How to split a PDF or extract pages</h2>
+    <p>
+      Open the Split tab and drop one PDF. Type the pages you want in the box, like
+      <code>1-3,5,8-</code> (a trailing dash means to the last page) or leave <code>all</code>.
+      Choose <em>Selected pages in one PDF</em> to get a single shorter document, or
+      <em>Each page as its own PDF</em> to get one file per page packed in a ZIP. Both
+      outputs are built inside the browser.
+    </p>
+    <ol>
+      {steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}
+    </ol>
+    <h2>What it does not do</h2>
+    <p>
+      It does not compress PDFs, OCR scans, remove passwords or edit text. It also cannot
+      preserve a digital signature: copying pages into a new file changes the bytes, so the
+      original signature stops matching. Keep signed originals as they are.
+    </p>
+    <h2>Why in the browser</h2>
+    <p>
+      Contracts, invoices and ID scans are the last files anyone should upload to an unknown
+      server. The tool reads your file with the browser File API and runs the open-source
+      pdf-lib library locally, so the document never leaves the device and the page works
+      offline after loading.
+    </p>
+  </div>
+</ToolPage>
+
+<script>
+  import { PDFDocument } from 'pdf-lib';
+  import { fmtBytes, downloadBlob, zipStore, baseName } from '../../lib/imgTools';
+
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const tabMerge = $('tabMerge') as HTMLButtonElement;
+  const tabSplit = $('tabSplit') as HTMLButtonElement;
+  const panelMerge = $('panelMerge');
+  const panelSplit = $('panelSplit');
+
+  function showTab(which: 'merge' | 'split') {
+    tabMerge.setAttribute('aria-selected', String(which === 'merge'));
+    tabSplit.setAttribute('aria-selected', String(which === 'split'));
+    panelMerge.classList.toggle('hide', which !== 'merge');
+    panelSplit.classList.toggle('hide', which !== 'split');
+  }
+  tabMerge.addEventListener('click', () => showTab('merge'));
+  tabSplit.addEventListener('click', () => showTab('split'));
+
+  /* ── merge ─────────────────────────────────────────────────────────────── */
+  interface MItem { id: number; name: string; size: number; bytes: Uint8Array; pages: number; error?: string; }
+  let mItems: MItem[] = [];
+  const mergeList = $('mergeList');
+  const mergeActions = $('mergeActions');
+  const mergeBtn = $('mergeBtn') as HTMLButtonElement;
+  const mergeStatus = $('mergeStatus');
+
+  function renderMerge() {
+    mergeList.innerHTML = '';
+    mItems.forEach((it, idx) => {
+      const row = document.createElement('div');
+      row.className = 'row-item';
+      const badge = document.createElement('div');
+      badge.className = 'thumb';
+      badge.style.cssText = 'display:grid;place-items:center;font-family:var(--font-display);font-weight:700;font-size:.8rem;';
+      badge.textContent = 'PDF';
+      const main = document.createElement('div');
+      main.className = 'row-main';
+      const nm = document.createElement('div');
+      nm.className = 'row-name'; nm.textContent = it.name;
+      const meta = document.createElement('div');
+      meta.className = 'row-meta';
+      if (it.error) { meta.innerHTML = '<span class="row-error"></span>'; (meta.firstChild as HTMLElement).textContent = it.error; }
+      else meta.textContent = `${it.pages} page${it.pages === 1 ? '' : 's'} · ${fmtBytes(it.size)} · position ${idx + 1}`;
+      main.append(nm, meta);
+      const act = document.createElement('div');
+      act.className = 'row-actions';
+      const up = document.createElement('button');
+      up.className = 'btn btn-sm btn-ghost'; up.type = 'button'; up.textContent = '↑'; up.disabled = idx === 0;
+      up.addEventListener('click', () => { [mItems[idx - 1], mItems[idx]] = [mItems[idx], mItems[idx - 1]]; renderMerge(); });
+      const down = document.createElement('button');
+      down.className = 'btn btn-sm btn-ghost'; down.type = 'button'; down.textContent = '↓'; down.disabled = idx === mItems.length - 1;
+      down.addEventListener('click', () => { [mItems[idx + 1], mItems[idx]] = [mItems[idx], mItems[idx + 1]]; renderMerge(); });
+      const rm = document.createElement('button');
+      rm.className = 'btn btn-sm btn-ghost'; rm.type = 'button'; rm.textContent = '✕'; rm.setAttribute('aria-label', 'Remove ' + it.name);
+      rm.addEventListener('click', () => { mItems.splice(idx, 1); renderMerge(); });
+      act.append(up, down, rm);
+      row.append(badge, main, act);
+      mergeList.append(row);
+    });
+    const okCount = mItems.filter((i) => !i.error).length;
+    mergeBtn.disabled = okCount < 2;
+    mergeActions.hidden = mItems.length === 0;
+  }
+
+  async function addMergeFiles(files: FileList | File[]) {
+    for (const f of Array.from(files)) {
+      if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') continue;
+      try {
+        const bytes = new Uint8Array(await f.arrayBuffer());
+        const doc = await PDFDocument.load(bytes, { ignoreEncryption: false, updateMetadata: false });
+        mItems.push({ id: Date.now() + Math.random(), name: f.name, size: f.size, bytes, pages: doc.getPageCount() });
+      } catch (e) {
+        mItems.push({ id: Date.now() + Math.random(), name: f.name, size: f.size, bytes: new Uint8Array(), pages: 0, error: 'Could not open (encrypted or not a valid PDF).' });
+      }
+      renderMerge();
+    }
+  }
+
+  mergeBtn.addEventListener('click', async () => {
+    mergeStatus.textContent = 'Merging…';
+    mergeBtn.disabled = true;
+    try {
+      const out = await PDFDocument.create();
+      for (const it of mItems.filter((i) => !i.error)) {
+        const src = await PDFDocument.load(it.bytes, { updateMetadata: false });
+        const copied = await out.copyPages(src, src.getPageIndices());
+        copied.forEach((p) => out.addPage(p));
+      }
+      out.setProducer('mrsalih.top PDF tool');
+      const bytes = await out.save();
+      downloadBlob(new Blob([bytes], { type: 'application/pdf' }), 'merged.pdf');
+      mergeStatus.textContent = `Done: ${out.getPageCount()} pages merged into merged.pdf`;
+    } catch (e) {
+      mergeStatus.textContent = 'Merge failed: ' + ((e as Error).message || 'unknown error');
+    } finally {
+      mergeBtn.disabled = mItems.filter((i) => !i.error).length < 2;
+    }
+  });
+  const mergeInput = $('mergeFile') as HTMLInputElement;
+  mergeInput.addEventListener('change', () => { if (mergeInput.files?.length) { addMergeFiles(mergeInput.files); mergeInput.value = ''; } });
+  const mDrop = $('mergeDrop');
+  ['dragenter', 'dragover'].forEach((ev) => mDrop.addEventListener(ev, (e) => { e.preventDefault(); mDrop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((ev) => mDrop.addEventListener(ev, (e) => { e.preventDefault(); mDrop.classList.remove('over'); }));
+  mDrop.addEventListener('drop', (e) => { const dt = (e as DragEvent).dataTransfer; if (dt?.files?.length) addMergeFiles(dt.files); });
+  ($('mergeClear') as HTMLButtonElement).addEventListener('click', () => { mItems = []; mergeStatus.textContent = ''; renderMerge(); });
+
+  /* ── split ─────────────────────────────────────────────────────────────── */
+  let sFile: { name: string; bytes: Uint8Array; pages: number } | null = null;
+  const splitList = $('splitList');
+  const splitControls = $('splitControls');
+  const splitActions = $('splitActions');
+  const splitBtn = $('splitBtn') as HTMLButtonElement;
+  const splitStatus = $('splitStatus');
+  const pagesIn = $('pages') as HTMLInputElement;
+  const splitMode = $('splitMode') as HTMLSelectElement;
+
+  function renderSplit() {
+    splitList.innerHTML = '';
+    if (sFile) {
+      const row = document.createElement('div');
+      row.className = 'row-item';
+      const badge = document.createElement('div');
+      badge.className = 'thumb';
+      badge.style.cssText = 'display:grid;place-items:center;font-family:var(--font-display);font-weight:700;font-size:.8rem;';
+      badge.textContent = 'PDF';
+      const main = document.createElement('div');
+      main.className = 'row-main';
+      const nm = document.createElement('div'); nm.className = 'row-name'; nm.textContent = sFile.name;
+      const meta = document.createElement('div'); meta.className = 'row-meta';
+      meta.textContent = `${sFile.pages} page${sFile.pages === 1 ? '' : 's'} · ${fmtBytes(sFile.bytes.length)}`;
+      main.append(nm, meta);
+      row.append(badge, main);
+      splitList.append(row);
+    }
+    splitBtn.disabled = !sFile;
+    splitControls.hidden = !sFile;
+    splitActions.hidden = !sFile;
+  }
+
+  function parsePages(spec: string, total: number): number[] {
+    const s = spec.trim().toLowerCase();
+    if (!s || s === 'all') return Array.from({ length: total }, (_, i) => i + 1);
+    const out: number[] = [];
+    for (const part of s.split(/[,\s]+/).filter(Boolean)) {
+      const m = part.match(/^(\d+)(?:-(\d+)?)?$/);
+      if (!m) throw new Error(`Cannot read the page list: "${part}"`);
+      const a = Number(m[1]);
+      const b = m[2] === undefined ? a : (part.endsWith('-') ? total : Number(m[2]));
+      if (a < 1 || b < a || b > total) throw new Error(`Pages out of range: "${part}" (the file has ${total})`);
+      for (let p = a; p <= b; p++) if (!out.includes(p)) out.push(p);
+    }
+    return out.sort((x, y) => x - y);
+  }
+
+  const splitInput = $('splitFile') as HTMLInputElement;
+  async function addSplitFile(file: File) {
+    splitStatus.textContent = '';
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+      sFile = { name: file.name, bytes, pages: doc.getPageCount() };
+      pagesIn.value = 'all';
+    } catch (e) {
+      sFile = null;
+      splitStatus.textContent = 'Could not open this PDF: ' + ((e as Error).message || 'invalid or encrypted file');
+    }
+    renderSplit();
+  }
+  splitInput.addEventListener('change', () => { if (splitInput.files?.[0]) { addSplitFile(splitInput.files[0]); splitInput.value = ''; } });
+  const sDrop = $('splitDrop');
+  ['dragenter', 'dragover'].forEach((ev) => sDrop.addEventListener(ev, (e) => { e.preventDefault(); sDrop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((ev) => sDrop.addEventListener(ev, (e) => { e.preventDefault(); sDrop.classList.remove('over'); }));
+  sDrop.addEventListener('drop', (e) => { const dt = (e as DragEvent).dataTransfer; if (dt?.files?.[0]) addSplitFile(dt.files[0]); });
+  ($('splitClear') as HTMLButtonElement).addEventListener('click', () => { sFile = null; splitStatus.textContent = ''; renderSplit(); });
+
+  splitBtn.addEventListener('click', async () => {
+    if (!sFile) return;
+    splitStatus.textContent = 'Splitting…';
+    splitBtn.disabled = true;
+    try {
+      const sel = parsePages(pagesIn.value, sFile.pages);
+      const src = await PDFDocument.load(sFile.bytes, { updateMetadata: false });
+      const base = baseName(sFile.name);
+      if (splitMode.value === 'one') {
+        const out = await PDFDocument.create();
+        const copied = await out.copyPages(src, sel.map((p) => p - 1));
+        copied.forEach((p) => out.addPage(p));
+        const bytes = await out.save();
+        const name = `${base}-pages-${sel.join('_')}.pdf`.slice(0, 120);
+        downloadBlob(new Blob([bytes], { type: 'application/pdf' }), name);
+        splitStatus.textContent = `Done: ${sel.length} page${sel.length === 1 ? '' : 's'} saved as ${name}`;
+      } else {
+        const entries: { name: string; blob: Blob }[] = [];
+        for (const p of sel) {
+          const out = await PDFDocument.create();
+          const [pg] = await out.copyPages(src, [p - 1]);
+          out.addPage(pg);
+          const bytes = await out.save();
+          entries.push({ name: `${base}-page-${String(p).padStart(2, '0')}.pdf`, blob: new Blob([bytes], { type: 'application/pdf' }) });
+        }
+        if (entries.length === 1) {
+          downloadBlob(entries[0].blob, entries[0].name);
+          splitStatus.textContent = `Done: saved ${entries[0].name}`;
+        } else {
+          const zip = await zipStore(entries);
+          downloadBlob(zip, `${base}-split.zip`);
+          splitStatus.textContent = `Done: ${entries.length} single-page PDFs in ${base}-split.zip`;
+        }
+      }
+    } catch (e) {
+      splitStatus.textContent = 'Split failed: ' + ((e as Error).message || 'unknown error');
+    } finally {
+      splitBtn.disabled = !sFile;
+    }
+  });
+
+  renderMerge();
+  renderSplit();
+</script>

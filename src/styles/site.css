@@ -698,3 +698,24 @@ img, svg { max-width: 100%; height: auto; display: block; }
   .row-item img.thumb { width: 44px; height: 44px; }
   .row-actions { grid-column: 1 / -1; justify-content: flex-start; }
 }
+
+
+/* ── /tools/ extras: text tools, tabs, presets ───────────────────────────── */
+textarea.tin { width: 100%; min-height: 170px; font-family: var(--font-serif); font-size: 1.06rem; line-height: 1.6; padding: 12px 14px; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); border-radius: 0; resize: vertical; display: block; }
+textarea.tin[dir='rtl'] { font-family: 'Geeza Pro', 'Noto Naskh Arabic', 'Times New Roman', serif; font-size: 1.2rem; }
+.tabs { display: flex; gap: 0; margin: 0 0 16px; border: 1px solid var(--ink); width: fit-content; }
+.tabs button { background: transparent; border: 0; border-right: 1px solid var(--ink); padding: 8px 15px; font-family: var(--font-display); font-weight: 700; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; color: var(--ink); }
+.tabs button:last-child { border-right: 0; }
+.tabs button[aria-selected='true'] { background: var(--ink); color: var(--paper); }
+.switches { display: flex; flex-wrap: wrap; gap: 12px 22px; margin: 12px 0 2px; }
+.switch { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer; }
+.switch input { accent-color: var(--lime); width: 16px; height: 16px; }
+.var-list { display: grid; margin-top: 14px; border-top: 1px solid var(--line); }
+.var-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.var-text { font-size: 1.1rem; word-break: break-word; min-width: 0; }
+.preview-strip { display: flex; align-items: flex-end; gap: 16px; margin: 14px 0 2px; flex-wrap: wrap; }
+.preview-strip figure { margin: 0; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.preview-strip img { border: 1px solid var(--ink); background: var(--paper); display: block; }
+.preview-strip figcaption { font-family: var(--font-display); font-size: 0.58rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+code.snippet { display: block; white-space: pre-wrap; word-break: break-word; font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.55; background: var(--paper); border: 1px solid var(--line-strong); padding: 12px; margin: 10px 0 0; }
+.hide { display: none !important; }
