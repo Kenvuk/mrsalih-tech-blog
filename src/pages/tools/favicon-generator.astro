@@ -114,6 +114,57 @@ const steps = [
       strong contrast or a solid colour tile all stay readable. Detailed illustrations,
       gradients and text vanish at tab size. Check the small preview above before you ship.
     </p>
+
+    <h2>What each file is for</h2>
+    <ul>
+      <li><strong>favicon.ico</strong> with 16, 32 and 48 px images inside, served from the root: the classic request browsers and Windows shortcuts make.</li>
+      <li><strong>icon16.png, icon32.png, icon48.png, icon64.png</strong> — crisp PNG picks for tabs, bookmarks bars, desktop shortcuts and Windows taskbar preview.</li>
+      <li><strong>apple-touch-icon.png (180 px)</strong> — the home-screen icon on iPhone and iPad. It sits on an opaque background; the generator puts a solid tile behind your image so it is never black in dark mode.</li>
+      <li><strong>icon192.png and icon512.png</strong> — the Android launcher and install-prompt icons, referenced from the manifest.</li>
+      <li><strong>favicon.svg</strong> — one SVG file holding the icon as an embedded image with a vector frame; modern browsers that support SVG favicons pick it first and it scales cleanly.</li>
+      <li><strong>site.webmanifest</strong> — JSON that names the app, its short name, start URL, display mode, theme colour and the 192/512 icons.</li>
+      <li><strong>head-snippet.txt</strong> — the link tags to paste into the HTML head of every page.</li>
+    </ul>
+    <h2>The ICO container, built here</h2>
+    <p>
+      An .ico file is a small directory header followed by PNG or bitmap images. The generator writes that
+      container by hand in JavaScript: header, one directory entry per size, then the PNG payloads for 16,
+      32 and 48 px. That is why it opens in browsers and Windows file explorers alike, and why nothing is
+      converted by a server. The ZIP carries the ICO, the PNGs, the SVG, the manifest and the snippet
+      together, so a single download is all the files a static site needs in its public folder.
+    </p>
+    <h2>Designing an icon that survives 16 pixels</h2>
+    <p>
+      At 16×16 you have 256 pixels total. A monogram, a simple two-colour mark or an abstract shape reads
+      clearly; thin strokes below two pixels vanish, gradients turn to grey mud, text under three letters
+      is illegible. Test with the preview strip: the smallest tiles are the ones visitors actually see in
+      a crowded tab bar. Give the mark margin within the square — an edge-to-edge drawing loses its corners
+      to rounded masks on many platforms. Crop mode fills the square from the centre; pad mode keeps the
+      whole picture with a background. For a logo that is not square, pad is safer than a crop that eats
+      the lettering.
+    </p>
+    <h2>Where the files go and the head snippet</h2>
+    <p>
+      Put favicon.ico in the site root so <code>/favicon.ico</code> resolves without a link tag, put the
+      PNGs and site.webmanifest wherever your static folder keeps assets and adjust the snippet paths to
+      match. The snippet includes the rel="icon" links with sizes, the apple-touch-icon link, the manifest
+      link and a theme-color meta. For Astro, Next, Hugo or plain HTML the snippet is the same; paste it
+      once in the layout that wraps every page. A 404 for the manifest in the browser console means the
+      path in the snippet does not match where the file landed.
+    </p>
+    <h2>Caching: why your new icon does not show up</h2>
+    <p>Browsers cache favicons hard, sometimes for days, and some keep their own database separate from the
+    page cache. After deploying a replacement, hard-reload (Ctrl+Shift+R), try a private window, and in
+    stubborn cases clear the favicon cache from the browser or add a version query string to the link
+    tags. Google shows the site icon in mobile search results; it fetches and caches it on its own
+    schedule, so changes can take days to appear there.</p>
+    <h2>Source image rules</h2>
+    <p>Use a square PNG or SVG of at least 512×512 px, better 1024 for the SVG and 512 export path. PNG
+    with transparency is fine for the tab icons; the Apple touch icon gets a solid background added. Avoid
+    JPEG logos — compression halos show at 32 px. If the drawing is not square, pad. If the artwork is
+    dark on transparent, check how it looks on a dark browser theme using the preview's light and dark
+    tiles.</p>
+
   </div>
 </ToolPage>
 

@@ -1,0 +1,169 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+const faqs = [
+  { q: 'How do I calculate my exact age from my date of birth?', a: 'Enter your birth date and the calculator returns your age in years, months and days, plus the total months, weeks and days, the day of week you were born and the number of days until your next birthday.' },
+  { q: 'Can I calculate age on a past or future date?', a: 'Yes. Change the "as of" date: for a past date it tells how old someone was on that day (school enrolment, documents, legal age), for a future date how old someone will be then.' },
+  { q: 'How does it handle February 29 birthdays?', a: 'In non-leap years a 29 February birthday is treated as 1 March, the common legal convention in many countries. The year and month arithmetic uses the real calendar, so months have their true lengths.' },
+  { q: 'Does it work for ages over 100?', a: 'Yes, any date between 1000 and 9999 is accepted; the counters switch to big numbers for very old or very far dates.' },
+  { q: 'Is my birth date stored?', a: 'No. The calculator runs in the page in your browser; the dates you enter are never sent to a server and vanish when you close the tab.' },
+];
+const steps = [
+  { name: 'Enter a date of birth', text: 'Use the date field or type YYYY-MM-DD.' },
+  { name: 'Pick the as-of date', text: 'Defaults to today; change it to compute an age on another date.' },
+  { name: 'Read the results', text: 'Exact age, totals, day of birth and the countdown to the next birthday.' },
+];
+---
+<ToolPage
+  title="Age Calculator— exact age in years, months and days from a birth date"
+  description="Calculate exact age from a date of birth: years, months and days, total days and hours, day of the week born, next birthday countdown. Free, private, in your browser."
+  h1="Age Calculator"
+  lede="Enter a date of birth to get the exact age in years, months and days, the total in months, weeks and days, the weekday born and the next birthday countdown."
+  appName="Age Calculator"
+  {faqs}
+  {steps}
+  featureList={['Exact age in years, months and days', 'Age on any past or future date', 'Total months, weeks, days, hours', 'Day of week you were born', 'Next birthday countdown', 'Runs locally, nothing uploaded']}
+  others={[{ href: '/tools/word-counter/', label: 'Word Counter' }, { href: '/tools/pdf-merge-split/', label: 'PDF Merge and Split' }, { href: '/tools/', label: 'All tools' }]}
+>
+  <div class="tool-card" id="app">
+    <div class="field">
+      <label for="acBirth">Date of birth</label>
+      <input type="date" id="acBirth" />
+    </div>
+    <div class="field">
+      <label for="acAsOf">Age as of</label>
+      <input type="date" id="acAsOf" />
+    </div>
+    <div class="actions">
+      <button class="btn" id="acGo" type="button">Calculate</button>
+      <button class="btn btn-ghost" id="acToday" type="button">Set as-of to today</button>
+      <span class="row-meta" id="acMeta" aria-live="polite"></span>
+    </div>
+    <div class="ac-out" id="acOut" hidden>
+      <p class="ac-age" id="acAge"></p>
+      <dl class="ac-list">
+        <div><dt>Total months</dt><dd id="acMonths"></dd></div>
+        <div><dt>Total weeks</dt><dd id="acWeeks"></dd></div>
+        <div><dt>Total days</dt><dd id="acDays"></dd></div>
+        <div><dt>Total hours</dt><dd id="acHours"></dd></div>
+        <div><dt>Born on a</dt><dd id="acWeekday"></dd></div>
+        <div><dt>Next birthday</dt><dd id="acNext"></dd></div>
+      </dl>
+    </div>
+    <p class="note">Dates are handled in your browser's local calendar. Nothing you type is sent to any server.</p>
+  </div>
+  <div slot="prose">
+    <h2>Exact age is calendar arithmetic, not division</h2>
+    <p>Dividing total days by 365.25 gets close but misses the point: age in years, months and days depends on where the birthdays fall relative to each month's real length. Someone born on 31 January is one month old on 28 February in a common year and on 29 February in a leap year; two days later the "months" figure resets. This calculator uses the calendar: it counts whole years, then whole months, then remaining days, decrementing correctly when the target day of month is shorter. Leap-day births (29 February) are treated as 1 March in non-leap years, the convention most civil registries use.</p>
+    <h2>What the results mean</h2>
+    <ul>
+      <li><strong>Exact age</strong> — years, months and days between birth and the as-of date.</li>
+      <li><strong>Total months, weeks, days, hours</strong> — the same span expressed in one unit, useful for forms that ask "age in months" (paediatric dosing, visas, insurance).</li>
+      <li><strong>Born on a</strong> — the day of the week, computed from the proleptic Gregorian calendar, matching what your birth certificate says.</li>
+      <li><strong>Next birthday</strong> — the upcoming birthday date and how many days remain from the as-of date.</li>
+    </ul>
+    <h2>Common reasons to calculate an age</h2>
+    <p>Applications that ask for age in months (a baby at a clinic), checking whether a child meets a school-entry cut-off (usually "5 by 31 August" or similar), verifying that a document matches a declared age, eligibility rules for a competition or a pension, or simply answering "how many days have I been alive" for a birthday. Changing the as-of date moves all of it: the same birth date gives the age on a historic date for genealogy, or a projected age for a future eligibility check.</p>
+    <h2>Minutes, hours and the timezone detail</h2>
+    <p>Hour counts use whole calendar days times 24, because daylight-saving shifts make some days 23 or 25 hours long; for age purposes a day is a civil day. Results follow the calendar of the device you are using. For dates in the first centuries of the Gregorian reform the "proleptic" calendar applies, the same canon that most date libraries — and this page — follow, so historical comparisons stay consistent with standard programming tools.</p>
+    <h2>Privacy</h2>
+    <p>Birth dates are personal data and the most sensitive thing people type into an age tool. Here the date never leaves the page: there is no request at all after the page loads, the calculator is a short script in the tab, and there is no history or storage API writing the input anywhere. Close the tab and it is gone.</p>
+    <ol>{steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}</ol>
+
+    <h2>Why calendar arithmetic is not division by 365.25</h2>
+    <p>The average year of 365.2425 days makes a good conversion factor, and it is the wrong tool for "how
+    old is this person on this date". Ages are counted the way a registrar counts them: whole years since
+    the corresponding date, then whole months, then days. If a baby is born on 31 January, one month later
+    is 28 February (or 29 in a leap year) — there is no 31st to land on. This calculator walks the calendar:
+    it takes the difference in years, adjusts when the month and day have not yet been reached this year,
+    borrows from the previous month's real length when days go negative, and only then reports months.
+    That is why its numbers match what a passport office or a clinic writes down.</p>
+    <h2>Leap days and the 29 February birth date</h2>
+    <p>A person born on 29 February exists only once every four years, and the law has to decide the other
+    three. Most civil registries treat 1 March as the birthday in common years, some treat 28 February;
+    the calculator uses 1 March. The day count itself uses true calendar days between the two dates
+    (computed in UTC to avoid daylight-saving shifts), so total days are exact. The leap rule for whether
+    a year is leap — divisible by 4, century years only if divisible by 400 — is applied by the JavaScript
+    Date engine, so 1900 is not a leap year and 2000 is.</p>
+    <h2>Questions this settles</h2>
+    <ul>
+      <li><strong>School entry:</strong> is the child five on the cut-off date (e.g. 31 August)? Set the as-of date to the cut-off.</li>
+      <li><strong>Age in months:</strong> paediatric doses and visas usually want months, not years; the first row gives it directly.</li>
+      <li><strong>Retirement or pension:</strong> age on a future date; set the as-of date to the planned date and read the years.</li>
+      <li><strong>Documents disagree:</strong> compare the age on a document's issue date with what is written on it.</li>
+      <li><strong>Curiosity:</strong> how many days, weeks or hours old someone is, or the weekday a grandparent was born.</li>
+    </ul>
+    <h2>What the numbers mean precisely</h2>
+    <p>"Total months" is years × 12 + months, not days ÷ 30.4, so a 30-day-old baby is not "1 month" — the
+    exact age row will say 0 years, 1 month, 0 days for the date a month later. "Total weeks" is whole
+    weeks from total days; the remainder is in the days row. "Total hours" assumes 24-hour civil days;
+    because clocks jump an hour in spring and back in autumn, a year of 365 days is 8,760 hours of
+    wall-clock time plus or minus one, which is immaterial for age. Hours are shown as whole numbers with
+    thousands separators for big values.</p>
+    <h2>Timezone and privacy</h2>
+    <p>Everything is computed from the dates as written, using the device's local calendar; there is no
+    network request and no server to send a birth date to. Birth dates are exactly the kind of personal
+    data that age verification forms collect, so keeping the calculation on the device — no request, no
+    log, no storage — is the point. The page works offline once loaded, which matters on a phone with no
+    signal.</p>
+
+  </div>
+</ToolPage>
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const birth = $('acBirth') as HTMLInputElement;
+  const asOf = $('acAsOf') as HTMLInputElement;
+  const out = $('acOut');
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const fmt = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  function parse(v: string): Date | null {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+    if (!m) return null;
+    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return isNaN(d.getTime()) ? null : d;
+  }
+  const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function addYearsMonth(b: Date, years: number, months: number): Date {
+    const y = b.getFullYear() + years;
+    const m = b.getMonth() + months;
+    const day = b.getDate();
+    const d = new Date(y, m, 1);
+    const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    d.setDate(Math.min(day, last));
+    return d;
+  }
+  function calc() {
+    const b = parse(birth.value);
+    const a = parse(asOf.value);
+    if (!b || !a) { $('acMeta').textContent = 'pick a birth date and an as-of date'; out.hidden = true; return; }
+    if (b > a) { $('acMeta').textContent = 'birth date is after the as-of date'; out.hidden = true; return; }
+    let years = a.getFullYear() - b.getFullYear();
+    let months = a.getMonth() - b.getMonth();
+    let days = a.getDate() - b.getDate();
+    if (days < 0) {
+      months -= 1;
+      const prevMonthLen = new Date(a.getFullYear(), a.getMonth(), 0).getDate();
+      days += prevMonthLen;
+    }
+    if (months < 0) { years -= 1; months += 12; }
+    const totalDays = Math.round((Date.UTC(a.getFullYear(), a.getMonth(), a.getDate()) - Date.UTC(b.getFullYear(), b.getMonth(), b.getDate())) / 86400000);
+    const totalMonths = years * 12 + months;
+    $('acAge').textContent = `${years} years, ${months} months, ${days} days`;
+    $('acMonths').textContent = String(totalMonths);
+    $('acWeeks').textContent = String(Math.floor(totalDays / 7));
+    $('acDays').textContent = String(totalDays);
+    $('acHours').textContent = totalDays * 24 > 999999 ? (totalDays * 24).toLocaleString('en-US') : String(totalDays * 24);
+    $('acWeekday').textContent = WD[b.getDay()] + ` (${b.getDate()} ${MN[b.getMonth()]} ${b.getFullYear()})`;
+    let nb = new Date(a.getFullYear(), b.getMonth(), b.getDate());
+    if (nb < a) nb = new Date(a.getFullYear() + 1, b.getMonth(), b.getDate());
+    const toNext = Math.round((Date.UTC(nb.getFullYear(), nb.getMonth(), nb.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000);
+    $('acNext').textContent = `${nb.getDate()} ${MN[nb.getMonth()]} ${nb.getFullYear()} — in ${toNext} day${toNext === 1 ? '' : 's'}`;
+    $('acMeta').textContent = 'calculated locally';
+    out.hidden = false;
+  }
+  $('acToday').addEventListener('click', () => { asOf.value = fmt(new Date()); calc(); });
+  $('acGo').addEventListener('click', calc);
+  birth.addEventListener('change', calc);
+  asOf.addEventListener('change', calc);
+  asOf.value = fmt(new Date());
+</script>

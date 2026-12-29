@@ -95,6 +95,57 @@ const steps = [
       Running it here means the photo never crosses a network, there is nothing to log, and
       the page works offline after the first load.
     </p>
+
+    <h2>What is actually inside a photo file</h2>
+    <p>
+      A phone photo is more than pixels. EXIF metadata carries the camera make, model and serial number,
+      lens, exposure, ISO and flash state; the exact date and time; a thumbnail that may show an edited
+      image the photo no longer shows; and, if location permission was on, GPS coordinates accurate to a
+      few metres with altitude and direction. Some phones also embed a software fingerprint and a unique
+      image ID. None of it is needed to display the picture, and a forum upload or an email attachment
+      hands it all to whoever receives the file. Tools like exiftool show a whole screen of it for an
+      ordinary snapshot.
+    </p>
+    <h2>GPS is the one that bites people</h2>
+    <p>
+      The GPS fields are the reason metadata removal became a privacy subject. A photo of a child at home,
+      a bike posted for sale, a car's licence plate, an item behind a shop counter — each can be traced to
+      a street address or a house number through the coordinates. Location-sharing research has found
+      dating-profile photos, market listings and forum posts that still carried coordinates. Social
+      platforms usually strip metadata on upload, but email, cloud-drive links, forums, a company intranet,
+      a portfolio hosted on your own server and a screenshot of the file's own properties do not.
+    </p>
+    <h2>Orientation: the field you should read before deleting</h2>
+    <p>
+      Phones store the sensor image sideways or upside down and add an EXIF Orientation tag that tells
+      viewers to rotate it. Remove metadata without handling orientation and half your portrait photos turn
+      sideways. A correct remover applies the rotation to the pixels first, then writes a file without the
+      tag — which means the upright you see in the preview is the upright that will display everywhere.
+      This tool does that pass before stripping, which is why it re-encodes a JPEG rather than deleting
+      bytes from inside it.
+    </p>
+    <h2>What stripping removes and what remains</h2>
+    <ul>
+      <li><strong>Removed:</strong> EXIF (camera, lens, dates, GPS, thumbnail), XMP packets (edits, ratings, labels), IPTC captions and keywords, maker notes, embedded colour profiles beyond sRGB fallback.</li>
+      <li><strong>Kept:</strong> the pixels, the format, the dimensions. A JPEG stays a JPEG; PNG stays PNG.</li>
+      <li><strong>Not covered:</strong> watermarks visible in the picture, metadata inside other files (Office documents, PDFs), the filename you typed and any reflection of the scene.</li>
+    </ul>
+    <h2>Check before and after</h2>
+    <p>
+      The first table shows every tag this tool can read: make and model, lens, date, dimensions, colour
+      space and any GPS block, with the coordinates written out and the presence or absence of an
+      orientation tag. After stripping, the second table shows only dimensions and format, which is a
+      quick proof the change happened. Some apps also show a map for the GPS location — keep that thought
+      with the file, not on the site.
+    </p>
+    <h2>When you should NOT strip</h2>
+    <p>
+      Photographers submitting to agencies, warranty claims that need camera data, forensic or insurance
+      evidence, scientific datasets with capture settings, and copyright-marking workflows all need the
+      metadata kept. Strip the copies you publish, not the archive masters. And if a recipient asks for the
+      edited file's history, a different tool should export a cleansed copy only when you mean it.
+    </p>
+
   </div>
 </ToolPage>
 

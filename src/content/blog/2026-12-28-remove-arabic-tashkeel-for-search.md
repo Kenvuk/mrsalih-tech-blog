@@ -1,6 +1,6 @@
 ---
-title: "Why Arabic text with tashkeel breaks search, and how to clean it"
-description: "Harakat are useful in a Quran or a children's book and a nuisance in a database. What tashkeel, tatweel and mixed digits do to matching, and how to strip them in one pass."
+title: "Arabic tashkeel: why vocalised text breaks search, and how to clean or add it"
+description: "Harakat help a child read and break database matching. What tashkeel, tatweel and digits do to search, how to strip them, and how to add them back in the browser."
 pubDate: 2026-12-28
 category: "Technology"
 tags: ["Arabic", "Tashkeel", "Search", "Text", "Tools"]
@@ -13,6 +13,7 @@ tldr:
   - "Tatweel, the letter-stretching character, breaks matching just as badly as the diacritics."
   - "Strip marks before indexing, making slugs, hashtags or comparing text; keep the vocalised original for religious or educational use."
   - "Removal is not reversible, so copy first."
+  - "The same page also adds tashkeel: a 22 MB model runs in the browser and vocalises plain Arabic text."
 faq:
   - q: "How do I remove tashkeel from Arabic text?"
     a: "Open the Arabic tashkeel remover, paste the text, and the cleaned version appears immediately in the second box. Copy it with the button. Tatweel removal is on by default; alef normalisation and digit conversion are optional switches."
@@ -26,7 +27,7 @@ faq:
 
 Arabic script writes the consonants with full letters and optionally adds small marks above and below for short vowels and doubling. Those marks, tashkeel or harakat, are essential in the Quran, in poetry and in school books. In a web application they are a bug generator: the same word written with and without harakat is two different strings to every search index, every database comparison and every slug generator.
 
-The [Arabic tashkeel remover](/tools/arabic-tashkeel/) fixes that in one paste.
+The [Arabic tashkeel tool](/tools/arabic-tashkeel/) fixes that in one paste — and its Add tashkeel tab does the opposite: it places harakat on plain text with a small neural model that runs on your device, no server involved.
 
 ## What exactly is in the way
 

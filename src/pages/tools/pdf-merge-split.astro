@@ -110,6 +110,60 @@ const steps = [
       pdf-lib library locally, so the document never leaves the device and the page works
       offline after loading.
     </p>
+
+    <h2>How page ranges work</h2>
+    <p>
+      The split tab accepts a normal page range grammar: <code>1-3</code> is pages one to three,
+      <code>5</code> is page five alone, <code>8-</code> is page eight to the end,
+      <code>-4</code> is pages one to four, and commas combine them: <code>1-3,5,9-12</code>.
+      The order you type is the order of the output, so <code>3,1,2</code> extracts page three first —
+      useful for putting a cover or a signature page back in place. With "one PDF" the selection becomes
+      one new document; with "each page" every chosen page becomes its own PDF, zipped together with names
+      that keep the original name and page number so the folder is sortable.
+    </p>
+    <h2>Merging: order, bookmarks and page labels</h2>
+    <p>
+      Merging concatenates files in the order shown. Drag a row or use the arrows to reorder; the page
+      count of each file is shown so you can confirm you are attaching the 48-page report rather than the
+      4-page summary. Bookmarks of the source files are dropped, page labels are not rewritten, and the
+      result gets its own metadata title (set on the PDF). If you need a table of contents, add it after
+      merging with a PDF editor. The output is a single plain PDF without encryption; a restricted source
+      file must be unlocked first, which the tool will tell you when it refuses a file.
+    </p>
+    <h2>Encrypted, signed and damaged files</h2>
+    <p>
+      A password-protected PDF cannot be read by pdf-lib; the page shows a clear error saying the file is
+      encrypted instead of failing silently. If you can open it in a reader with the password, export an
+      unencrypted copy from there and feed that copy here. Digitally signed PDFs will merge, but the
+      signature becomes meaningless as soon as pages are added or removed — the tool does not pretend
+      otherwise, and the FAQ says so. Heavily damaged or unusual PDF features (some forms, portfolios,
+      XFA) may fail to save; if the result opens but fields are empty, the original form tool is your
+      fallback.
+    </p>
+    <h2>Why not upload it to a random website</h2>
+    <p>
+      PDFs people merge are exactly the ones they want kept quiet: bank statements to combine before a
+      loan application, a signed contract, medical reports, a passport scan, an ID. Free online PDF tools
+      usually upload to a server and keep files for an undisclosed time. Here the whole document is read
+      and re-assembled inside the browser tab with pdf-lib compiled to JavaScript; there is no upload, no
+      temporary URL and no account. A 50-page bank statement never leaves the laptop. Limit: PDFs larger
+      than roughly 100 MB or with thousands of pages may exhaust browser memory — split them in parts or
+      use a desktop tool.
+    </p>
+    <h2>Small things that go wrong</h2>
+    <ul>
+      <li><strong>Blank pages after merging:</strong> wrong file chosen; check the page count on the row.</li>
+      <li><strong>Scanned papers are images:</strong> merging keeps them as images; searchability needs OCR before merging.</li>
+      <li><strong>Page sizes differ (A4 and Letter):</strong> pages keep their own size; a reader will simply show them different, and printing "fit to page" handles it.</li>
+      <li><strong>Printing a split result twice:</strong> the ZIP extracts to PDFs with the same names; no merging of original files is modified.</li>
+    </ul>
+    <h2>Common real uses</h2>
+    <p>Combine a cover letter with a CV and a certificate for one upload; pull pages 2–5 out of a 120-page
+    scanned book; split an exam paper into one file per section; remove the blank pages appended by a
+    scanner; separate the invoice from the signed packing list that came in one PDF; put the pages of
+    several receipts in chronological order. All of these are a few clicks, and none of them upload the
+    document.</p>
+
   </div>
 </ToolPage>
 

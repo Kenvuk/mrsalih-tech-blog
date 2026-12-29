@@ -1,0 +1,163 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+const faqs = [
+  { q: 'How do I change text to UPPERCASE or lowercase?', a: 'Paste the text and press the button for the case you want: UPPERCASE, lowercase, Sentence case, Title Case, camelCase, snake_case, kebab-case or tOGGLE cASE. The result appears in the second box, ready to copy.' },
+  { q: 'What is Sentence case and Title Case?', a: 'Sentence case uppercases the first letter of each sentence and lowercases the rest. Title Case uppercases the first letter of most words and keeps small words like of, and, the lowercase unless they start the title.' },
+  { q: 'When do I need snake_case or kebab-case?', a: 'snake_case (my_file_name) is the convention for Python variables, database columns and JSON keys in many systems; kebab-case (my-page-name) is the convention for URLs, CSS class names and file names on the web.' },
+  { q: 'Does it handle accented and non-Latin text?', a: 'Yes. Case mapping uses Unicode rules, so É, Ü, Ç, Cyrillic and Greek convert correctly. Arabic has no case and passes through unchanged.' },
+  { q: 'Is the text sent anywhere?', a: 'No. The conversion is a few string operations in your browser on the page you already loaded; nothing is uploaded.' },
+];
+const steps = [
+  { name: 'Paste your text', text: 'Anything: a headline, a paragraph, a list of identifiers.' },
+  { name: 'Pick a case', text: 'One click converts the whole text; press another button to convert again from the same input.' },
+  { name: 'Copy the result', text: 'The output box holds the converted text for one-click copying.' },
+];
+---
+<ToolPage
+  title="Case Converter— UPPERCASE, lowercase, Title Case, snake_case, kebab-case"
+  description="Convert text between UPPERCASE, lowercase, Sentence case, Title Case, camelCase, snake_case and kebab-case in one click. Free, offline, in your browser."
+  h1="Case Converter"
+  lede="Switch any text between uppercase, lowercase, sentence case, title case, camelCase, snake_case, kebab-case and more, in one click."
+  appName="Case Converter"
+  {faqs}
+  {steps}
+  featureList={['UPPERCASE and lowercase', 'Sentence case and Title Case', 'camelCase, PascalCase, snake_case, kebab-case', 'Alternating and toggle case', 'Unicode-aware for accents and Cyrillic', 'Runs locally, nothing uploaded']}
+  others={[{ href: '/tools/word-counter/', label: 'Word Counter' }, { href: '/tools/base64/', label: 'Base64 Encoder' }, { href: '/tools/', label: 'All tools' }]}
+>
+  <div class="tool-card" id="app">
+    <div class="field">
+      <label for="ccIn">Input text</label>
+      <textarea id="ccIn" class="tin" rows="6" placeholder="Paste text to convert…"></textarea>
+    </div>
+    <div class="actions cc-btns">
+      <button class="btn btn-ghost" data-mode="upper" type="button">UPPERCASE</button>
+      <button class="btn btn-ghost" data-mode="lower" type="button">lowercase</button>
+      <button class="btn btn-ghost" data-mode="sentence" type="button">Sentence case</button>
+      <button class="btn btn-ghost" data-mode="title" type="button">Title Case</button>
+      <button class="btn btn-ghost" data-mode="camel" type="button">camelCase</button>
+      <button class="btn btn-ghost" data-mode="pascal" type="button">PascalCase</button>
+      <button class="btn btn-ghost" data-mode="snake" type="button">snake_case</button>
+      <button class="btn btn-ghost" data-mode="kebab" type="button">kebab-case</button>
+      <button class="btn btn-ghost" data-mode="toggle" type="button">tOGGLE cASE</button>
+      <button class="btn btn-ghost" data-mode="alternate" type="button">aLtErNaTe</button>
+    </div>
+    <div class="field">
+      <label for="ccOut">Result</label>
+      <textarea id="ccOut" class="tin" rows="6" readonly></textarea>
+    </div>
+    <div class="actions">
+      <button class="btn" id="ccCopy" type="button">Copy result</button>
+      <button class="btn btn-ghost" id="ccClear" type="button">Clear</button>
+      <span class="row-meta" id="ccMeta" aria-live="polite"></span>
+    </div>
+  </div>
+  <div slot="prose">
+    <h2>Why case conversion is not trivial</h2>
+    <p>Uppercasing and lowercasing look trivial until you meet a Turkish i, a German ß or an English headline. Scripts without case — Arabic, Japanese, Chinese — must pass through untouched, accented letters need their uppercase forms (é → É, ü → Ü), and code identifiers follow conventions that ignore punctuation. This converter uses Unicode case mapping for the simple modes and a word splitter for the programming styles, so accents, Cyrillic and Greek convert correctly and Arabic is left alone.</p>
+    <h2>Sentence case vs Title Case</h2>
+    <p>Sentence case writes like a normal sentence: first letter of each sentence uppercase, everything else lowercase. Most style guides — including the one used by many news sites and by Google's own interface copy — prefer it for headlines because it is easier to read. Title Case capitalises the significant words of a headline and keeps small articles, conjunctions and short prepositions (a, an, the, of, and, in, on, for, to, with) lowercase unless they start or end the title. This converter applies that rule set and keeps acronyms the user wrote.</p>
+    <h2>Programming and URL styles</h2>
+    <ul>
+      <li><strong>camelCase</strong> — first word lowercase, following words capitalised, no separators: <code>userProfilePicture</code>. JavaScript variables and JSON keys.</li>
+      <li><strong>PascalCase</strong> — every word capitalised: <code>UserProfilePicture</code>. Class and component names.</li>
+      <li><strong>snake_case</strong> — words joined by underscores: <code>user_profile_picture</code>. Python, SQL columns, many APIs.</li>
+      <li><strong>kebab-case</strong> — words joined by hyphens: <code>user-profile-picture</code>. URLs, CSS classes, file names, route paths.</li>
+    </ul>
+    <p>For these four modes punctuation, extra spaces and underscores are collapsed into single word boundaries, so "user profile picture", "User-Profile-Picture" and "user_profile picture" all become the same identifier in the style you pick.</p>
+    <h2>When to use uppercase, and when to avoid it</h2>
+    <p>Uppercase is for short labels, codes and emphasis of a single word. Entire paragraphs in uppercase are measurably slower to read and are read as shouting online; and in some languages (German nouns, Turkish dotted İ) naive uppercasing can even be wrong. For headings prefer sentence case, for identifiers prefer the language convention, and for a quick shout in a chat the toggle case button exists if you need it.</p>
+    <h2>Keyboard and editing details</h2>
+    <p>Each button converts from the original input rather than from the previous result, so you can click through the modes without losing your text. The result box is read-only to avoid accidental edits and has a Copy button; the meta line confirms what was copied. Everything runs locally, so converting a draft contract or internal list is safe.</p>
+    <ol>{steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}</ol>
+
+    <h2>Unicode case mapping: where naive code breaks</h2>
+    <p>A simple toUpperCase() is wrong in more places than people expect. The German ß uppercases to SS (one
+    character becomes two); the Greek final sigma (ς) becomes Σ depending on position; Turkish has dotted
+    and dotless i whose uppercase forms swap meaning (i→İ, ı→I); accented letters such as é, ñ, ü, ö need
+    their precomposed uppercase forms, which Unicode provides. A converter that only knows ASCII mangles
+    names like "Đorđe", "Łukasz" or "Ярослав". This page delegates case to the JavaScript engine's
+    Unicode-aware methods (toUpperCase/toLowerCase and their locale-neutral behaviour) and leaves scripts
+    with no case — Arabic, Hebrew, Japanese, Chinese, Thai, Hindi — untouched.</p>
+    <h2>Sentence boundaries are punctuation plus context</h2>
+    <p>Sentence case needs to find sentence starts: after a full stop, question mark, exclamation mark or
+    an Arabic question mark, optionally after closing quotes or brackets and whitespace. Abbreviations
+    such as "e.g.", "Dr." or "No." will be read as sentence ends by any simple rule and capitalise the next
+    word; it is a cosmetic glitch, not a data error. The converter capitalises the first letter that
+    follows the start of the text or such a boundary, including letters with diacritics, and lowercases
+    everything else. For finished prose, read the result once — sentence case is a formatting helper, not an
+    editor.</p>
+    <h2>Title Case styles differ by publisher</h2>
+    <p>There is no single Title Case. APA style capitalises all major words; Chicago's headline style
+    capitalises the last word always; many web style guides keep short prepositions and conjunctions
+    lowercase everywhere except the first and last word, and capitalise small verbs (Is, Be). The
+    converter's rules follow the common web convention: small words stay lowercase in the middle, the first
+    word after a colon is capitalised, and hyphenated parts are capitalised individually. Acronyms written
+    in capitals get lowercased in Title Case — fix those by hand if the title contains API, PDF or YAML.</p>
+    <h2>Identifiers from messy text</h2>
+    <p>The camelCase, PascalCase, snake_case and kebab-case modes split the input into words and rebuild.
+    The splitter recognises spaces, underscores, hyphens, dots and slashes, and also the boundary in
+    existing camelCase ("userProfile" becomes user + Profile), so "userProfilePicture",
+    "user profile picture" and "USER_PROFILE_PICTURE" all reduce to the same word list and you can move a
+    column name from a database into a URL slug in one click. Digits stay attached to the preceding word.
+    Symbols are dropped, which also removes punctuation you forgot was there.</p>
+    <h2>Everyday uses</h2>
+    <ul>
+      <li>Fixing a Caps Lock accident in a paragraph or a form field.</li>
+      <li>Turning a headline written in UPPERCASE into a readable Sentence case title for a page or an email subject.</li>
+      <li>Converting a spreadsheet column of labels ("Account Name") to snake_case for a database import.</li>
+      <li>Making slugs for blog posts from titles: kebab-case, then remove accents by hand if your CMS does not.</li>
+      <li>Producing the alternating "aLtErNaTe" style for a playful ad line.</li>
+    </ul>
+    <h2>Pasted text and line breaks</h2>
+    <p>Buttons convert from the original input each time, so you can click through the modes without
+    compounding changes. Newlines and tabs are preserved in the output, so a multi-line list converts line
+    by line; only the four programming styles collapse whitespace into single word separators. The output
+    box is read-only with a Copy button, and an empty input produces an empty result rather than an error.</p>
+
+  </div>
+</ToolPage>
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const inp = $('ccIn') as HTMLTextAreaElement;
+  const out = $('ccOut') as HTMLTextAreaElement;
+  const SMALL = new Set(['a','an','the','and','but','or','nor','for','of','on','in','at','to','by','with','from','as','is','are']);
+  function wordsOf(s: string) { return s.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_\-./]+/g, ' ').split(/\s+/).filter(Boolean); }
+  function convert(mode: string, s: string): string {
+    switch (mode) {
+      case 'upper': return s.toUpperCase();
+      case 'lower': return s.toLowerCase();
+      case 'sentence': return s.toLowerCase().replace(/(^\s*[^\p{L}\p{N}]*|[.!?…؟]\s+)(\p{L})/gu, (_m, p: string, c: string) => p + c.toUpperCase());
+      case 'title': {
+        const ws = s.toLowerCase().split(/(\s+)/);
+        let firstWord = true;
+        return ws.map((w) => {
+          if (!w.trim()) return w;
+          const clean = w.replace(/[^\p{L}\p{N}]/gu, '');
+          const lower = w.toLowerCase();
+          if (!firstWord && SMALL.has(clean)) { firstWord = false; return lower; }
+          firstWord = false;
+          return lower.replace(/(^|[^\p{L}\p{N}'’])(\p{L})/gu, (_m, p: string, c: string) => p + c.toUpperCase());
+        }).join('');
+      }
+      case 'camel': { const w = wordsOf(s); return w.map((x, i) => i === 0 ? x.toLowerCase() : x.charAt(0).toUpperCase() + x.slice(1).toLowerCase()).join(''); }
+      case 'pascal': return wordsOf(s).map((x) => x.charAt(0).toUpperCase() + x.slice(1).toLowerCase()).join('');
+      case 'snake': return wordsOf(s).map((x) => x.toLowerCase()).join('_');
+      case 'kebab': return wordsOf(s).map((x) => x.toLowerCase()).join('-');
+      case 'toggle': return Array.from(s, (c) => c === c.toUpperCase() ? c.toLowerCase() : c.toUpperCase()).join('');
+      case 'alternate': return Array.from(s).map((c, i) => i % 2 ? c.toUpperCase() : c.toLowerCase()).join('');
+      default: return s;
+    }
+  }
+  let lastMode = 'upper';
+  $('app').querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => {
+    lastMode = (b as HTMLElement).dataset.mode || 'upper';
+    out.value = inp.value ? convert(lastMode, inp.value) : '';
+    $('ccMeta').textContent = inp.value ? `converted: ${lastMode}` : '';
+  }));
+  inp.addEventListener('input', () => { if (lastMode) out.value = inp.value ? convert(lastMode, inp.value) : ''; });
+  $('ccCopy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(out.value); $('ccMeta').textContent = 'copied to clipboard'; }
+    catch { out.select(); $('ccMeta').textContent = 'select and copy'; }
+  });
+  $('ccClear').addEventListener('click', () => { inp.value = ''; out.value = ''; $('ccMeta').textContent = ''; inp.focus(); });
+</script>

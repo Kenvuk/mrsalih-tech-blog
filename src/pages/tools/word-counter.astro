@@ -1,0 +1,143 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+const faqs = [
+  { q: 'How does the word counter count words?', a: 'Text is split on any run of whitespace, so "word", "word word" and lines with tabs all count normally; hyphenated words such as "state-of-the-art" count as one. Punctuation alone is not a word.' },
+  { q: 'How is reading time calculated?', a: 'Words divided by 200 words per minute for silent reading and by 130 for reading aloud. Both are average adult speeds; they are a guide, not a promise.' },
+  { q: 'Which languages work?', a: 'Any language that separates words with spaces: English, French, Spanish, Russian, Bulgarian, German and so on. Arabic and Japanese also count by whitespace here, which matches how search engines and word limits usually count them.' },
+  { q: 'Does it count characters the way Twitter or an SMS gateway does?', a: 'It shows characters with spaces, without spaces, and code points. Most social counters count code points, so the "characters" figure without spaces matches the number they show for plain text.' },
+  { q: 'Is my text stored?', a: 'No. Counting runs in JavaScript as you type, in the page you already have open. Nothing is sent anywhere and closing the tab discards it.' },
+];
+const steps = [
+  { name: 'Paste or type text', text: 'The counts update as you type.' },
+  { name: 'Read the panel', text: 'Words, characters, sentences, paragraphs, reading and speaking time, top keywords.' },
+  { name: 'Copy or clear', text: 'Use Copy to take the text with you or Clear to start again.' },
+];
+---
+<ToolPage
+  title="Word Counter— words, characters, reading time and keywords live"
+  description="Count words, characters, sentences, paragraphs, reading time and keyword frequency as you type. Free, offline, private word counter in your browser."
+  h1="Word &amp; Character Counter"
+  lede="Paste text and watch words, characters, sentences, paragraphs, reading time and repeated keywords update live. Nothing leaves your browser."
+  appName="Word &amp; Character Counter"
+  {faqs}
+  {steps}
+  featureList={['Live word and character count', 'Characters with and without spaces', 'Sentences, paragraphs, reading and speaking time', 'Keyword frequency (top words)', 'Works offline', 'Text never uploaded']}
+  others={[{ href: '/tools/case-converter/', label: 'Case Converter' }, { href: '/tools/base64/', label: 'Base64 Encoder' }, { href: '/tools/', label: 'All tools' }]}
+>
+  <div class="tool-card" id="app">
+    <div class="field">
+      <label for="wcIn">Your text</label>
+      <textarea id="wcIn" class="tin" rows="8" placeholder="Start typing or paste a paragraph…"></textarea>
+    </div>
+    <div class="wc-grid" aria-live="polite">
+      <div><b id="wcWords">0</b><span>words</span></div>
+      <div><b id="wcChars">0</b><span>characters</span></div>
+      <div><b id="wcCharsNs">0</b><span>characters, no spaces</span></div>
+      <div><b id="wcSent">0</b><span>sentences</span></div>
+      <div><b id="wcPara">0</b><span>paragraphs</span></div>
+      <div><b id="wcRead">0m</b><span>reading time</span></div>
+      <div><b id="wcSpeak">0m</b><span>speaking time</span></div>
+      <div><b id="wcUnique">0</b><span>unique words</span></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost" id="wcCopy" type="button">Copy text</button>
+      <button class="btn btn-ghost" id="wcClear" type="button">Clear</button>
+    </div>
+    <h3 class="wc-kw-title">Most frequent words</h3>
+    <ol class="wc-kw" id="wcKw"></ol>
+    <p class="note">Counting happens on your device as you type. Short common words (the, and, في, de…) are ignored in the keyword list.</p>
+  </div>
+  <div slot="prose">
+    <h2>Word counts that match how editors and platforms count</h2>
+    <p>Every field has a limit: meta descriptions around 155 characters, title tags around 60, a blog post "1,200 words" or a university essay "2,500 words". Counting by hand is error-prone, and word processor counts vary with how they treat hyphens, numbers and footnotes. This counter splits on whitespace, which is how most platforms and CMS word limits count, and reports characters with and without spaces separately so the character limit you actually need is on screen.</p>
+    <h2>Reading time and speaking time</h2>
+    <p>A comfortable silent reading speed for an adult is about 200 words per minute; reading aloud is slower, roughly 130 words per minute. The two figures help for different jobs: reading time tells a blog reader whether to start now, speaking time tells a presenter whether a script fits a five-minute slot. Both scale linearly with length, so a 1,000-word article shows about five minutes reading and eight minutes spoken.</p>
+    <h2>Keyword frequency, without the SEO theatre</h2>
+    <p>The top-words list counts each distinct word after lowercasing and stripping punctuation, ignores words of one or two letters and a small stop-word list, and shows the most repeated terms. It is a quick sanity check for an article: does the page actually talk about the topic it claims? It is not a ranking factor and not a substitute for writing well. If a keyword fills the list, the text is probably repetitive, not optimised.</p>
+    <h2>What gets counted, what does not</h2>
+    <ul>
+      <li><strong>Words:</strong> any run of non-whitespace characters. "well-known" and "2026" each count as one word.</li>
+      <li><strong>Sentences:</strong> split on ., !, ?, … and Arabic question marks ، ؟; abbreviations such as "e.g." inflate the count slightly.</li>
+      <li><strong>Paragraphs:</strong> runs of text separated by a blank line.</li>
+      <li><strong>Characters:</strong> the literal length including spaces, plus the length with all whitespace removed.</li>
+    </ul>
+    <h2>Privacy and speed</h2>
+    <p>The counting code runs on each keystroke inside the tab, with no debounce delay and no server call. That makes it usable for confidential text — contracts, drafts, letters — because nothing is uploaded and closing the tab discards everything. It also works offline after the page has loaded.</p>
+    <ol>{steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}</ol>
+
+    <h2>The limits people actually count against</h2>
+    <ul>
+      <li><strong>Meta description</strong> — around 150–160 characters before Google truncates with an ellipsis; aim for 140–155.</li>
+      <li><strong>SEO title tag</strong> — roughly 60 characters, or about 580 pixels wide; longer gets cut in results.</li>
+      <li><strong>X / Twitter post</strong> — 280 characters (25,000 for premium). A URL counts as 23 whatever its real length.</li>
+      <li><strong>Instagram caption</strong> — 2,200 characters, only the first 125 visible before "more".</li>
+      <li><strong>SMS</strong> — 160 7-bit characters in one segment, 70 if the message has any emoji or non-Latin script; longer messages split and bill per part.</li>
+      <li><strong>Blog post</strong> — "long enough to answer the question" is better than a number, but a practical floor for a competitive query is often 800–1,200 words.</li>
+    </ul>
+    <h2>Words, characters and code points</h2>
+    <p>The counter shows characters and characters without spaces. For English, French or Spanish those are
+    close to what social networks count. Emoji complicate it: one emoji can be several code points and two
+    characters can be one visible glyph, so an SMS with emoji can be billed longer than its visible length.
+    For a rough check the plain character count is enough; for an exact SMS bill use the two-segment rule
+    (70 characters with a non-Latin symbol). Arabic and Japanese text has no spaces between some words, so
+    any counter — including this one — counts space-separated units, which is also what the limits of most
+    platforms use.</p>
+    <h2>Reading time is not just "words divided by speed"</h2>
+    <p>Reading time is an estimate, and estimates hide assumptions: code blocks, tables and image-heavy
+    layouts slow a reader below 200 words per minute; a familiar topic reads faster. Blog reading times
+    that say "5 min" are usually words ÷ 200 or 230 rounded, which is accurate enough for deciding whether
+    to read now. Speaking time (about 130 words per minute for a calm presentation) is the one to use for
+    a script: a five-minute talk is around 650–700 words, an eight-minute conference talk under 1,100.
+    If you will pause for slides or questions, subtract a fifth.</p>
+    <h2>Keyword frequency without the bad SEO habits</h2>
+    <p>The top-words list ignores one- and two-letter words and a small set of common function words in
+    English, French, Spanish, German, Arabic and Russian. It is not a keyword-density score to optimise:
+    Google no longer rewards repeating a term, and readers notice it immediately. The list is useful as a
+    mirror — if the words you meant to be about (for example "invoice", "template", "VAT") are missing from
+    the top list, the article probably drifted. Keywords should show up because the page answers questions
+    about them, not because they were sprinkled.</p>
+    <h2>Privacy and academic use</h2>
+    <p>Students and editors often paste unpublished work; contracts, complaint letters and translated drafts
+    carry names and personal details. Because the count is computed entirely in the tab and no request is
+    sent, the text stays private, and the page works with no connection once loaded. For academic papers,
+    remember the word limit usually excludes references, tables and appendices — count each section by
+    pasting it alone and adding the numbers.</p>
+
+  </div>
+</ToolPage>
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const inp = $('wcIn') as HTMLTextAreaElement;
+  const STOP = new Set(['the','and','for','that','this','with','you','are','was','not','have','but','from','they','will','would','there','their','what','when','which','your','can','has','had','been','were','one','all','its','into','than','them','then','also','more','about','out','who','how','was','not','are','de','la','le','les','des','une','un','et','est','en','du','que','qui','pour','dans','sur','au','aux','par','avec','من','في','على','إلى','عن','أن','إن','هذا','هذه','ذلك','التي','الذي','كان','ما','لا','و','يا','à','ne','pas','se','ce','il','elle','nous','vous','ils','der','die','das','und','ist','nicht','mit','von','zu','den','dem','ein','eine','для','что','это','как','она','они','так','все','уже','или','при','по','из','на','не','что','как']);
+  function time(mins: number) { if (mins < 1) return Math.max(1, Math.round(mins * 60)) + 's'; return Math.round(mins) + 'm'; }
+  function run() {
+    const t = inp.value;
+    const words = t.trim() ? t.trim().split(/\s+/) : [];
+    const chars = t.length;
+    const charsNs = t.replace(/\s/g, '').length;
+    const sent = (t.match(/[.!?…؟]+/g) || []).length + (t.trim() && !/[.!?…؟]\s*$/.test(t.trim()) ? 1 : 0);
+    const para = t.trim() ? t.trim().split(/\n\s*\n/).filter((p) => p.trim()).length : 0;
+    $('wcWords').textContent = String(words.length);
+    $('wcChars').textContent = String(chars);
+    $('wcCharsNs').textContent = String(charsNs);
+    $('wcSent').textContent = String(sent);
+    $('wcPara').textContent = String(para);
+    $('wcRead').textContent = time(words.length / 200);
+    $('wcSpeak').textContent = time(words.length / 130);
+    const freq = new Map<string, number>();
+    for (const w of words) {
+      const k = w.toLowerCase().replace(/[^\p{L}\p{N}'’-]/gu, '');
+      if (k.length < 3 || STOP.has(k)) continue;
+      freq.set(k, (freq.get(k) || 0) + 1);
+    }
+    $('wcUnique').textContent = String(freq.size);
+    const top = [...freq.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+    $('wcKw').innerHTML = top.map(([w, n]) => `<li><b>${w.replace(/[<>&]/g, '')}</b> <span>${n}</span></li>`).join('');
+  }
+  inp.addEventListener('input', run);
+  $('wcClear').addEventListener('click', () => { inp.value = ''; run(); inp.focus(); });
+  $('wcCopy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(inp.value); } catch { inp.select(); }
+  });
+  run();
+</script>

@@ -83,6 +83,51 @@ const steps = [
       The name is processed by a script on the page itself. Nothing is sent anywhere and the
       tool keeps working without an internet connection once loaded.
     </p>
+
+    <h2>Why Cyrillic has no "fancy font" styles</h2>
+    <p>
+      The decorative names people use on TikTok, Discord and game lobbies rely on Unicode lookalike
+      alphabets: there are mathematical bold, script, fraktur and circled variants of the Latin letters,
+      so changing "Amira" into 𝓐𝓶𝓲𝓻𝓪 is a character substitution. Unicode has almost none of that for
+      Cyrillic — there is no bold geometric Russian alphabet block. So a Cyrillic name cannot become
+      blackletter by changing characters. What it can do is two other things: wrap the ordinary name in
+      symbols, or space its letters out. This generator builds every style from those two moves.
+    </p>
+    <h2>The styles, named</h2>
+    <ul>
+      <li><strong>Plain and case variants</strong> — Title Case, UPPERCASE, lowercase: compatibility everywhere, useful for a clean profile.</li>
+      <li><strong>Spacing styles</strong> — spaces between letters, middle dots, star dots, hearts, asterisks. Every character stays a normal letter so nothing can break on any device.</li>
+      <li><strong>Symbol wrappers</strong> — flowers (✿ ❀ ❁), stars (★ ✧ ✯ ✦), hearts (♡ ♥), daggers (†), brackets (꧁꧂, ༺༻, ─═), the katakana bow (★彡 … 彡★) and dot-with-star "clouds" (⋆｡°✩ … ✩°｡⋆).</li>
+      <li><strong>Latin-lookalike</strong> — swaps the twelve Cyrillic capitals that look exactly like Latin ones for the Latin letters.</li>
+    </ul>
+    <h2>The Latin-mirror trick, exactly</h2>
+    <p>
+      Twelve Cyrillic letters have identical Latin glyphs: А→A, В→B, Е→E, К→K, М→M, Н→H, О→O, Р→P,
+      С→C, Т→T, Х→X, У→Y. A name typed with the Cyrillic forms and one typed with the Latin forms look the
+      same on screen to almost everyone, but they are different strings: search does not match them,
+      platforms treat them as different usernames, and a username-checker says "available" for the
+      lookalike of a taken name. That is why the variant exists and also why it is mildly abused;
+      use it for your own name when a Latin-looking Cyrillic handle fits, not to impersonate. Lowercase
+      letters keep their case in the output (а stays а, which is not a Latin a), so the output is
+      recognisably the same name.
+    </p>
+    <h2>Bulgarian and Russian accents</h2>
+    <p>The two tabs differ only in their sample names and placeholders. The alphabets are nearly the same
+    33 letters, with small ordering and historical differences; the styles apply identically. A name in
+    Latin letters passes through unchanged, so the same tool decorates "Sofia" or "Anna" if your profile
+    is Latin. Names with spaces work too: the wrapper goes around the whole string, spacing applies
+    per character including the space, and lengths are preserved.</p>
+    <h2>Will the symbols render on every device?</h2>
+    <p>All the symbols are ordinary Unicode characters, not images, so they behave like any emoji: phones
+    and modern browsers have fonts for them; older Windows fonts, some terminals and a few games fall back
+    to empty boxes for the rarer bracket styles (꧁꧂, ༺༻). The safest picks are spaces, dots, stars and
+    hearts. If a platform rejects a name — many limit length to 32 characters or filter exotic symbols —
+    try a shorter style: the spacing styles add less overhead than the heavy wrappers.</p>
+    <h2>Copying and keeping a list</h2>
+    <p>Each row has its own Copy button and "Copy all" copies every style at once, one per line, so you can
+    keep a text file of options for different profiles. Nothing is saved or sent: the script that makes
+    the variants is inside the page, and it works offline once loaded.</p>
+
   </div>
 </ToolPage>
 

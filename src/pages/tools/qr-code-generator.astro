@@ -1,0 +1,173 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+const faqs = [
+  { q: 'How do I create a QR code for a link?', a: 'Paste the address in the box, choose the size and error correction level, and press Generate. The preview appears immediately; download it as PNG or as a vector SVG that stays sharp at any print size.' },
+  { q: 'Do QR codes expire or need an account?', a: 'No. This tool encodes the text directly into the pattern; it is not a short link, so there is no account, no tracking redirect and nothing to expire. The image works as long as the page it points to exists.' },
+  { q: 'What error correction level should I pick?', a: 'M (15%) is the default and fine on screens. Q (25%) or H (30%) make the code survive dirt, print wear or a logo overlay better, at the cost of a slightly denser pattern. L (7%) allows the biggest print at a given size but tolerates little damage.' },
+  { q: 'What can I put in a QR code besides a URL?', a: 'Any short text: a Wi-Fi join string like WIFI:T:WPA;S:MyNetwork;P:password;;, a vCard contact, a phone number, an SMS or a plain message. Long payloads make the pattern denser; keep it as short as you can.' },
+  { q: 'Is my text sent to a server?', a: 'No. The QR encoding runs in JavaScript on the page and the result is drawn on a canvas; the text never leaves the browser.' },
+  { q: 'What size should I print a QR code?', a: 'A common rule is at least the code width divided by 4 in centimetres for close scanning (a 4 cm wide code scans from about 16 cm away). For posters, test with a phone at the real distance before printing the whole run.' },
+];
+const steps = [
+  { name: 'Enter the content', text: 'Paste a URL or any short text.' },
+  { name: 'Choose size and correction', text: 'PNG for screens, SVG for print; M is fine unless the code may get dirty.' },
+  { name: 'Generate and download', text: 'Press Generate, then Download PNG or Download SVG.' },
+];
+---
+<ToolPage
+  title="QR Code Generator— free, no tracking, PNG and SVG in your browser"
+  description="Create a QR code for any link or text in your browser. Choose size, margin and error correction, download PNG or crisp SVG. No account, no expiry, nothing uploaded."
+  h1="QR Code Generator"
+  lede="Turn a link or any text into a QR code in the browser. Download a PNG for screens or a vector SVG for print. Free, no account, no tracking redirect."
+  appName="QR Code Generator"
+  {faqs}
+  {steps}
+  featureList={['QR codes for links, text, Wi-Fi, vCard strings', 'PNG at 256, 512 or 1024 px and vector SVG', 'Error correction L, M, Q, H', 'Adjustable quiet zone margin', 'No account, no short-link service', 'Encoded locally, nothing uploaded']}
+  others={[{ href: '/tools/favicon-generator/', label: 'Favicon Generator' }, { href: '/tools/image-resizer/', label: 'Image Resizer' }, { href: '/tools/', label: 'All tools' }]}
+>
+  <div class="tool-card" id="app">
+    <div class="field">
+      <label for="qrText">Text or URL</label>
+      <textarea id="qrText" class="tin" rows="3" dir="ltr" placeholder="https://mrsalih.top/" spellcheck="false"></textarea>
+    </div>
+    <div class="switches">
+      <label class="switch">Size
+        <select id="qrSize">
+          <option value="256">256 px</option>
+          <option value="512" selected>512 px</option>
+          <option value="1024">1024 px</option>
+        </select>
+      </label>
+      <label class="switch">Correction
+        <select id="qrEc">
+          <option value="L">L — 7%</option>
+          <option value="M" selected>M — 15%</option>
+          <option value="Q">Q — 25%</option>
+          <option value="H">H — 30%</option>
+        </select>
+      </label>
+      <label class="switch">Margin
+        <select id="qrMargin">
+          <option value="1">1 module</option>
+          <option value="2" selected>2 modules</option>
+          <option value="4">4 modules</option>
+        </select>
+      </label>
+    </div>
+    <div class="actions">
+      <button class="btn" id="qrGo" type="button">Generate</button>
+      <button class="btn btn-ghost" id="qrPng" type="button" disabled>Download PNG</button>
+      <button class="btn btn-ghost" id="qrSvg" type="button" disabled>Download SVG</button>
+      <span class="row-meta" id="qrMeta" aria-live="polite"></span>
+    </div>
+    <div class="qr-stage"><canvas id="qrCanvas" width="512" height="512" aria-label="QR code preview"></canvas></div>
+    <p class="note">The code is a real QR matrix generated on your device by the MIT-licensed qrcode library bundled in this page. Nothing is uploaded and the code cannot be switched off by a third party.</p>
+  </div>
+  <div slot="prose">
+    <h2>How a QR code works, briefly</h2>
+    <p>A QR code is a square grid of black and white modules. Finder marks in three corners tell a camera where the code is and how it is rotated; the remaining modules store your data together with error correction bytes and a mask pattern. A phone reads the grid, corrects damage, and gets back exactly the text you typed. That is why the code here encodes your link directly rather than pointing at a short link: there is no service in the middle that could break, expire or log who scanned what.</p>
+    <h2>Choosing error correction</h2>
+    <p>Error correction lets the code still decode when part of it is covered, printed badly or photographed at an angle. Level L stores about 7% redundancy, M 15%, Q 25% and H 30%. Higher levels make the pattern denser, which can mean a bigger printed code for the same data. Use M for screens and clean print, Q or H when a logo sits on top or the code may get scuffed. Keep the payload short: every extra character adds modules and reduces module size in print.</p>
+    <h2>The quiet zone matters more than owners think</h2>
+    <p>Scanners need a clear border of background around the pattern — the quiet zone. Two to four modules is the standard; cutting it to one to save space, or placing the code flush on dark art, is the most common reason a printed code will not scan. The margin selector sets it; keep at least two modules when the code is on a busy background, or place it on a plain light panel.</p>
+    <h2>PNG or SVG?</h2>
+    <p>PNG is what most web pages, slides and chat apps want. Choose 512 or 1024 px so the image stays sharp on high-density phone screens; screenshots of small QR images are the second most common scan failure. SVG is a vector: every module is a path, so the code prints crisply at any size, from a business card to a bus-stop poster, and it stays small on disk. Printers and designers prefer SVG.</p>
+    <h2>What to encode</h2>
+    <ul>
+      <li><strong>A URL</strong> for menus, posters, packaging, event slides. Use the full https address.</li>
+      <li><strong>Wi-Fi access:</strong> WIFI:T:WPA;S:MyNetwork;P:my-password;; lets guests join with one camera scan.</li>
+      <li><strong>Contact details:</strong> a vCard text block; phones offer to save it to contacts.</li>
+      <li><strong>Plain text</strong> for notes, serials, ticket codes or classroom exercises.</li>
+    </ul>
+    <h2>Printing and testing</h2>
+    <p>Keep the code dark on light for maximum contrast; inverted (light on dark) codes work on some phones and fail on others. Do not stretch the aspect ratio, do not apply rounded, dotted or blurred filters to a small code. Print at least four centimetres wide for a menu it gets scanned from a table, and always test with two phones at the intended distance and lighting before committing a large print run.</p>
+    <ol>{steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}</ol>
+
+    <h2>Static code versus "dynamic" QR services</h2>
+    <p>Commercial QR services sell two products. A static code embeds the final URL in the pattern, exactly
+    like this tool. A "dynamic" code encodes a short link on the vendor's server, so you can change the
+    destination later — but the code now depends on that server, works only while your subscription is
+    active, and lets the vendor count every scan. For a menu, a business card, packaging or a presentation,
+    a static code is all you need, costs nothing, cannot break and does not phone home. If the destination
+    genuinely must change, keep the printed link short and on a domain you control, and point that redirect
+    at whatever you like — no subscription, no vendor lock.</p>
+    <h2>Capacity: how much text fits</h2>
+    <p>Version 40 (the largest) holds about 4,296 alphanumeric characters at the lowest error correction, or
+    around 1,800 bytes of UTF-8 text, and far fewer at level H. Each step up in data density makes the
+    module smaller on the page, which is why very long URLs are the usual cause of unscannable codes. For
+    a long URL with tracking parameters, strip the parameters or use a short link. The generator's status
+    line shows payload length and reports when the text exceeds QR capacity instead of silently producing
+    an unusable code. 512 px is plenty for screens; 1024 for large displays; use SVG for print.</p>
+    <h2>Scanning failures, ranked by how often they happen</h2>
+    <ol>
+      <li><strong>Too small or too dense in print:</strong> test at the real reading distance.</li>
+      <li><strong>Inverted colours</strong> — light modules on dark: some phone cameras refuse it.</li>
+      <li><strong>Quiet zone cropped</strong> by a designer who placed it on a tight panel.</li>
+      <li><strong>Busy background</strong> behind a transparent code — no contrast.</li>
+      <li><strong>Gloss or glare</strong> on laminated paper photographed with a flash.</li>
+      <li><strong>Logo overlay</strong> bigger than about a fifth of the code area, beyond what level H recovers.</li>
+      <li><strong>Stretched or blurred</strong> images: screenshots resized non-uniformly.</li>
+    </ol>
+    <h2>Practical layouts</h2>
+    <p>A5 menu tent cards: code 4–5 cm wide, scanning from 15–25 cm. Business cards: 2 cm minimum, ideally
+    bottom corner with a "scan to save my contact" line. Poster in a shop window: 10 cm or more and placed
+    at chest height. On a slide: one code, large, with the URL also written out for people who prefer to
+    type. Always test with an iPhone and an Android phone before printing thousands of copies; both are
+    usually in the room.</p>
+    <h2>Data safety and privacy</h2>
+    <p>The qrcode library is bundled into the page, so the pattern is computed on the CPU of your device and
+    drawn to a canvas. No request carries your text: a Wi-Fi password or a private note embedded in a code
+    is never sent to this site. There is no server log of what you generated, nothing stored in
+    localStorage, and downloads are produced from a local blob — the browser does not even tell the site
+    when you save one.</p>
+
+  </div>
+</ToolPage>
+<script>
+  import QRCode from 'qrcode';
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const canvas = $('qrCanvas') as HTMLCanvasElement;
+  const text = $('qrText') as HTMLTextAreaElement;
+  let last = '';
+  let svgCache = '';
+  async function draw() {
+    const t = text.value;
+    if (!t.trim()) { $('qrMeta').textContent = 'type a URL or text first'; return; }
+    const size = Number(($('qrSize') as HTMLSelectElement).value);
+    const ec = ($('qrEc') as HTMLSelectElement).value as 'L' | 'M' | 'Q' | 'H';
+    const margin = Number(($('qrMargin') as HTMLSelectElement).value);
+    try {
+      await QRCode.toCanvas(canvas, t, { width: size, margin, errorCorrectionLevel: ec });
+      svgCache = await QRCode.toString(t, { type: 'svg', margin, errorCorrectionLevel: ec, width: size });
+      last = t;
+      $('qrMeta').textContent = `ready · ${size} px · ${ec} · ${t.length} chars`;
+      ($('qrPng') as HTMLButtonElement).disabled = false;
+      ($('qrSvg') as HTMLButtonElement).disabled = false;
+    } catch (e) {
+      $('qrMeta').textContent = 'Error: ' + ((e as Error).message || 'text too long for a QR code');
+    }
+  }
+  $('qrGo').addEventListener('click', draw);
+  ['qrSize', 'qrEc', 'qrMargin'].forEach((id) => $(id).addEventListener('change', draw));
+  text.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter' && !(e as KeyboardEvent).shiftKey) { e.preventDefault(); draw(); } });
+  $('qrPng').addEventListener('click', () => {
+    canvas.toBlob((b) => {
+      if (!b) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = 'qrcode.png';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }, 'image/png');
+  });
+  $('qrSvg').addEventListener('click', () => {
+    const blob = new Blob([svgCache], { type: 'image/svg+xml' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'qrcode.svg';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
+  text.value = 'https://mrsalih.top/';
+  draw();
+</script>
