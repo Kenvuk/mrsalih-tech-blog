@@ -17,6 +17,7 @@ export interface UIStrings {
   latest: string;
   about: string;
   tools: string;
+  play: string;
   home: string;
   allArticles: string;
   theLatest: string;
@@ -52,7 +53,7 @@ const CAT = (ai: string, tech: string, psych: string, oss: string, web: string) 
 
 export const UI: Record<Lang, UIStrings> = {
   en: {
-    latest: 'Latest', about: 'About', tools: 'Tools', home: 'Home', allArticles: 'All articles', theLatest: 'The latest',
+    latest: 'Latest', about: 'About', tools: 'Tools', play: 'Play', home: 'Home', allArticles: 'All articles', theLatest: 'The latest',
     shortVersion: 'The short version', faqTitle: 'Questions readers ask', sources: 'Sources',
     toolsMentioned: 'Tools mentioned',
     disclosure:
@@ -65,7 +66,7 @@ export const UI: Record<Lang, UIStrings> = {
     cat: CAT('AI', 'Technology', 'Psychology', 'Open Source', 'Web'),
   },
   ar: {
-    latest: 'الأحدث', about: 'حول', tools: 'أدوات', home: 'الرئيسية', allArticles: 'كل المقالات', theLatest: 'آخر الأخبار',
+    latest: 'الأحدث', about: 'حول', tools: 'أدوات', play: 'العب', home: 'الرئيسية', allArticles: 'كل المقالات', theLatest: 'آخر الأخبار',
     shortVersion: 'النسخة المختصرة', faqTitle: 'أسئلة يطرحها القرّاء', sources: 'المصادر',
     toolsMentioned: 'الأدوات المذكورة',
     disclosure:
@@ -78,7 +79,7 @@ export const UI: Record<Lang, UIStrings> = {
     cat: CAT('الذكاء الاصطناعي', 'التقنية', 'علم النفس', 'المصادر المفتوحة', 'الويب'),
   },
   fr: {
-    latest: 'Derniers', about: 'À propos', tools: 'Outils', home: 'Accueil', allArticles: 'Tous les articles', theLatest: 'À la une',
+    latest: 'Derniers', about: 'À propos', tools: 'Outils', play: 'Jouer', home: 'Accueil', allArticles: 'Tous les articles', theLatest: 'À la une',
     shortVersion: 'La version courte', faqTitle: 'Questions des lecteurs', sources: 'Sources',
     toolsMentioned: 'Outils cités',
     disclosure:
@@ -91,7 +92,7 @@ export const UI: Record<Lang, UIStrings> = {
     cat: CAT('IA', 'Technologie', 'Psychologie', 'Open Source', 'Web'),
   },
   ja: {
-    latest: '最新', about: '概要', tools: 'ツール', home: 'ホーム', allArticles: 'すべての記事', theLatest: '最新記事',
+    latest: '最新', about: '概要', tools: 'ツール', play: '遊ぶ', home: 'ホーム', allArticles: 'すべての記事', theLatest: '最新記事',
     shortVersion: '要約', faqTitle: '読者からの質問', sources: '出典', toolsMentioned: '紹介したツール',
     disclosure:
       '開示：上記のリンクにはアフィリエイトリンクが含まれます。リンク経由で購入された場合、追加費用なしで当サイトに手数料が入ることがあります。取り上げる内容や評価が変わることはありません。',
@@ -103,7 +104,7 @@ export const UI: Record<Lang, UIStrings> = {
     cat: CAT('AI', 'テクノロジー', '心理学', 'オープンソース', 'ウェブ'),
   },
   bg: {
-    latest: 'Последни', about: 'Относно', tools: 'Инструменти', home: 'Начало', allArticles: 'Всички статии', theLatest: 'Последно',
+    latest: 'Последни', about: 'Относно', tools: 'Инструменти', play: 'Играй', home: 'Начало', allArticles: 'Всички статии', theLatest: 'Последно',
     shortVersion: 'Накратко', faqTitle: 'Въпроси на читателите', sources: 'Източници',
     toolsMentioned: 'Споменати инструменти',
     disclosure:
@@ -116,7 +117,7 @@ export const UI: Record<Lang, UIStrings> = {
     cat: CAT('ИИ', 'Технологии', 'Психология', 'Отворен код', 'Уеб'),
   },
   ru: {
-    latest: 'Последние', about: 'О проекте', tools: 'Инструменты', home: 'Главная', allArticles: 'Все статьи', theLatest: 'Главное',
+    latest: 'Последние', about: 'О проекте', tools: 'Инструменты', play: 'Играть', home: 'Главная', allArticles: 'Все статьи', theLatest: 'Главное',
     shortVersion: 'Кратко', faqTitle: 'Вопросы читателей', sources: 'Источники',
     toolsMentioned: 'Упомянутые инструменты',
     disclosure:
@@ -129,7 +130,7 @@ export const UI: Record<Lang, UIStrings> = {
     cat: CAT('ИИ', 'Технологии', 'Психология', 'Открытый код', 'Веб'),
   },
   es: {
-    latest: 'Últimos', about: 'Acerca de', tools: 'Herramientas', home: 'Inicio', allArticles: 'Todos los artículos', theLatest: 'Lo último',
+    latest: 'Últimos', about: 'Acerca de', tools: 'Herramientas', play: 'Jugar', home: 'Inicio', allArticles: 'Todos los artículos', theLatest: 'Lo último',
     shortVersion: 'En resumen', faqTitle: 'Preguntas de los lectores', sources: 'Fuentes', toolsMentioned: 'Herramientas mencionadas',
     disclosure:
       'Divulgación: algunos enlaces son de afiliados. Si compras a través de ellos, este sitio puede recibir una comisión sin coste adicional para ti. Nunca cambia lo que cubrimos ni cómo lo valoramos.',

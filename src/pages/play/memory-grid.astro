@@ -1,0 +1,202 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+const faqs = [
+  { q: 'How does the memory grid work?', a: 'A pattern of tiles lights up for a moment on a grid. Click the tiles you saw in any order. Clear the round and the pattern gets one tile longer; miss one tile and the game ends with your score. It is the classic visual working-memory span task, played as a game.' },
+  { q: 'What is a normal score?', a: 'Most people reach a pattern of five to seven tiles. Trained players and people who use a pattern or rows strategy often reach eight to ten. Memory span tests in psychology average about seven items for digits, and four to five for visual patterns.' },
+  { q: 'Does the game get harder?', a: 'Yes: each round adds one tile to the pattern and slightly shortens the display time, down to a floor. Your score is the number of levels you completed and the largest pattern you could reproduce.' },
+  { q: 'Does a high score mean anything about intelligence?', a: 'It measures one narrow skill: short-term visual storage capacity. It correlates moderately with general attention and is trainable within the task, but it is not an IQ test and no single score should be read as a verdict on anyone.' },
+  { q: 'Can I share my result?', a: 'After a game ends, press Make result card for a 1080-pixel paper-style card with the pattern size you reached and the levels cleared, then Share or Download it.' },
+  { q: 'Is the game private?', a: 'Yes. It is a static page running in your browser; no score or click is sent anywhere and nothing is stored except nothing — there is no localStorage write either.' },
+];
+const steps = [
+  { name: 'Watch the pattern', text: 'The tiles light up together. Count the tiles and remember their places.' },
+  { name: 'Click them back', text: 'Pick the same tiles in any order. Correct tiles turn green.' },
+  { name: 'Go as far as you can', text: 'Each completed level adds one tile; one mistake ends the run and gives you the score to share.' },
+];
+---
+<ToolPage
+  title="Memory Grid Game — test your visual short-term memory (free, no login)"
+  description="A memory game that measures your visual working-memory span. Watch the tiles light, click them back, each level adds one tile. Free, private, runs in your browser."
+  h1="Memory Grid"
+  lede="Watch the pattern light up, click the tiles back from memory, and go one tile further each level. A four-second memory span test dressed as a game, with a score card to share."
+  appName="Memory Grid"
+  {faqs}
+  {steps}
+  featureList={['Classic visual memory span game', 'Levels grow by one tile and speed up', 'Lives per round: one mistake ends the run', 'Score card to share as PNG', 'Keyboard or mouse or touch', 'No account, nothing stored or sent']}
+  others={[
+    { href: '/play/reaction-time/', label: 'Reaction Time Test' },
+    { href: '/play/typing-speed/', label: 'Typing Speed Test' },
+    { href: '/play/', label: 'All games' },
+  ]}
+>
+  <div class="tool-card" id="app">
+    <div class="play-head">
+      <span class="play-pill" id="mgLevel">level 1</span>
+      <span class="play-pill" id="mgScore">best 0 tiles</span>
+    </div>
+    <div class="mg-grid" id="mgGrid" role="grid" aria-label="Memory grid"></div>
+    <div class="actions">
+      <button class="btn" id="mgStart" type="button">Start</button>
+      <button class="btn btn-ghost hide" id="mgCardBtn" type="button">Make result card</button>
+      <span class="row-meta" id="mgMsg" aria-live="polite"></span>
+    </div>
+    <img class="share-preview hide" id="mgCard" alt="Memory grid result card" />
+    <div class="play-actions">
+      <button class="btn hide" id="mgShare" type="button">Share</button>
+      <button class="btn btn-ghost hide" id="mgDown" type="button">Download</button>
+    </div>
+    <p class="note">Pure short-term visual memory: the tiles light for about a second, then you reproduce the pattern from memory.</p>
+  </div>
+  <div slot="prose">
+    <h2>What this game measures</h2>
+    <p>
+      The memory grid is a visual version of the digit-span task psychologists have used for a century: a
+      pattern is shown briefly, disappears, and you have to reproduce it. Where digit span measures how many
+      numbers you can hold in short-term memory, this measures how many spatial locations you can hold —
+      a system people often call the visuospatial sketchpad. Most adults can hold about four to five
+      locations without a trick, and about seven digits, which is the origin of the famous "seven plus or
+      minus two" finding.
+    </p>
+    <h2>Strategy is the game</h2>
+    <p>
+      A pattern of nine random tiles looks hopeless if you try to remember each spot on its own. People who
+      score well rarely remember tiles individually: they read the grid like a picture — a triangle on the
+      left, a line along the bottom, a cluster in the corner — and remember the shape rather than the
+      coordinates. Chunking turns many items into a few, which is why the same short-term memory can hold
+      seven digits but also fifteen chess positions when the pieces make sense. The game naturally rewards
+      that: at higher levels the pattern is one extra tile and the light is slightly quicker.
+    </p>
+    <h2>What a score does and does not mean</h2>
+    <p>
+      A span of six tiles is unremarkable, eight is strong, ten is exceptional. Scores improve within a
+      few sessions simply from practice and from learning a strategy, so this is a measure of that moment,
+      not a fixed trait, and certainly not an IQ test. Fatigue, a small phone screen and background noise all
+      cost tiles. Treat it as a fun check and a record to beat, not a diagnosis of anything.
+    </p>
+    <h2>How the round is scored</h2>
+    <p>
+      Each completed level adds one tile to the pattern. A mistake — clicking a tile that was not lit — ends
+      the run immediately, because memory span is measured by the longest perfect reproduction. The score
+      is the largest pattern you reproduced perfectly (in tiles), and the level count is shown too. The
+      result card puts the tile count big, so the share is "I held 8 tiles" rather than a vague "level 7".
+    </p>
+    <h2>The card and privacy</h2>
+    <p>
+      After a run ends, Make result card draws a 1080-pixel printed-paper card with your score in heavy
+      type. Share sends it through the phone's share sheet; Download saves the PNG. The game is static HTML
+      and a script: no server, no account and no storage — even the best score is not saved, so a page reload
+      starts clean.
+    </p>
+    <ol>{steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}</ol>
+  </div>
+</ToolPage>
+
+<script>
+  import { makeShareCard, shareBlob, downloadBlob, waitFonts, INKS } from '../../lib/share';
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const SIZE = 4;
+  const N = SIZE * SIZE;
+  let level = 0;
+  let pattern: number[] = [];
+  let clicks: number[] = [];
+  let showing = false;
+  let best = 0;
+  let cardBlob: Blob | null = null;
+  const grid = $('mgGrid');
+  grid.style.gridTemplateColumns = `repeat(${SIZE}, 1fr)`;
+  const cells: HTMLButtonElement[] = [];
+  for (let i = 0; i < N; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mg-cell';
+    b.setAttribute('aria-label', `cell ${i + 1}`);
+    b.addEventListener('click', () => hit(i));
+    grid.appendChild(b);
+    cells.push(b);
+  }
+  function clearCells() {
+    cells.forEach((c) => { c.className = 'mg-cell'; c.disabled = false; });
+  }
+  function setMsg(s: string) { $('mgMsg').textContent = s; }
+  function startLevel() {
+    level += 1;
+    $('mgLevel').textContent = `level ${level}`;
+    clearCells();
+    $('mgCardBtn').classList.add('hide');
+    $('mgCard').classList.add('hide');
+    $('mgShare').classList.add('hide');
+    $('mgDown').classList.add('hide');
+    $('mgStart').classList.add('hide');
+    const count = Math.min(N - 2, level + 2);
+    pattern = [];
+    while (pattern.length < count) {
+      const k = Math.floor(Math.random() * N);
+      if (!pattern.includes(k)) pattern.push(k);
+    }
+    clicks = [];
+    showing = true;
+    cells.forEach((c, i) => { c.disabled = true; if (pattern.includes(i)) c.classList.add('lit'); });
+    setMsg(`Watch ${count} tiles…`);
+    const showMs = Math.max(450, 1100 - level * 45);
+    window.setTimeout(() => {
+      cells.forEach((c) => c.classList.remove('lit'));
+      showing = false;
+      cells.forEach((c) => { c.disabled = false; });
+      setMsg(`Click the ${count} tiles you saw`);
+    }, showMs);
+  }
+  function hit(i: number) {
+    if (showing || !pattern.length) return;
+    if (clicks.includes(i)) return;
+    clicks.push(i);
+    if (pattern.includes(i)) {
+      cells[i].classList.add('hit');
+      if (clicks.length === pattern.length) {
+        best = Math.max(best, pattern.length);
+        $('mgScore').textContent = `best ${best} tiles`;
+        cells.forEach((c) => { c.disabled = true; });
+        setMsg(`Round cleared — ${pattern.length} tiles. Next level…`);
+        window.setTimeout(() => {
+          if (pattern.length >= N - 2) { finish('perfect', pattern.length); return; }
+          startLevel();
+        }, 700);
+      }
+    } else {
+      cells[i].classList.add('miss');
+      best = Math.max(best, pattern.length - 1);
+      $('mgScore').textContent = `best ${best} tiles`;
+      finished(pattern.length - 1);
+    }
+  }
+  function finished(tiles: number, msg?: string) {
+    showing = false;
+    cells.forEach((c) => { c.disabled = true; });
+    $('mgStart').classList.remove('hide');
+    $('mgStart').textContent = 'Play again';
+    $('mgMsg').textContent = msg || `You held ${Math.max(0, tiles)} tiles. Level ${level}.`;
+    $('mgCardBtn').classList.remove('hide');
+  }
+  function finish(_why: string, tiles: number) { finished(tiles, `Ten out of ten — perfect grid!`); }
+  $('mgStart').addEventListener('click', () => { level = 0; startLevel(); });
+  $('mgCardBtn').addEventListener('click', async () => {
+    await waitFonts();
+    cardBlob = await makeShareCard({
+      kicker: 'Memory grid',
+      headline: `${best} tiles`,
+      sub: `${best >= 8 ? 'Strong visual memory.' : best >= 6 ? 'Solid short-term recall.' : 'Practice makes the pattern stick.'} How many can you hold?`,
+      foot: 'Memory grid',
+      ink: INKS.olive,
+    });
+    const img = $('mgCard') as HTMLImageElement;
+    img.src = URL.createObjectURL(cardBlob);
+    img.classList.remove('hide');
+    $('mgShare').classList.remove('hide');
+    $('mgDown').classList.remove('hide');
+  });
+  $('mgShare').addEventListener('click', async () => {
+    if (!cardBlob) return;
+    const r = await shareBlob(cardBlob, 'mrsalih-memory-grid.png', `I held ${best} tiles on the memory grid. Beat that: mrsalih.top/play/memory-grid/`);
+    if (r === 'downloaded') setMsg('Card downloaded — post it anywhere.');
+  });
+  $('mgDown').addEventListener('click', () => { if (cardBlob) downloadBlob(cardBlob, 'mrsalih-memory-grid.png'); });
+</script>

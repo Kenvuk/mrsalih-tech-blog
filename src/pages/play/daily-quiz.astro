@@ -1,0 +1,221 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+const faqs = [
+  { q: 'How many questions are in the daily quiz?', a: 'Five. They are picked by date from a bank of 41 questions on AI, psychology, technology and the web, so everyone who opens the page on the same day answers the same five — with the options shuffled the same way.' },
+  { q: 'Do I need an account to keep my streak?', a: 'No. Your streak and today result are kept in localStorage in your browser, per device. There is no login, no cookie and nothing leaves the page; clearing site data resets it.' },
+  { q: 'When do new questions appear?', a: 'At local midnight. The countdown on the result screen shows how long until the next set. Come back each day to keep the streak alive.' },
+  { q: 'Can I see the explanation for each answer?', a: 'Yes. After you pick an option, the correct one turns green, a wrong pick turns red, and a short note explains the answer before you move to the next question.' },
+  { q: 'Can I share my score?', a: 'After the fifth question, press Make result card: a 1080 px paper-style card with your score and the date is drawn in your browser. Use Share (on phones it opens the share sheet with the image) or Download to save it.' },
+  { q: 'Are the questions about my personal data?', a: 'No. Nothing is collected, measured or profiled; the quiz is a static page with a fixed question bank that runs wholly on your device.' },
+];
+const steps = [
+  { name: 'Open the quiz', text: "Today's five questions are ready; no login or setup." },
+  { name: 'Answer all five', text: 'Pick an option, read the one-line explanation, press Next.' },
+  { name: 'Share your score', text: 'Generate the result card and post it, then return tomorrow for a new set and keep your streak.' },
+];
+---
+<ToolPage
+  title="Daily Quiz — 5 questions on AI, psychology and tech (free, no login)"
+  description="A five-question daily quiz on AI, psychology and technology. Same questions for everyone each day, explanations, streak, shareable result card. No login, no ads."
+  h1="Daily Quiz"
+  lede="Five questions a day on AI, psychology, technology and the web. Same set for everyone, explanations after each answer, a streak kept in your browser and a result card to share."
+  appName="Daily Quiz"
+  {faqs}
+  {steps}
+  featureList={['Five new questions every day', 'Same set for everyone, deterministic by date', 'Explanation after each answer', 'Streak and best kept in localStorage', 'Shareable 1080 px result card', 'No login, no ads, no tracking']}
+  others={[
+    { href: '/play/word-game/', label: 'Daily Word Game' },
+    { href: '/play/reaction-time/', label: 'Reaction Time Test' },
+    { href: '/play/', label: 'All games' },
+  ]}
+>
+  <div class="tool-card" id="app">
+    <div class="qz-top">
+      <span class="play-pill" id="qzDate">—</span>
+      <span class="play-pill" id="qzStreak">streak 0</span>
+    </div>
+    <div class="qz-progress"><i id="qzBar"></i></div>
+    <div class="qz-dots" id="qzDots"></div>
+    <div id="qzPlay">
+      <p class="qz-q" id="qzQ" aria-live="polite"></p>
+      <div class="qz-opts" id="qzOpts"></div>
+      <p class="qz-why hide" id="qzWhy"></p>
+      <div class="actions">
+        <button class="btn hide" id="qzNext" type="button">Next question →</button>
+        <span class="row-meta" id="qzMeta"></span>
+      </div>
+    </div>
+    <div id="qzDone" hidden>
+      <div class="qz-result">
+        <p class="qz-score" id="qzScore">0/5</p>
+        <p id="qzVerdict"></p>
+        <img class="share-preview hide" id="qzCard" alt="Your quiz result card" />
+        <div class="play-actions">
+          <button class="btn" id="qzMake" type="button">Make result card</button>
+          <button class="btn btn-ghost hide" id="qzShare" type="button">Share</button>
+          <button class="btn btn-ghost hide" id="qzDownload" type="button">Download</button>
+        </div>
+        <p class="row-meta" id="qzNextLine"></p>
+      </div>
+    </div>
+    <p class="note">Questions and streak stay in this browser (localStorage). Nothing is uploaded and there is no account.</p>
+  </div>
+  <div slot="prose">
+    <h2>Why a daily five</h2>
+    <p>
+      A quiz you can finish in ninety seconds fits a coffee break. Five questions is long enough to find
+      something you did not know and short enough that the result is about luck as much as knowledge — which
+      is what makes the score worth posting. Each day's set is chosen by the date from a question bank that
+      covers how language models actually work, the classic studies of psychology, and the web's own history
+      and jargon; everyone who opens the page on the same day gets the same five in the same order.
+    </p>
+    <h2>Answers teach something</h2>
+    <p>
+      Every question comes with a one-line explanation that appears as soon as you choose: the year and name
+      behind the Trans­former paper, why a hash is one-way, what the Stroop effect measures, why a static
+      site is cheap to serve. It is a small dose of learning without a textbook, and if an answer surprises
+      you the explanation is the part to remember rather than the tick mark.
+    </p>
+    <h2>Streaks without an account</h2>
+    <p>
+      The streak is the oldest retention trick on the internet and it works: losing a run after twelve days
+      is painful enough to bring you back for thirteen. It is stored in localStorage with the date of your
+      last attempt — one extra day adds one to the count, a skipped day resets it to one. Because it never
+      leaves your browser, there is no login, no email reminder and no server that knows you were here.
+      Clearing site data or using a private window starts from zero.
+    </p>
+    <h2>The result card</h2>
+    <p>
+      Finishing the five questions offers a 1080-pixel card in the same printed-paper style as
+      mrsalih.top: your score in heavy grotesk, the date, the site address. It is drawn on a canvas in your
+      browser, so it costs no server, and on phones the Share button hands the PNG straight to WhatsApp,
+      Instagram or Telegram. On a desktop it downloads; drag it wherever you want.
+    </p>
+    <h2>How it is built, briefly</h2>
+    <p>
+      The page is static HTML plus one small script. The question bank and a seeded random shuffle live in
+      the page bundle; the date string is hashed to seed the shuffle, so the same day gives the same five
+      questions and the same option order on every device. No database, no API, no cookie — the only thing
+      stored is your streak and today's answers, in the browser.
+    </p>
+    <ol>{steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}</ol>
+  </div>
+</ToolPage>
+
+<script>
+  import { dailyQuiz, dateKey, msUntilNextLocalMidnight, type DailyItem } from '../../lib/quiz';
+  import { makeShareCard, shareBlob, downloadBlob, waitFonts, INKS } from '../../lib/share';
+
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const key = dateKey();
+  const items: DailyItem[] = dailyQuiz(key, 5);
+  let idx = 0;
+  let score = 0;
+  const answers: (number | null)[] = items.map(() => null);
+
+  try {
+    const st = JSON.parse(localStorage.getItem('mq_streak') || 'null');
+    const prev = $('qzStreak');
+    if (st && st.count) prev.textContent = `streak ${st.count} · best ${st.best || st.count}`;
+  } catch { /* ignore */ }
+
+  const d = new Date();
+  $('qzDate').textContent = d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+
+  function dots() {
+    const el = $('qzDots');
+    el.innerHTML = '';
+    answers.forEach((a, i) => {
+      const s = document.createElement('i');
+      if (a !== null) s.className = a === items[i].a ? 'ok' : 'no';
+      else if (i === idx) s.className = 'cur';
+      el.appendChild(s);
+    });
+    $('qzBar').style.width = `${(answers.filter((a) => a !== null).length / items.length) * 100}%`;
+  }
+
+  function render() {
+    dots();
+    if (idx >= items.length) { finish(); return; }
+    const it = items[idx];
+    $('qzQ').textContent = it.q;
+    $('qzWhy').classList.add('hide');
+    $('qzNext').classList.add('hide');
+    $('qzMeta').textContent = `${idx + 1} of ${items.length}`;
+    const opts = $('qzOpts');
+    opts.innerHTML = '';
+    it.opts.forEach((o, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'qz-opt';
+      b.innerHTML = `<span class="k">${'ABCD'[i]}</span><span>${o.replace(/[<>&]/g, '')}</span>`;
+      b.addEventListener('click', () => choose(i));
+      opts.appendChild(b);
+    });
+  }
+
+  function choose(pick: number) {
+    if (answers[idx] !== null) return;
+    const it = items[idx];
+    answers[idx] = pick;
+    if (pick === it.a) score += 1;
+    const btns = $('qzOpts').querySelectorAll<HTMLButtonElement>('.qz-opt');
+    btns.forEach((b, i) => {
+      b.disabled = true;
+      if (i === it.a) b.classList.add('correct');
+      else if (i === pick) b.classList.add('wrong');
+    });
+    $('qzWhy').textContent = it.why;
+    $('qzWhy').classList.remove('hide');
+    $('qzNext').classList.remove('hide');
+    $('qzNext').textContent = idx === items.length - 1 ? 'See result →' : 'Next question →';
+    dots();
+  }
+  $('qzNext').addEventListener('click', () => { idx += 1; render(); });
+
+  let cardBlob: Blob | null = null;
+  function finish() {
+    $('qzPlay').hidden = true;
+    $('qzDone').hidden = false;
+    $('qzScore').textContent = `${score}/${items.length}`;
+    $('qzVerdict').textContent = score === 5 ? 'Five out of five. Show off.' : score >= 3 ? 'Solid. The explanations are worth a look.' : 'Rough day. Tomorrow resets at midnight.';
+    try {
+      const st = JSON.parse(localStorage.getItem('mq_streak') || 'null') || { count: 0, best: 0, last: '' };
+      const y = new Date(); y.setDate(y.getDate() - 1);
+      if (st.last !== key) {
+        const cont = st.last === dateKey(y);
+        st.count = cont ? (st.count || 0) + 1 : 1;
+        st.best = Math.max(st.best || 0, st.count);
+        st.last = key;
+        localStorage.setItem('mq_streak', JSON.stringify(st));
+      }
+      $('qzStreak').textContent = `streak ${st.count} · best ${st.best}`;
+      $('qzNextLine').textContent = `Next quiz in ${Math.ceil(msUntilNextLocalMidnight() / 3600000)} h. Share your score:`;
+    } catch { /* ignore */ }
+  }
+
+  $('qzMake').addEventListener('click', async () => {
+    await waitFonts();
+    cardBlob = await makeShareCard({
+      kicker: `Daily quiz · ${key}`,
+      headline: `${score}/${items.length}`,
+      sub: score === 5 ? 'Five out of five on the mrsalih daily quiz.' : `${score} of ${items.length} on the mrsalih daily quiz — AI, psychology and tech.`,
+      foot: 'Daily quiz',
+      ink: INKS.cobalt,
+    });
+    const img = $('qzCard') as HTMLImageElement;
+    img.src = URL.createObjectURL(cardBlob);
+    img.classList.remove('hide');
+    $('qzShare').classList.remove('hide');
+    $('qzDownload').classList.remove('hide');
+  });
+  $('qzShare').addEventListener('click', async () => {
+    if (!cardBlob) return;
+    const r = await shareBlob(cardBlob, `mrsalih-quiz-${key}.png`, `I scored ${score}/${items.length} on today's mrsalih daily quiz: mrsalih.top/play/daily-quiz/`);
+    $('qzNextLine').textContent = r === 'downloaded' ? 'Image downloaded — post it anywhere.' : '';
+  });
+  $('qzDownload').addEventListener('click', () => {
+    if (cardBlob) downloadBlob(cardBlob, `mrsalih-quiz-${key}.png`);
+  });
+  render();
+</script>

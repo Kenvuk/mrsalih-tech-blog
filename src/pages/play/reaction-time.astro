@@ -1,0 +1,210 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+const faqs = [
+  { q: 'How does the reaction time test work?', a: 'Press Start, wait until the pad turns green, then click or tap as fast as you can. Do not click on the dark waiting screen: an early click counts as a false start and the attempt is repeated. You play five rounds and get your average in milliseconds.' },
+  { q: 'What is a good reaction time?', a: 'Human visual reaction time usually falls between 200 and 250 ms. Below 200 ms is fast, 250 to 300 ms is around average on a laptop touchpad or a phone, and anything above 350 ms is normal when you are tired, on a touch screen, or using a slow display.' },
+  { q: 'Why is my time on a phone slower than on a desktop?', a: 'Touch screens add input lag, and the waiting time between the visual change and your tap includes the display refresh and touch latency. Browser timing also depends on the device: a desktop with a mouse and a 120 Hz screen will usually beat a budget phone.' },
+  { q: 'What is a false start?', a: 'Clicking before the green signal. The test tells you and discards that attempt, because guessing early is not a measurement of reaction time.' },
+  { q: 'Is my score sent anywhere?', a: 'No. The test runs with a small script on the page; the timings stay in the browser tab. The result card is generated on your device, and sharing happens only when you press Share or Download.' },
+  { q: 'How many rounds does it take?', a: 'Five rounds per session. The first is often slower while you settle in; the page shows each attempt and the average across all five, so a single slow or fast round does not define you.' },
+];
+const steps = [
+  { name: 'Press Start', text: 'The pad turns dark and waits a random one to four seconds.' },
+  { name: 'Click when it goes green', text: 'As soon as the colour changes, click or tap. Do not anticipate.' },
+  { name: 'Repeat five times', text: 'Get your average, then make a shareable result card.' },
+];
+---
+<ToolPage
+  title="Reaction Time Test — measure your reaction speed in milliseconds (free)"
+  description="Test your visual reaction time: five rounds, average in milliseconds, shareable result card. Runs in your browser, no account, no ads, nothing uploaded."
+  h1="Reaction Time Test"
+  lede="Measure your visual reaction time in milliseconds across five rounds. Wait for green, click fast, get your average and a shareable card. Runs in your browser."
+  appName="Reaction Time Test"
+  {faqs}
+  {steps}
+  featureList={['Five rounds with random delays', 'Average, best and all attempts in ms', 'False-start detection', 'Shareable paper-style result card', 'Keyboard, mouse and touch support', 'No account, no ads, nothing uploaded']}
+  others={[
+    { href: '/play/typing-speed/', label: 'Typing Speed Test' },
+    { href: '/play/memory-grid/', label: 'Memory Grid' },
+    { href: '/play/', label: 'All games' },
+  ]}
+>
+  <div class="tool-card" id="app">
+    <div class="rt-pad idle" id="rtPad" role="button" tabindex="0" aria-live="polite">
+      <span id="rtMain">Click to start</span>
+      <span class="sub" id="rtSub">Wait for green, then click as fast as you can. Five rounds.</span>
+    </div>
+    <ul class="rt-times" id="rtTimes"></ul>
+    <div class="actions">
+      <button class="btn hide" id="rtAgain" type="button">Test again</button>
+      <button class="btn btn-ghost hide" id="rtCardBtn" type="button">Make result card</button>
+      <span class="row-meta" id="rtMeta" aria-live="polite"></span>
+    </div>
+    <img class="share-preview hide" id="rtCard" alt="Reaction time result card" />
+    <div class="play-actions">
+      <button class="btn hide" id="rtShare" type="button">Share</button>
+      <button class="btn btn-ghost hide" id="rtDown" type="button">Download</button>
+    </div>
+    <p class="note">Timing uses performance.now() in your browser. No data leaves your device.</p>
+  </div>
+  <div slot="prose">
+    <h2>What the test measures</h2>
+    <p>
+      Visual reaction time is the delay between a signal appearing on screen and your hand carrying out the
+      response. It is one of the oldest measurements in experimental psychology: a person watches a display,
+      and the interval between stimulus and response is recorded. In this test the signal is the pad turning
+      green after a random delay of one to four seconds — random so that you cannot predict it and simply
+      click. The score is in milliseconds, measured with the browser's high-resolution clock from the frame
+      the colour changes to the moment your click is registered.
+    </p>
+    <h2>What counts as fast</h2>
+    <p>
+      Typical human visual reaction time for a simple, unexpected signal is around 200 to 250 ms. Trained
+      gamers and athletes get close to 180 ms; racing drivers and esports players are famous for times in
+      the low 200s. On a phone or a laptop touchpad expect 30 to 80 ms extra from touch latency and display
+      refresh. If a round lands below 100 ms it is almost certainly a false start — clicking before the
+      change — which is why the test detects and discards early clicks.
+    </p>
+    <h2>Why five rounds</h2>
+    <p>
+      A single reaction can be lucky or distracted. Reaction-time distributions have a long tail: one slow
+      trial where you blink or the phone hiccups pulls the average up noticeably. Five rounds give a stable
+      average and show the spread; the first is usually slower as you settle into the rhythm. The best
+      single round is shown separately from the mean, and the list of attempts is kept on screen.
+    </p>
+    <h2>Things that change your time</h2>
+    <ul>
+      <li><strong>Sleep:</strong> one night of short sleep adds tens of milliseconds and increases slow lapses.</li>
+      <li><strong>Device:</strong> a wired mouse and a 120 Hz monitor beat a phone's touchscreen by a noticeable margin.</li>
+      <li><strong>Anticipation:</strong> knowing exactly when the stimulus will appear shortens the time — hence the random delay.</li>
+      <li><strong>Caffeine:</strong> modest doses can take a few ms off; too much makes you jumpy and early.</li>
+      <li><strong>Attention:</strong> looking away for a second costs you the whole round.</li>
+    </ul>
+    <h2>Sharing your score</h2>
+    <p>
+      After five rounds, press Make result card for a 1080-pixel card in the site's printed-paper style with
+      your average and best time. On phones the Share button opens the native share sheet with the image;
+      on a computer it downloads the PNG. Because the card is drawn on a canvas in the browser, there is no
+      server, no upload and no watermark beyond the site address.
+    </p>
+    <ol>{steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}</ol>
+  </div>
+</ToolPage>
+
+<script>
+  import { makeShareCard, shareBlob, downloadBlob, waitFonts, INKS } from '../../lib/share';
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const pad = $('rtPad');
+  const ROUNDS = 5;
+  let state: 'idle' | 'wait' | 'go' | 'early' | 'round' | 'done' = 'idle';
+  let timer = 0;
+  let goAt = 0;
+  let times: number[] = [];
+  let rounds = 0;
+  let cardBlob: Blob | null = null;
+
+  function setPad(cls: string, main: string, sub: string) {
+    pad.className = 'rt-pad ' + cls;
+    $('rtMain').textContent = main;
+    $('rtSub').textContent = sub;
+  }
+  function resetUI() {
+    times = []; rounds = 0; cardBlob = null;
+    $('rtTimes').innerHTML = '';
+    $('rtCardBtn').classList.add('hide');
+    $('rtCard').classList.add('hide');
+    $('rtShare').classList.add('hide');
+    $('rtDown').classList.add('hide');
+    $('rtAgain').classList.add('hide');
+    $('rtMeta').textContent = '';
+  }
+
+  function startRound() {
+    state = 'wait';
+    setPad('wait', 'Wait for green…', `Round ${rounds + 1} of ${ROUNDS}`);
+    const delay = 1000 + Math.random() * 3000;
+    timer = window.setTimeout(() => {
+      state = 'go';
+      goAt = performance.now();
+      setPad('go', 'Click!', 'Now');
+    }, delay);
+  }
+
+  function onPress() {
+    if (state === 'idle' || state === 'done') {
+      if (state === 'done') { resetUI(); }
+      startRound();
+      return;
+    }
+    if (state === 'wait') {
+      clearTimeout(timer);
+      state = 'early';
+      setPad('early', 'Too soon', 'You clicked before green. Click to try this round again.');
+      return;
+    }
+    if (state === 'go') {
+      const ms = Math.round(performance.now() - goAt);
+      times.push(ms);
+      rounds += 1;
+      const li = document.createElement('li');
+      li.textContent = `${rounds}: ${ms} ms`;
+      $('rtTimes').appendChild(li);
+      if (rounds >= ROUNDS) finish(); else {
+        state = 'round';
+        const avg = Math.round(times.reduce((a, b) => a + b, 0) / times.length);
+        setPad('done', `${ms} ms`, `Average so far ${avg} ms — click to continue`);
+      }
+    } else if (state === 'early') {
+      // retry same round
+      startRound();
+    } else if (state === 'round') {
+      startRound();
+    }
+  }
+  pad.addEventListener('pointerdown', (e) => { e.preventDefault(); onPress(); });
+  pad.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); onPress(); } });
+
+  function verdict(avg: number) {
+    if (avg < 200) return 'Very fast';
+    if (avg < 250) return 'Fast';
+    if (avg < 300) return 'Average';
+    if (avg < 350) return 'A little slow';
+    return 'Slow — try when rested';
+  }
+
+  function finish() {
+    state = 'done';
+    const avg = Math.round(times.reduce((a, b) => a + b, 0) / times.length);
+    const best = Math.min(...times);
+    setPad('done', `${avg} ms`, `${verdict(avg)} · best ${best} ms. Click to play again.`);
+    $('rtMeta').textContent = `average ${avg} ms · best ${best} ms · ${ROUNDS} rounds`;
+    $('rtCardBtn').classList.remove('hide');
+    $('rtAgain').classList.remove('hide');
+  }
+
+  $('rtAgain').addEventListener('click', () => { resetUI(); setPad('idle', 'Click to start', 'Wait for green, then click as fast as you can.'); });
+  $('rtCardBtn').addEventListener('click', async () => {
+    await waitFonts();
+    const avg = Math.round(times.reduce((a, b) => a + b, 0) / times.length);
+    const best = Math.min(...times);
+    cardBlob = await makeShareCard({
+      kicker: 'Reaction time test',
+      headline: `${avg} ms`,
+      sub: `${verdict(avg)}. Best of five: ${best} ms. Think you can beat it?`,
+      foot: 'Reaction time',
+      ink: INKS.vermilion,
+    });
+    const img = $('rtCard') as HTMLImageElement;
+    img.src = URL.createObjectURL(cardBlob);
+    img.classList.remove('hide');
+    $('rtShare').classList.remove('hide');
+    $('rtDown').classList.remove('hide');
+  });
+  $('rtShare').addEventListener('click', async () => {
+    if (!cardBlob) return;
+    const avg = Math.round(times.reduce((a, b) => a + b, 0) / times.length);
+    const r = await shareBlob(cardBlob, 'mrsalih-reaction-time.png', `My reaction time: ${avg} ms average. Beat it: mrsalih.top/play/reaction-time/`);
+    $('rtMeta').textContent = r === 'downloaded' ? 'Card downloaded — post it anywhere.' : $('rtMeta').textContent;
+  });
+  $('rtDown').addEventListener('click', () => { if (cardBlob) downloadBlob(cardBlob, 'mrsalih-reaction-time.png'); });
+</script>

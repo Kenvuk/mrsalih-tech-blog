@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const games = [
+  { href: '/play/daily-quiz/', k: 'Daily', name: 'Daily Quiz', text: 'Five questions a day on AI, psychology and tech. Same set for everyone, explanations, streak and a result card to share.' },
+  { href: '/play/word-game/', k: 'Words', name: 'Daily Word Game', text: 'One five-letter word a day in English and in Arabic (كلمة اليوم). Six guesses, colour tiles, emoji grid to copy.' },
+  { href: '/play/reaction-time/', k: 'Speed', name: 'Reaction Time Test', text: 'Wait for green, click fast. Five rounds, average in milliseconds, and a shareable card.' },
+  { href: '/play/typing-speed/', k: 'Typing', name: 'Typing Speed Test', text: 'Thirty seconds, English or Arabic passage, words per minute and accuracy, then a card.' },
+  { href: '/play/memory-grid/', k: 'Memory', name: 'Memory Grid', text: 'Watch the tiles light, reproduce the pattern, one tile more each level. Visual memory span.' },
+  { href: '/play/poster-maker/', k: 'Design', name: 'Poster Maker', text: 'A name or a quote becomes a bold print-style poster, square or story, PNG at 1080 px.' },
+];
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Play: daily quiz, daily word game, reaction test, typing test, memory grid, poster maker',
+  url: 'https://mrsalih.top/play/',
+  hasPart: games.map((g) => ({ '@type': 'WebApplication', name: g.name, url: 'https://mrsalih.top' + g.href, applicationCategory: 'GameApplication', operatingSystem: 'Any modern browser' })),
+};
+---
+
+<Base
+  title="Play: daily quiz, daily word game, reaction time, typing speed, memory grid, poster maker"
+  description="Free games and small challenges from mrsalih: a daily quiz on AI and psychology, a daily word game in English and Arabic, reaction time test, typing speed test, memory grid and a print-style poster maker. No account, quick to play, built to share."
+>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <div class="wrap tool-page">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Play</span></nav>
+    <header class="page-head">
+      <p class="tool-badge"><b></b> Quick, free, shareable · runs in your browser · no account</p>
+      <h1>Play</h1>
+      <p>Small games and daily challenges that take a minute and give you something to share, from a quiz on AI and psychology to a word game in English and Arabic (كلمة اليوم), speed tests, a memory grid and a poster maker.</p>
+    </header>
+
+    <div class="tool-tiles">
+      {games.map((g) => (
+        <a class="tile" href={g.href}>
+          <span class="tile-k">{g.k}</span>
+          <h3>{g.name}</h3>
+          <p>{g.text}</p>
+          <span class="go">Play →</span>
+        </a>
+      ))}
+    </div>
+
+    <div class="doc">
+      <h2>Why these belong on a blog about AI and psychology</h2>
+      <p>
+        A website about how machines and minds work can do more than explain. The <a href="/play/daily-quiz/">daily
+        quiz</a> asks what you actually know about models and memory; the <a href="/play/memory-grid/">memory
+        grid</a> and <a href="/play/reaction-time/">reaction time test</a> let you feel the limits described
+        in the psychology articles; the <a href="/play/typing-speed/">typing test</a> and <a href="/play/word-game/">word
+        game</a> are everyday skills measured honestly in milliseconds and words. And the <a href="/play/poster-maker/">poster
+        maker</a> gives you something to look at afterwards.
+      </p>
+      <h2>Same rules for all of them</h2>
+      <ul>
+        <li><strong>No account, no email, no tracking.</strong> Nothing you type or click is uploaded.</li>
+        <li><strong>Runs on your device.</strong> The pages are static files plus a small script; once loaded they work offline.</li>
+        <li><strong>Built to share, not to nag.</strong> Result cards are drawn in your browser; no ads, no sign-up wall before or after.</li>
+        <li><strong>Same puzzle for everyone.</strong> The daily quiz and the word game pick by date, so friends get the same set and can compare grids.</li>
+      </ul>
+      <h2>Also on mrsalih</h2>
+      <p>
+        Looking for a tool rather than a game? The <a href="/tools/">tools page</a> has fourteen browser utilities:
+        <a href="/tools/image-compressor/">image compressor</a>, <a href="/tools/image-resizer/">resizer</a>,
+        <a href="/tools/pdf-merge-split/">PDF merge and split</a>, <a href="/tools/qr-code-generator/">QR code generator</a>,
+        <a href="/tools/arabic-tashkeel/">Arabic tashkeel</a> and more.
+      </p>
+    </div>
+  </div>
+</Base>
