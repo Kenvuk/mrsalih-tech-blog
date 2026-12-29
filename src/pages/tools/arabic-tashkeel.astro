@@ -1,5 +1,6 @@
 ---
 import ToolPage from '../../components/ToolPage.astro';
+import ArabicTashkeel from '../../components/tools/ArabicTashkeel.astro';
 
 const faqs = [
   { q: 'How do I add tashkeel (تشكيل) to Arabic text?', a: 'Open the Add tashkeel tab, paste the unvocalised Arabic text and press Add tashkeel. A small neural model (22 MB) runs on your device and places fatha, damma, kasra, sukun, shadda and tanween on the letters. The result appears in the second box ready to copy.' },
@@ -22,6 +23,7 @@ const steps = [
   h1="Arabic Tashkeel Tool"
   lede="Add tashkeel (تشكيل) to plain Arabic text so it reads with full harakat, or remove tashkeel to clean text for search. Both modes run inside your browser."
   appName="Arabic Tashkeel Tool"
+  alternates={[{ hreflang: 'en', href: 'https://mrsalih.top/tools/arabic-tashkeel/' }, { hreflang: 'ar', href: 'https://mrsalih.top/ar/tools/arabic-tashkeel/' }, { hreflang: 'fr', href: 'https://mrsalih.top/fr/tools/arabic-tashkeel/' }, { hreflang: 'x-default', href: 'https://mrsalih.top/tools/arabic-tashkeel/' }]}
   {faqs}
   {steps}
   featureList={['Add tashkeel with a neural model (DER ~2%)', 'Remove tashkeel, tatweel and digits', 'Alef normalisation option', 'One-time model download, cached offline', 'Runs on the visitor device, no upload', 'Live counters and copy button']}
@@ -31,65 +33,7 @@ const steps = [
     { href: '/tools/', label: 'All tools' },
   ]}
 >
-  <div class="tool-card" id="app">
-    <div class="tabs" role="tablist" aria-label="Arabic text mode">
-      <button type="button" id="tabAdd" role="tab" aria-selected="true">Add tashkeel تشكيل</button>
-      <button type="button" id="tabRemove" role="tab" aria-selected="false">Remove tashkeel إزالة</button>
-    </div>
-
-    <div id="panelAdd">
-      <div class="field">
-        <label for="aIn">Input — أدخل النص بدون تشكيل</label>
-        <textarea id="aIn" class="tin" dir="rtl" lang="ar" placeholder="محمد قرأ الكتاب في المدرسة ثم عاد إلى البيت" spellcheck="false"></textarea>
-      </div>
-
-      <div class="actions">
-        <button class="btn" id="addBtn" type="button">Add tashkeel</button>
-        <button class="btn btn-ghost" id="addSample" type="button">Sample</button>
-        <button class="btn btn-ghost" id="addClear" type="button">Clear</button>
-      </div>
-      <p class="note status" id="addStatus" aria-live="polite"></p>
-
-      <div class="field">
-        <label for="aOut">Output — النص مع التشكيل</label>
-        <textarea id="aOut" class="tin" dir="rtl" lang="ar" readonly placeholder="سيظهر النص المشكّل هنا…"></textarea>
-      </div>
-      <div class="actions">
-        <button class="btn btn-ghost" id="addCopy" type="button">Copy result</button>
-      </div>
-      <p class="note">
-        The model runs on your device (onnxruntime-web). The first run downloads about 22 MB once and
-        keeps it in the browser cache; after that it works offline. Automatic tashkeel is about 98%
-        accurate, so read the result before publishing. Model: ichkil (MIT licence).
-      </p>
-    </div>
-
-    <div id="panelRemove" class="hide">
-      <div class="field">
-        <label for="tin">Input — أدخل النص المشكّل هنا</label>
-        <textarea id="tin" class="tin" dir="rtl" lang="ar" placeholder="بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ" spellcheck="false"></textarea>
-      </div>
-
-      <div class="switches">
-        <label class="switch"><input type="checkbox" id="cTashkeel" checked /> Remove tashkeel</label>
-        <label class="switch"><input type="checkbox" id="cTatweel" checked /> Remove tatweel ـ</label>
-        <label class="switch"><input type="checkbox" id="cAlef" /> Normalise alef أ إ آ → ا</label>
-        <label class="switch"><input type="checkbox" id="cDigits" /> Digits ٠١٢ → 0-9</label>
-      </div>
-
-      <div class="field">
-        <label for="tout">Output — النتيجة</label>
-        <textarea id="tout" class="tin" dir="rtl" lang="ar" readonly placeholder="النص بدون تشكيل…"></textarea>
-      </div>
-
-      <div class="actions">
-        <button class="btn" id="copyBtn" type="button">Copy result</button>
-        <button class="btn btn-ghost" id="sampleBtn" type="button">Sample text</button>
-        <button class="btn btn-ghost" id="clearBtn" type="button">Clear</button>
-        <span class="row-meta" id="stats" aria-live="polite"></span>
-      </div>
-    </div>
-  </div>
+  <ArabicTashkeel />
 
   <div slot="prose">
     <h2>What the Add tashkeel mode does</h2>
@@ -200,106 +144,3 @@ const steps = [
 
   </div>
 </ToolPage>
-
-<script>
-  import { loadDiacritizer, diacritizeText, type Diacritizer } from '../../lib/tashkeelAdd';
-
-  const $ = (id: string) => document.getElementById(id) as HTMLElement;
-  const tabAdd = $('tabAdd') as HTMLButtonElement;
-  const tabRemove = $('tabRemove') as HTMLButtonElement;
-  const panelAdd = $('panelAdd');
-  const panelRemove = $('panelRemove');
-  function showTab(which: 'add' | 'remove') {
-    tabAdd.setAttribute('aria-selected', String(which === 'add'));
-    tabRemove.setAttribute('aria-selected', String(which === 'remove'));
-    panelAdd.classList.toggle('hide', which !== 'add');
-    panelRemove.classList.toggle('hide', which !== 'remove');
-  }
-  tabAdd.addEventListener('click', () => showTab('add'));
-  tabRemove.addEventListener('click', () => showTab('remove'));
-
-  /* add tashkeel */
-  const aIn = $('aIn') as HTMLTextAreaElement;
-  const aOut = $('aOut') as HTMLTextAreaElement;
-  const addBtn = $('addBtn') as HTMLButtonElement;
-  const addStatus = $('addStatus');
-  let diac: Diacritizer | null = null;
-
-  addBtn.addEventListener('click', async () => {
-    const text = aIn.value.trim();
-    if (!text) { addStatus.textContent = 'Paste some Arabic text first.'; return; }
-    addBtn.disabled = true;
-    try {
-      if (!diac) {
-        addStatus.textContent = 'Preparing model (first run downloads ~22 MB once, then it is cached)…';
-        diac = await loadDiacritizer((phase, loaded, total) => {
-          if (phase === 'download') {
-            const pct = total ? Math.round((loaded / total) * 100) : 0;
-            addStatus.textContent = pct >= 100
-              ? 'Model downloaded. Verifying checksum…'
-              : `Downloading model… ${pct}% (${(loaded / 1048576).toFixed(1)} of ${(total / 1048576).toFixed(0)} MB)`;
-          } else if (phase === 'verify') addStatus.textContent = 'Checking model checksum…';
-          else if (phase === 'load') addStatus.textContent = 'Starting the model…';
-        });
-      }
-      addStatus.textContent = 'Adding tashkeel…';
-      const out = await diacritizeText(text, diac, (done, total) => {
-        if (total > 1) addStatus.textContent = `Adding tashkeel… ${Math.round((done / total) * 100)}%`;
-      });
-      aOut.value = out;
-      addStatus.textContent = `Done. ${out.length} characters vocalised. Read through before publishing.`;
-    } catch (e) {
-      addStatus.textContent = 'Error: ' + ((e as Error).message || 'unknown');
-    } finally {
-      addBtn.disabled = false;
-    }
-  });
-  $('addSample').addEventListener('click', () => {
-    aIn.value = 'ذهب الولد إلى المدرسة في الصباح الباكر وقرأ كتابه ثم عاد إلى البيت سعيدا';
-    aOut.value = '';
-    addStatus.textContent = '';
-  });
-  $('addClear').addEventListener('click', () => { aIn.value = ''; aOut.value = ''; addStatus.textContent = ''; });
-  $('addCopy').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(aOut.value); addStatus.textContent = 'copied to clipboard'; }
-    catch { aOut.select(); addStatus.textContent = 'select the text and copy manually'; }
-  });
-
-  /* remove tashkeel */
-  const tin = $('tin') as HTMLTextAreaElement;
-  const tout = $('tout') as HTMLTextAreaElement;
-  const stats = $('stats');
-  const cT = $('cTashkeel') as HTMLInputElement;
-  const cW = $('cTatweel') as HTMLInputElement;
-  const cA = $('cAlef') as HTMLInputElement;
-  const cD = $('cDigits') as HTMLInputElement;
-
-  const TASHKEEL = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g;
-  const TATWEEL = /\u0640/g;
-
-  function run() {
-    let s = tin.value;
-    const before = s.length;
-    let marks = 0;
-    if (cT.checked) { marks = (s.match(TASHKEEL) || []).length; s = s.replace(TASHKEEL, ''); }
-    if (cW.checked) { marks += (s.match(TATWEEL) || []).length; s = s.replace(TATWEEL, ''); }
-    if (cA.checked) { s = s.replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627'); }
-    if (cD.checked) {
-      s = s.replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-           .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06F0));
-    }
-    tout.value = s;
-    stats.textContent = tin.value ? `removed ${marks} marks · ${before - s.length} characters fewer` : '';
-  }
-  [tin, cT, cW, cA, cD].forEach((el) => el.addEventListener('input', run));
-  [cT, cW, cA, cD].forEach((el) => el.addEventListener('change', run));
-
-  const SAMPLE = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nاللُّغَةُ الْعَرَبِيَّةُ جَمِيلَةٌ وَالتَّشْكِيلُ يَزِيدُهَا وُضُوحًا، لَكِنَّ الْبَحْثَ فِي الْمُدَوَّنَاتِ يَحْتَاجُ نَصًّا نَظِيفًا بِدُونِ حَرَكَاتٍ.\nالْأَرْقَامُ: ٢٠٢٦ وَالسَّاعَةُ ١٠:٣٠ صَبَاحًا.';
-  $('sampleBtn').addEventListener('click', () => { tin.value = SAMPLE; run(); tin.focus(); });
-  $('clearBtn').addEventListener('click', () => { tin.value = ''; run(); tin.focus(); });
-  $('copyBtn').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(tout.value); stats.textContent = 'copied to clipboard'; }
-    catch { tout.select(); stats.textContent = 'select the text and copy manually'; }
-  });
-  run();
-</script>

@@ -1,0 +1,61 @@
+---
+import ToolPage from '../../../components/ToolPage.astro';
+import ArabicTashkeel from '../../../components/tools/ArabicTashkeel.astro';
+import NameGenerator from '../../../components/tools/NameGenerator.astro';
+import ImageCompressor from '../../../components/tools/ImageCompressor.astro';
+import ImageToPdf from '../../../components/tools/ImageToPdf.astro';
+import FancyText from '../../../components/tools/FancyText.astro';
+import WordGame from '../../../components/tools/WordGame.astro';
+import { LOCAL_TOOLS, EN_PATHS } from '../../../i18n/toolsLocal';
+
+const COMPONENTS: Record<string, any> = {
+  'arabic-tashkeel': ArabicTashkeel,
+  'name-generator': NameGenerator,
+  'image-compressor': ImageCompressor,
+  'image-to-pdf': ImageToPdf,
+  'fancy-text': FancyText,
+  'word-game': WordGame,
+};
+
+export function getStaticPaths() {
+  const slugs = ['arabic-tashkeel', 'name-generator', 'image-compressor', 'image-to-pdf', 'fancy-text', 'word-game'];
+  const out: { params: { lang: string; slug: string } }[] = [];
+  for (const slug of slugs) {
+    for (const lang of ['ar', 'fr']) out.push({ params: { lang, slug } });
+  }
+  return out;
+}
+
+const { lang, slug } = Astro.params as { lang: 'ar' | 'fr'; slug: string };
+const c = LOCAL_TOOLS[slug][lang];
+const Comp = COMPONENTS[slug];
+const base = 'https://mrsalih.top';
+const alternates = [
+  { hreflang: 'en', href: base + EN_PATHS[slug] },
+  { hreflang: 'ar', href: `${base}/ar/tools/${slug}/` },
+  { hreflang: 'fr', href: `${base}/fr/tools/${slug}/` },
+  { hreflang: 'x-default', href: base + EN_PATHS[slug] },
+];
+---
+
+<ToolPage
+  title={c.title}
+  description={c.description}
+  h1={c.h1}
+  lede={c.lede}
+  appName={c.appName}
+  faqs={c.faqs}
+  steps={c.steps}
+  featureList={c.features}
+  others={c.others}
+  lang={lang}
+  alternates={alternates}
+  badge={c.badge}
+  homeLabel={c.homeLabel}
+  toolsLabel={c.toolsLabel}
+  faqTitle={c.faqTitle}
+  moreLabel={c.moreLabel}
+>
+  <Comp />
+  <div slot="prose" set:html={c.prose} />
+</ToolPage>

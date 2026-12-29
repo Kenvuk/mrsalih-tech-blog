@@ -1,5 +1,6 @@
 ---
 import ToolPage from '../../components/ToolPage.astro';
+import FancyText from '../../components/tools/FancyText.astro';
 const faqs = [
   { q: 'How do I get fancy text for my bio or name?', a: 'Type your name or phrase in the box and copy any of the 25 styles below it. Every style is plain Unicode text — no image, no app, no font to install — so it pastes into Instagram, TikTok, Discord, X, Telegram, WhatsApp and game profiles.' },
   { q: 'Why do some styles show as boxes or question marks?', a: 'The styles use Unicode “mathematical alphanumeric” characters that not every font or older app covers. Phones and modern browsers render them; some old Windows fonts, terminals and a few games show an empty box for the rarer scripts (fraktur, double-struck, script). Bold, italic, monospace, circled and fullwidth are the safest.' },
@@ -20,6 +21,7 @@ const steps = [
   h1="Fancy Text Generator"
   lede="Turn any Latin name or phrase into 25 decorative text styles — bold, script, fraktur, circled, small caps, upside down, zalgo and more — to paste into bios, captions and usernames."
   appName="Fancy Text Generator"
+  alternates={[{ hreflang: 'en', href: 'https://mrsalih.top/tools/fancy-text/' }, { hreflang: 'ar', href: 'https://mrsalih.top/ar/tools/fancy-text/' }, { hreflang: 'fr', href: 'https://mrsalih.top/fr/tools/fancy-text/' }, { hreflang: 'x-default', href: 'https://mrsalih.top/tools/fancy-text/' }]}
   {faqs}
   {steps}
   featureList={['24 styles from one input', 'Bold, italic, script, fraktur, double-struck, monospace', 'Circled, negative circled and fullwidth', 'Small caps, superscript, subscript', 'Upside down, mirrored, strikethrough, zalgo', 'Copy one style or all, no upload']}
@@ -29,17 +31,8 @@ const steps = [
     { href: '/tools/', label: 'All tools' },
   ]}
 >
-  <div class="tool-card" id="app">
-    <div class="field">
-      <label for="ftIn">Your text</label>
-      <input id="ftIn" class="tin" type="text" value="Mr Salih" maxlength="120" style="width:100%;padding:.6rem .7rem;font-size:1.1rem" />
-    </div>
-    <div class="actions">
-      <button class="btn" id="ftAll" type="button">Copy all styles</button>
-      <span class="row-meta" id="ftMeta" aria-live="polite"></span>
-    </div>
-    <div class="ft-out" id="ftOut"></div>
-  </div>
+  <FancyText />
+
   <div slot="prose">
     <h2>How "fancy text" works — it is not a font</h2>
     <p>
@@ -94,145 +87,3 @@ const steps = [
     <ol>{steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}</ol>
   </div>
 </ToolPage>
-
-<script>
-  const $ = (id: string) => document.getElementById(id) as HTMLElement;
-  const inp = $('ftIn') as HTMLInputElement;
-
-  type MapFn = (s: string) => string;
-  function blockMap(uBase: number, lBase: number, dBase: number | null, uExc: Record<number, number> = {}, lExc: Record<number, number> = {}): MapFn {
-    return (s) => Array.from(s).map((ch) => {
-      const c = ch.codePointAt(0)!;
-      if (c >= 65 && c <= 90) { const i = c - 65; return String.fromCodePoint(uExc[i] ?? uBase + i); }
-      if (c >= 97 && c <= 122) { const i = c - 97; return String.fromCodePoint(lExc[i] ?? lBase + i); }
-      if (dBase !== null && c >= 48 && c <= 57) return String.fromCodePoint(dBase + (c - 48));
-      return ch;
-    }).join('');
-  }
-  function lookup(map: string, mapLower: string): MapFn {
-    return (s) => Array.from(s).map((ch) => {
-      if (ch >= 'A' && ch <= 'Z') { const i = ch.charCodeAt(0) - 65; return Array.from(map)[i] ?? ch; }
-      if (ch >= 'a' && ch <= 'z') { const i = ch.charCodeAt(0) - 97; return Array.from(mapLower)[i] ?? ch; }
-      return ch;
-    }).join('');
-  }
-  function circled(s: string): string {
-    return Array.from(s).map((ch) => {
-      const c = ch.codePointAt(0)!;
-      if (c >= 65 && c <= 90) return String.fromCodePoint(0x24b6 + (c - 65));
-      if (c >= 97 && c <= 122) return String.fromCodePoint(0x24d0 + (c - 97));
-      if (c === 48) return String.fromCodePoint(0x24ea);
-      if (c >= 49 && c <= 57) return String.fromCodePoint(0x2460 + (c - 49));
-      return ch;
-    }).join('');
-  }
-  function negCircled(s: string): string {
-    return Array.from(s).map((ch) => {
-      const c = ch.codePointAt(0)!;
-      if (c >= 65 && c <= 90) return String.fromCodePoint(0x1f150 + (c - 65));
-      if (c >= 97 && c <= 122) return String.fromCodePoint(0x1f150 + (c - 97));
-      if (c === 48) return String.fromCodePoint(0x24ff);
-      if (c >= 49 && c <= 57) return String.fromCodePoint(0x2776 + (c - 49));
-      return ch;
-    }).join('');
-  }
-  const SMALL = lookup('ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ', 'ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ');
-  const SUPER = lookup('ᴬᴮᶜᴰᴱᶠᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾQᴿˢᵀᵁⱽᵂˣʸᶻ', 'ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖqʳˢᵗᵘᵛʷˣʸᶻ');
-  const SUB = lookup('ₐBCDₑFGₕᵢⱼₖₗₘₙₒₚQᵣₛₜᵤᵥWₓYZ', 'ₐbcdₑfgₕᵢⱼₖₗₘₙₒₚqᵣₛₜᵤᵥwₓyz');
-  const UD = lookup('∀ᗺƆᗡƎℲ⅁HIſʞ˥WNOԀΌᴚS⊥∩ΛMX⅄Z', 'ɐqɔpǝɟƃɥᴉɾʞlɯuodbɹsʇnʌʍxʎz');
-  const MIR = lookup('AᙠƆᗡƎꟻǪHIdJʞ⅃MИOꟼỌЯƧTUVWX⅄Z', 'ɒdɔbɘꟻǫʜiꞁʞlmnoqpɿƨƚuvwxvƹ');
-  const PUNCT_UD: Record<string, string> = { '.': '˙', ',': "'", '?': '¿', '!': '¡', "'": ',', '"': '„', '(': ')', ')': '(', '[': ']', ']': '[', '{': '}', '}': '{', '<': '>', '>': '<', '&': '⅋', '_': '‾', ' ': ' ' };
-  function upsideDown(s: string): string {
-    return Array.from(s).reverse().map((ch) => PUNCT_UD[ch] ?? UD(ch)).join('');
-  }
-  function mirrored(s: string): string {
-    return Array.from(s).reverse().map((ch) => ch === '(' ? ')' : ch === ')' ? '(' : ch === '[' ? ']' : ch === ']' ? '[' : MIR(ch)).join('');
-  }
-  function combine(mark: string): MapFn {
-    return (s) => Array.from(s).map((ch) => (ch === ' ' || ch === '\n' ? ch : ch + mark)).join('');
-  }
-  function spaced(s: string): string { return Array.from(s).join(' '); }
-  const ZUP = Array.from({ length: 14 }, (_, i) => String.fromCodePoint(0x0300 + i));
-  const ZDOWN = Array.from({ length: 20 }, (_, i) => String.fromCodePoint(0x0316 + i));
-  const ZMID = ['\u0334', '\u0335', '\u0336', '\u0337', '\u0338'];
-  function zalgo(s: string, level: number): MapFn {
-    let seed = 99;
-    const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-    return (str) => Array.from(str).map((ch) => {
-      if (ch === ' ') return ch;
-      let out = ch;
-      const n = Math.floor(rnd() * (level + 1));
-      for (let i = 0; i < n; i++) out += ZUP[Math.floor(rnd() * ZUP.length)];
-      const d = Math.floor(rnd() * (level + 1));
-      for (let i = 0; i < d; i++) out += ZDOWN[Math.floor(rnd() * ZDOWN.length)];
-      if (rnd() < 0.4) out += ZMID[Math.floor(rnd() * ZMID.length)];
-      return out;
-    }).join('');
-  }
-
-  interface Style { label: string; fn: MapFn }
-  const STYLES: Style[] = [
-    { label: 'Bold', fn: blockMap(0x1d400, 0x1d41a, 0x1d7ce) },
-    { label: 'Italic', fn: blockMap(0x1d434, 0x1d44e, 0x1d7ce, {}, { 7: 0x210e }) },
-    { label: 'Bold italic', fn: blockMap(0x1d468, 0x1d482, 0x1d7ce) },
-    { label: 'Sans bold', fn: blockMap(0x1d5d4, 0x1d5ee, 0x1d7ec) },
-    { label: 'Sans italic', fn: blockMap(0x1d608, 0x1d622, 0x1d7e2) },
-    { label: 'Monospace', fn: blockMap(0x1d670, 0x1d68a, 0x1d7f6) },
-    { label: 'Script', fn: blockMap(0x1d49c, 0x1d4b6, null, { 1: 0x212c, 4: 0x2130, 5: 0x2131, 7: 0x210b, 8: 0x2110, 11: 0x2112, 12: 0x2133, 17: 0x211b }, { 4: 0x212f, 6: 0x210a, 14: 0x2134 }) },
-    { label: 'Bold script', fn: blockMap(0x1d4d0, 0x1d4ea, 0x1d7ce) },
-    { label: 'Fraktur', fn: blockMap(0x1d504, 0x1d51e, null, { 2: 0x212d, 7: 0x210c, 8: 0x2111, 17: 0x211c, 25: 0x2128 }) },
-    { label: 'Bold fraktur', fn: blockMap(0x1d56c, 0x1d586, 0x1d7ce) },
-    { label: 'Double-struck', fn: blockMap(0x1d538, 0x1d552, 0x1d7d8, { 2: 0x2102, 7: 0x210d, 13: 0x2115, 15: 0x2119, 16: 0x211a, 17: 0x211d, 25: 0x2124 }) },
-    { label: 'Circled', fn: circled },
-    { label: 'Negative circled', fn: negCircled },
-    { label: 'Fullwidth', fn: blockMap(0xff21, 0xff41, 0xff10) },
-    { label: 'Small caps', fn: SMALL },
-    { label: 'Superscript', fn: SUPER },
-    { label: 'Subscript', fn: SUB },
-    { label: 'Upside down', fn: upsideDown },
-    { label: 'Mirrored', fn: mirrored },
-    { label: 'Strikethrough', fn: combine('\u0336') },
-    { label: 'Underline', fn: combine('\u0332') },
-    { label: 'Slashed', fn: combine('\u0338') },
-    { label: 'Spaced out', fn: spaced },
-    { label: 'Zalgo (light)', fn: zalgo('', 2) },
-    { label: 'Zalgo (heavy)', fn: zalgo('', 5) },
-  ];
-  const PRETTY: Record<string, string> = { 'Upside down': 'ǝddᴉlɟ', 'Zalgo (light)': 'z̷a̸l̶g̴o̵', 'Small caps': 'sᴍᴀʟʟ ᴄᴀᴘs', Strikethrough: 's̶t̶r̶i̶k̶e̶' };
-
-  let current: string[] = [];
-  function render() {
-    const text = inp.value || '';
-    const wrap = $('ftOut');
-    wrap.innerHTML = '';
-    current = [];
-    for (const st of STYLES) {
-      const out = st.fn(text);
-      current.push(out);
-      const row = document.createElement('div');
-      row.className = 'ft-row';
-      const span = document.createElement('span');
-      span.className = 'txt';
-      span.innerHTML = `<span class="lbl">${st.label}</span><span dir="auto">${escapeHtml(out)}</span>`;
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'btn btn-ghost';
-      b.style.padding = '.28rem .6rem';
-      b.style.fontSize = '.8rem';
-      b.textContent = 'Copy';
-      b.addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(out); $('ftMeta').textContent = `copied: ${st.label}`; }
-        catch { $('ftMeta').textContent = 'Select the text and copy it manually.'; }
-      });
-      row.append(span, b);
-      wrap.appendChild(row);
-    }
-  }
-  function escapeHtml(s: string): string { return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string)); }
-  inp.addEventListener('input', render);
-  $('ftAll').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(current.join('\n')); $('ftMeta').textContent = `copied all ${current.length} styles`; }
-    catch { $('ftMeta').textContent = 'Clipboard blocked — copy rows one by one.'; }
-  });
-  render();
-</script>

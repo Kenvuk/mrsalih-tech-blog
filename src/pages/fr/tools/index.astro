@@ -1,0 +1,52 @@
+---
+import Base from '../../../layouts/Base.astro';
+const tools = [
+  { href: '/fr/tools/image-compressor/', k: 'Compresser', name: "Compresseur d’images", text: "Réduisez JPG, PNG et WebP à un poids en Ko ou selon une qualité, avec ZIP." },
+  { href: '/tools/image-converter/', k: 'Convertir', name: "Convertisseur d’images", text: "JPG en PNG, PNG en JPG, ou tout en WebP, en gardant la transparence." },
+  { href: '/tools/image-resizer/', k: 'Redimensionner', name: "Redimensionner une image", text: "Formats Instagram, YouTube, Open Graph, photo d’identité, ou taille libre." },
+  { href: '/tools/remove-metadata/', k: 'Nettoyer', name: "Supprimer les métadonnées", text: "Voir les données EXIF, GPS et appareil d’une photo, puis les retirer." },
+  { href: '/tools/pdf-merge-split/', k: 'PDF', name: "Fusionner et diviser un PDF", text: "Réunir plusieurs PDF en un seul, ou extraire des pages comme 1-3,5." },
+  { href: '/tools/favicon-generator/', k: 'Icônes', name: "Générateur de favicon", text: "Une image carrée vers favicon.ico, PNG 16 à 512 px, SVG et manifeste." },
+  { href: '/tools/qr-code-generator/', k: 'QR', name: "Générateur de QR code", text: "Un lien ou un texte en QR code : PNG pour l’écran, SVG net pour l’impression." },
+  { href: '/tools/password-generator/', k: 'Mots de passe', name: "Générateur de mot de passe", text: "Mots de passe aléatoires solides générés par le navigateur, avec jauge de force." },
+  { href: '/fr/tools/arabic-tashkeel/', k: 'Tashkeel', name: "Tashkeel arabe", text: "Ajouter le tashkeel à un texte arabe dans le navigateur, ou retirer les harakat." },
+  { href: '/fr/tools/name-generator/', k: 'Noms', name: "Noms décorés (bulgare / russe)", text: "22 styles : fleurs, étoiles, crochets, espaces et variante à l’aspect latin." },
+  { href: '/tools/base64/', k: 'Base64', name: "Encodeur Base64", text: "Encoder et décoder du texte en Base64, compatible UTF-8 et émojis." },
+  { href: '/tools/word-counter/', k: 'Compter', name: "Compteur de mots", text: "Mots, caractères, phrases, temps de lecture et mots les plus fréquents." },
+  { href: '/tools/case-converter/', k: 'Casse', name: "Convertisseur de casse", text: "MAJUSCULES, minuscules, phrase, titre, camelCase et snake_case." },
+  { href: '/tools/age-calculator/', k: 'Dates', name: "Calculateur d’âge", text: "Âge exact en années, mois et jours, âge à une date quelconque, prochain anniversaire." },
+  { href: '/fr/tools/image-to-pdf/', k: 'En PDF', name: "Images en PDF", text: "Réunir JPG et PNG en un PDF : réordonner, A4 ou format image, marges." },
+  { href: '/tools/json-formatter/', k: 'JSON', name: "Formateur JSON", text: "Formater, valider et minifier du JSON, trier les clés, erreur avec ligne et colonne." },
+  { href: '/fr/tools/fancy-text/', k: 'Stylé', name: "Texte stylé", text: "25 styles Unicode pour bio et pseudo : gras, script, fraktur, cerclé, à l’envers." },
+  { href: '/tools/color-palette/', k: 'Couleurs', name: "Extracteur de palette", text: "Les six couleurs dominantes d’une image avec Hex, RGB et variables CSS." }
+];
+const alternates = [
+  { hreflang: 'en', href: 'https://mrsalih.top/tools/' },
+  { hreflang: 'ar', href: 'https://mrsalih.top/ar/tools/' },
+  { hreflang: 'fr', href: 'https://mrsalih.top/fr/tools/' },
+  { hreflang: 'x-default', href: 'https://mrsalih.top/tools/' },
+];
+---
+<Base title="Outils gratuits dans le navigateur : images, PDF, QR, tashkeel et noms décorés" description="Dix-huit outils gratuits qui tournent dans votre navigateur : compresser, convertir et redimensionner des images, fusionner des PDF, générer QR et favicon, tashkeel arabe, noms décorés et plus. Sans compte, aucun envoi." lang="fr" alternates={alternates}>
+  <div class="wrap tool-page">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/fr/">Accueil</a><span aria-hidden="true">/</span><span>Outils</span></nav>
+    <header class="page-head">
+      <p class="tool-badge"><b></b> Dans votre navigateur · sans envoi · sans compte</p>
+      <h1>Outils gratuits</h1>
+      <p>Dix-huit petits utilitaires pour les tâches agaçantes du quotidien : photos, PDF, icônes, QR et texte. Chaque outil fonctionne sur votre appareil : aucun fichier n’est envoyé, aucun compte nécessaire.</p>
+    </header>
+    <div class="tool-tiles">
+      {tools.map((t) => (
+        <a class="tile" href={t.href}>
+          <span class="tile-k">{t.k}</span>
+          <h3>{t.name}</h3>
+          <p>{t.text}</p>
+          <span class="go">Ouvrir l’outil →</span>
+        </a>
+      ))}
+    </div>
+    <div class="doc">
+      <p><a href="/tools/">Every tool works in your browser and uploads nothing →</a></p>
+    </div>
+  </div>
+</Base>

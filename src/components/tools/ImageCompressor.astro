@@ -1,0 +1,234 @@
+---
+---
+<div class="tool-card" id="app">
+    <label class="drop" id="drop" for="file">
+      <h2>Drop images here, or click to choose</h2>
+      <p>JPG, PNG or WebP · processed on your device · nothing is uploaded</p>
+      <input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple />
+    </label>
+
+    <div class="controls" id="controls" hidden>
+      <div class="field">
+        <label for="mode">Mode</label>
+        <select id="mode">
+          <option value="target">Target file size (KB)</option>
+          <option value="quality">Quality level</option>
+        </select>
+      </div>
+      <div class="field" id="targetField">
+        <label for="target">Max size (KB)</label>
+        <div class="field-inline">
+          <input id="target" type="number" min="5" max="20000" step="5" value="200" />
+          <span class="row-meta">KB</span>
+        </div>
+      </div>
+      <div class="field" id="qualityField" hidden>
+        <label for="quality">Quality <output id="qualityOut">75%</output></label>
+        <input id="quality" type="range" min="10" max="95" step="5" value="75" />
+      </div>
+      <div class="field">
+        <label for="format">Output format</label>
+        <select id="format">
+          <option value="image/webp">WebP (smallest)</option>
+          <option value="image/jpeg">JPEG</option>
+          <option value="image/png">PNG (lossless)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="maxw">Max width (px, optional)</label>
+        <input id="maxw" type="number" min="0" max="12000" step="20" placeholder="original" />
+      </div>
+    </div>
+
+    <div class="actions" id="actions" hidden>
+      <button class="btn" id="zip" type="button" disabled>Download all (.zip)</button>
+      <button class="btn btn-ghost" id="clear" type="button">Clear</button>
+    </div>
+
+    <p class="note status" id="status" aria-live="polite"></p>
+    <div class="list" id="list"></div>
+  </div>
+
+<script>
+  import { fmtBytes, decodeImage, toCanvas, encode, compressToTarget, downloadBlob, zipStore, extFor, baseName } from '../../lib/imgTools';
+
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const inp = $('file') as HTMLInputElement;
+  const drop = $('drop');
+  const list = $('list');
+  const controls = $('controls');
+  const actions = $('actions');
+  const statusEl = $('status');
+  const zipBtn = $('zip') as HTMLButtonElement;
+  const clearBtn = $('clear') as HTMLButtonElement;
+  const mode = $('mode') as HTMLSelectElement;
+  const targetIn = $('target') as HTMLInputElement;
+  const quality = $('quality') as HTMLInputElement;
+  const qualityOut = $('qualityOut');
+  const formatSel = $('format') as HTMLSelectElement;
+  const maxwIn = $('maxw') as HTMLInputElement;
+  const targetField = $('targetField');
+  const qualityField = $('qualityField');
+
+  interface Item { id: number; file: File; thumb: string; out?: Blob; outName?: string; error?: string; meta?: string; }
+  let items: Item[] = [];
+  let nextId = 1;
+  let busy = false;
+
+  function render() {
+    list.innerHTML = '';
+    for (const it of items) {
+      const row = document.createElement('div');
+      row.className = 'row-item';
+      const img = document.createElement('img');
+      img.className = 'thumb';
+      img.alt = '';
+      img.src = it.thumb;
+      const main = document.createElement('div');
+      main.className = 'row-main';
+      const nm = document.createElement('div');
+      nm.className = 'row-name';
+      nm.textContent = it.file.name;
+      const meta = document.createElement('div');
+      meta.className = 'row-meta';
+      if (it.error) {
+        meta.innerHTML = '<span class="row-error"></span>';
+        (meta.firstChild as HTMLElement).textContent = it.error;
+      } else if (it.out) {
+        const saved = Math.round((1 - it.out.size / it.file.size) * 100);
+        meta.innerHTML = `<b>${fmtBytes(it.file.size)}</b> → <b>${fmtBytes(it.out.size)}</b>` +
+          (saved > 0 ? ` · <span class="saved">${saved}% smaller</span>` : ` · no gain`) +
+          (it.meta ? ` · ${it.meta}` : '');
+      } else {
+        meta.textContent = `${fmtBytes(it.file.size)} · working…`;
+      }
+      main.append(nm, meta);
+      const act = document.createElement('div');
+      act.className = 'row-actions';
+      if (it.out && it.outName) {
+        const b = document.createElement('button');
+        b.className = 'btn btn-sm';
+        b.type = 'button';
+        b.textContent = 'Download';
+        b.addEventListener('click', () => downloadBlob(it.out!, it.outName!));
+        act.append(b);
+      }
+      row.append(img, main, act);
+      list.append(row);
+    }
+    const done = items.filter((i) => i.out).length;
+    zipBtn.disabled = done === 0;
+    zipBtn.textContent = done > 1 ? `Download all (${done}) .zip` : 'Download all (.zip)';
+  }
+
+  function syncControls() {
+    const t = mode.value === 'target';
+    targetField.hidden = !t;
+    qualityField.hidden = t;
+    qualityOut.textContent = Math.round(Number(quality.value)) + '%';
+  }
+  mode.addEventListener('change', syncControls);
+  quality.addEventListener('input', syncControls);
+
+  async function processAll() {
+    if (busy) return;
+    busy = true;
+    try {
+      for (const it of items) {
+        if (it.out || it.error) continue;
+        statusEl.textContent = `Working on ${it.file.name}…`;
+        render();
+        try {
+          const bmp = await decodeImage(it.file);
+          const capW = Number(maxwIn.value) || undefined;
+          const fmt = formatSel.value;
+          const fill = fmt === 'image/jpeg' ? '#ffffff' : undefined;
+          const canvas = toCanvas(bmp, { maxW: capW, fill });
+          let blob: Blob;
+          let extra = '';
+          if (fmt === 'image/png') {
+            blob = await encode(canvas, fmt);
+            extra = `${canvas.width}×${canvas.height}`;
+          } else if (mode.value === 'target') {
+            const kb = Math.max(5, Number(targetIn.value) || 200);
+            const r = await compressToTarget(canvas, fmt, kb * 1024, fill);
+            blob = r.blob;
+            extra = `${r.width}×${r.height} · q${Math.round(r.quality * 100)}` + (r.missed ? ' · could not reach target' : '');
+          } else {
+            const q = Math.max(0.1, Number(quality.value) / 100);
+            blob = await encode(canvas, fmt, q);
+            extra = `${canvas.width}×${canvas.height} · q${Math.round(q * 100)}`;
+          }
+          it.out = blob;
+          it.outName = `${baseName(it.file.name)}-compressed.${extFor(fmt)}`;
+          it.meta = extra;
+          (bmp as ImageBitmap).close?.();
+        } catch (e) {
+          it.error = (e as Error).message || 'Could not process this file.';
+        }
+      }
+      statusEl.textContent = items.length ? '' : '';
+    } finally {
+      busy = false;
+      render();
+    }
+  }
+
+  function addFiles(files: FileList | File[]) {
+    for (const f of Array.from(files)) {
+      if (!f.type.startsWith('image/')) continue;
+      items.push({ id: nextId++, file: f, thumb: URL.createObjectURL(f) });
+    }
+    controls.hidden = items.length === 0;
+    actions.hidden = items.length === 0;
+    render();
+    processAll();
+  }
+
+  inp.addEventListener('change', () => { if (inp.files?.length) { addFiles(inp.files); inp.value = ''; } });
+  ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', (e) => {
+    const dt = (e as DragEvent).dataTransfer;
+    if (dt?.files?.length) addFiles(dt.files);
+  });
+  // re-run when a setting that changes the result is altered after files were added
+  [mode, formatSel, targetIn, maxwIn].forEach((el) => el.addEventListener('change', () => {
+    if (items.length === 0) return;
+    items = items.map((it) => ({ id: it.id, file: it.file, thumb: it.thumb }));
+    render();
+    processAll();
+  }));
+  quality.addEventListener('change', () => {
+    if (items.length === 0 || mode.value !== 'quality') return;
+    items = items.map((it) => ({ id: it.id, file: it.file, thumb: it.thumb }));
+    render();
+    processAll();
+  });
+
+  zipBtn.addEventListener('click', async () => {
+    const ready = items.filter((i) => i.out && i.outName);
+    if (!ready.length) return;
+    const entries = ready.map((i) => ({ name: i.outName!, blob: i.out! }));
+    if (entries.length === 1) { downloadBlob(entries[0].blob, entries[0].name); return; }
+    zipBtn.disabled = true;
+    zipBtn.textContent = 'Zipping…';
+    try {
+      const zip = await zipStore(entries);
+      downloadBlob(zip, 'compressed-images.zip');
+    } finally {
+      zipBtn.disabled = false;
+      render();
+    }
+  });
+  clearBtn.addEventListener('click', () => {
+    items.forEach((i) => URL.revokeObjectURL(i.thumb));
+    items = [];
+    controls.hidden = true;
+    actions.hidden = true;
+    statusEl.textContent = '';
+    render();
+  });
+
+  syncControls();
+</script>

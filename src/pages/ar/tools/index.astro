@@ -1,0 +1,52 @@
+---
+import Base from '../../../layouts/Base.astro';
+const tools = [
+  { href: '/ar/tools/image-compressor/', k: 'ضغط', name: "ضاغط الصور", text: "قلّل حجم صور JPG وPNG وWebP إلى حجم محدد بالكيلوبايت أو حسب الجودة، مع تنزيل ZIP." },
+  { href: '/tools/image-converter/', k: 'تحويل', name: "محوّل الصور", text: "JPG إلى PNG وبالعكس وإلى WebP، مع الحفاظ على الشفافية حيث يسمح التنسيق." },
+  { href: '/tools/image-resizer/', k: 'مقاس', name: "تغيير مقاس الصور", text: "مقاسات إنستغرام ويوتيوب وOpen Graph وصور جواز السفر، ومقاس مخصص." },
+  { href: '/tools/remove-metadata/', k: 'تنظيف', name: "إزالة بيانات الصور", text: "أظهر بيانات EXIF وGPS في الصورة ثم احذفها." },
+  { href: '/tools/pdf-merge-split/', k: 'PDF', name: "دمج وتقسيم PDF", text: "اجمع عدة ملفات PDF في ملف واحد أو استخرج صفحات مثل 1-3,5." },
+  { href: '/tools/favicon-generator/', k: 'أيقونات', name: "مولّد الأيقونات", text: "صورة مربعة إلى favicon.ico وصور من 16 إلى 512 بكسل وSVG ومانيفست." },
+  { href: '/tools/qr-code-generator/', k: 'QR', name: "مولّد رمز QR", text: "حوّل رابطًا أو نصًا إلى رمز QR بصيغة PNG وSVG للمتاجر والطباعة." },
+  { href: '/tools/password-generator/', k: 'كلمات المرور', name: "مولّد كلمات المرور", text: "كلمات مرور عشوائية قوية من مولّد المتصفح، مع مقياس القوة." },
+  { href: '/ar/tools/arabic-tashkeel/', k: 'التشكيل', name: "أداة التشكيل العربي", text: "أضف التشكيل إلى النص العربي بنموذج داخل المتصفح، أو أزل الحركات والتطويل." },
+  { href: '/ar/tools/name-generator/', k: 'أسماء', name: "أسماء مزخرفة (بلغارية/روسية)", text: "22 نمطًا مزخرفًا: زهور ونجوم وأقواس ومسافات ونسخة تشبه اللاتينية." },
+  { href: '/tools/base64/', k: 'Base64', name: "ترميز Base64 وفكّه", text: "ترميز النصوص إلى Base64 وفكّها مع دعم كامل للعربية والإيموجي." },
+  { href: '/tools/word-counter/', k: 'عدّ', name: "عدّاد الكلمات والأحرف", text: "كلمات وأحرف وجمل ووقت القراءة وأكثر الكلمات تكرارًا." },
+  { href: '/tools/case-converter/', k: 'حالة الأحرف', name: "تحويل حالة الأحرف", text: "كبير، صغير، حالة الجملة، حالة العنوان، camelCase وsnake_case." },
+  { href: '/tools/age-calculator/', k: 'تواريخ', name: "حاسبة العمر", text: "العمر بالسنوات والأشهر والأيام في أي تاريخ، ويوم الميلاد والعد التنازلي." },
+  { href: '/ar/tools/image-to-pdf/', k: 'إلى PDF', name: "تحويل الصور إلى PDF", text: "اجمع صور JPG وPNG في ملف PDF واحد: رتّب الصفحات واختر A4 أو حجم الصورة." },
+  { href: '/tools/json-formatter/', k: 'JSON', name: "منسّق JSON", text: "تنسيق JSON والتحقق منه وضغطه وترتيب المفاتيح مع بيان السطر والعمود." },
+  { href: '/ar/tools/fancy-text/', k: 'نصوص مزخرفة', name: "نصوص مزخرفة", text: "25 نمطًا يونيكود للبايو والأسماء: عريض، خط يد، فراكتر، دائري، مقلوب، زالغو." },
+  { href: '/tools/color-palette/', k: 'ألوان', name: "مستخرج لوحة الألوان", text: "استخرج ستة ألوان سائدة من أي صورة مع Hex وRGB وهيئة CSS." }
+];
+const alternates = [
+  { hreflang: 'en', href: 'https://mrsalih.top/tools/' },
+  { hreflang: 'ar', href: 'https://mrsalih.top/ar/tools/' },
+  { hreflang: 'fr', href: 'https://mrsalih.top/fr/tools/' },
+  { hreflang: 'x-default', href: 'https://mrsalih.top/tools/' },
+];
+---
+<Base title="أدوات مجانية في متصفحك: ضغط الصور، PDF، QR، التشكيل والأسماء المزخرفة" description="ثمانية عشر أداة مجانية تعمل داخل المتصفح: ضغط الصور وتحويلها وتغيير مقاسها، دمج PDF، مولّد QR والأيقونات، أداة التشكيل العربي، الأسماء المزخرفة والمزيد. بلا حساب ولا رفع." lang="ar" alternates={alternates}>
+  <div class="wrap tool-page">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/ar/">الرئيسية</a><span aria-hidden="true">/</span><span>الأدوات</span></nav>
+    <header class="page-head">
+      <p class="tool-badge"><b></b> تعمل في متصفحك · بلا رفع · بلا حساب</p>
+      <h1>أدوات مجانية</h1>
+      <p>ثمانية عشر أداة صغيرة للمهام اليومية المزعجة: الصور وملفات PDF والأيقونات وQR والنصوص. كل أداة تعمل داخل جهازك، فلا يُرفع أي ملف ولا تحتاج حسابًا.</p>
+    </header>
+    <div class="tool-tiles">
+      {tools.map((t) => (
+        <a class="tile" href={t.href}>
+          <span class="tile-k">{t.k}</span>
+          <h3>{t.name}</h3>
+          <p>{t.text}</p>
+          <span class="go">افتح الأداة ←</span>
+        </a>
+      ))}
+    </div>
+    <div class="doc">
+      <p><a href="/tools/">كل الأدوات تعمل داخل متصفحك ولا ترفع أي ملف →</a></p>
+    </div>
+  </div>
+</Base>

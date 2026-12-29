@@ -1,5 +1,6 @@
 ---
 import ToolPage from '../../components/ToolPage.astro';
+import NameGenerator from '../../components/tools/NameGenerator.astro';
 
 const faqs = [
   { q: 'What does this name generator do?', a: 'It takes a name written in Cyrillic (Bulgarian or Russian) and writes a set of decorated versions: uppercase, spaced, dotted, symbol-wrapped with flowers, stars, hearts and brackets, plus a Latin-lookalike version. Each result has a copy button.' },
@@ -21,6 +22,7 @@ const steps = [
   h1="Name Generator (Bulgarian & Russian)"
   lede="Turn a Bulgarian or Russian name into decorated styles for profiles, games and messages: flowers, stars, brackets, spacing and more."
   appName="Cyrillic Name Generator"
+  alternates={[{ hreflang: 'en', href: 'https://mrsalih.top/tools/name-generator/' }, { hreflang: 'ar', href: 'https://mrsalih.top/ar/tools/name-generator/' }, { hreflang: 'fr', href: 'https://mrsalih.top/fr/tools/name-generator/' }, { hreflang: 'x-default', href: 'https://mrsalih.top/tools/name-generator/' }]}
   {faqs}
   {steps}
   featureList={['Decorated name styles with flowers, stars and brackets', 'Spaced and dotted letter styles', 'Latin-lookalike Cyrillic variant', 'Bulgarian and Russian sample names', 'One-click copy per style and Copy all', 'Runs locally in the browser']}
@@ -30,27 +32,7 @@ const steps = [
     { href: '/tools/', label: 'All tools' },
   ]}
 >
-  <div class="tool-card" id="app">
-    <div class="tabs" role="tablist" aria-label="Language">
-      <button type="button" id="langBg" role="tab" aria-selected="true">Български</button>
-      <button type="button" id="langRu" role="tab" aria-selected="false">Русский</button>
-    </div>
-
-    <div class="controls" style="grid-template-columns: minmax(0, 1fr) auto; align-items: end;">
-      <div class="field">
-        <label for="nameIn">Name / име</label>
-        <input id="nameIn" type="text" value="София" placeholder="Напишете име" maxlength="24" />
-      </div>
-      <button class="btn" id="genBtn" type="button">Generate</button>
-    </div>
-
-    <div class="actions">
-      <button class="btn btn-ghost" id="copyAll" type="button">Copy all</button>
-      <span class="row-meta" id="status" aria-live="polite"></span>
-    </div>
-
-    <div class="var-list" id="list"></div>
-  </div>
+  <NameGenerator />
 
   <div slot="prose">
     <h2>Decorated names for Bulgarian and Russian profiles</h2>
@@ -130,114 +112,3 @@ const steps = [
 
   </div>
 </ToolPage>
-
-<script>
-  const $ = (id: string) => document.getElementById(id) as HTMLElement;
-  const nameIn = $('nameIn') as HTMLInputElement;
-  const list = $('list');
-  const status = $('status');
-  const langBg = $('langBg') as HTMLButtonElement;
-  const langRu = $('langRu') as HTMLButtonElement;
-
-  const SAMPLES: Record<string, { name: string; placeholder: string }> = {
-    bg: { name: 'София', placeholder: 'Напишете име (напр. Иван)' },
-    ru: { name: 'Анна', placeholder: 'Введите имя (напр. Иван)' },
-  };
-
-  const LATIN_UPPER: Record<string, string> = {
-    'А': 'A', 'В': 'B', 'Е': 'E', 'К': 'K', 'М': 'M', 'Н': 'H', 'О': 'O', 'Р': 'P', 'С': 'C', 'Т': 'T', 'Х': 'X', 'У': 'Y',
-  };
-  const LATIN_LOWER: Record<string, string> = {
-    'а': 'a', 'е': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'у': 'y', 'х': 'x',
-  };
-
-  function titleCase(s: string): string {
-    return s.toLowerCase().replace(/(^|[\s-])([^\s-])/g, (_, a, b) => a + b.toUpperCase());
-  }
-  function spaceBetween(s: string, sep: string): string {
-    return Array.from(s).join(sep);
-  }
-  function mirror(s: string): string {
-    return Array.from(s).map((ch) => LATIN_UPPER[ch] ?? LATIN_LOWER[ch] ?? ch).join('');
-  }
-
-  function stylesFor(raw: string): { label: string; text: string }[] {
-    const name = raw.trim().replace(/\s+/g, ' ');
-    if (!name) return [];
-    const low = name.toLowerCase();
-    const title = titleCase(name);
-    const upper = name.toUpperCase();
-    const out: { label: string; text: string }[] = [
-      { label: 'Plain', text: name },
-      { label: 'Title case', text: title },
-      { label: 'UPPERCASE', text: upper },
-      { label: 'lowercase', text: low },
-      { label: 'Spaced', text: spaceBetween(title, ' ') },
-      { label: 'Dotted', text: spaceBetween(title, '·') },
-      { label: 'Star dots', text: spaceBetween(title, '⋆') },
-      { label: 'Symbol between', text: spaceBetween(title, '✦') },
-      { label: 'Hearts between', text: spaceBetween(low, '♡') },
-      { label: 'Latin look', text: mirror(title) },
-      { label: 'Flowers ✿', text: `✿ ${title} ✿` },
-      { label: 'Petals ❀', text: `❀ ${title} ❀` },
-      { label: 'Brackets ꧁꧂', text: `꧁ ${title} ꧂` },
-      { label: 'Tibetan ༺༻', text: `༺ ${title} ༻` },
-      { label: 'Stars ✯', text: `✯ ${title} ✯` },
-      { label: 'Sparkle ✧', text: `✧ ${title} ✧` },
-      { label: 'Hearts ♡', text: `♡ ${title} ♡` },
-      { label: 'Daggers †', text: `† ${title} †` },
-      { label: '✧･ﾟ', text: `✧･ﾟ ${title} ﾟ･✧` },
-      { label: 'Popular 彡★', text: `★彡 ${title} 彡★` },
-      { label: 'Popular °｡⋆', text: `⋆｡°✩ ${title} ✩°｡⋆` },
-      { label: 'Divider ─═', text: `─═ ${title} ═─` },
-    ];
-    return out;
-  }
-
-  let current: { label: string; text: string }[] = [];
-
-  async function copy(text: string) {
-    try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
-  }
-
-  function generate() {
-    current = stylesFor(nameIn.value);
-    list.innerHTML = '';
-    for (const st of current) {
-      const row = document.createElement('div');
-      row.className = 'var-row';
-      const span = document.createElement('span');
-      span.className = 'var-text';
-      span.textContent = st.text;
-      span.title = st.label;
-      const btn = document.createElement('button');
-      btn.className = 'btn btn-sm btn-ghost'; btn.type = 'button'; btn.textContent = 'Copy';
-      btn.addEventListener('click', async () => {
-        const ok = await copy(st.text);
-        status.textContent = ok ? `copied: ${st.label}` : 'clipboard blocked; select the text manually';
-      });
-      row.append(span, btn);
-      list.append(row);
-    }
-    status.textContent = current.length ? `${current.length} styles` : '';
-  }
-
-  function setLang(code: 'bg' | 'ru') {
-    langBg.setAttribute('aria-selected', String(code === 'bg'));
-    langRu.setAttribute('aria-selected', String(code === 'ru'));
-    nameIn.value = SAMPLES[code].name;
-    nameIn.placeholder = SAMPLES[code].placeholder;
-    generate();
-  }
-  langBg.addEventListener('click', () => setLang('bg'));
-  langRu.addEventListener('click', () => setLang('ru'));
-  nameIn.addEventListener('input', generate);
-  ($('genBtn') as HTMLButtonElement).addEventListener('click', generate);
-  ($('copyAll') as HTMLButtonElement).addEventListener('click', async () => {
-    if (!current.length) return;
-    const ok = await copy(current.map((s) => s.text).join('\n'));
-    status.textContent = ok ? `copied all ${current.length} styles` : 'clipboard blocked';
-  });
-
-  generate();
-</script>
