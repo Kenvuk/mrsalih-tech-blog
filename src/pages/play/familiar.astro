@@ -1,0 +1,488 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+const faqs = [
+  { q: 'What is a Pixel Familiar?', a: 'It is a tiny pixel creature that lives in your browser. The first time you open the page an egg hatches into a creature with a generated name and colours; every new day you come back it grows a little, from Hatchling to Sprout, Walker, Winged and finally Elder.' },
+  { q: 'Where is my creature stored?', a: 'In your browser, in localStorage under one key. There is no account, no server and no database: the creature is rebuilt from a numeric seed every time the page loads, so the whole pet is a few bytes on your device.' },
+  { q: 'What happens if I clear my browser data?', a: 'The creature is gone, because nothing was ever stored anywhere else. That is the trade-off of a pet that needs no account. A private window keeps a fresh creature only until you close it.' },
+  { q: 'How does it evolve?', a: 'By days, not by hours: each calendar day you open the page counts once. Hatchling from day 1, Sprout at 3 days, Walker at 7, Winged at 14 and Elder at 30. Missing days does not hurt, and patting it raises its friendship count without speeding time.' },
+  { q: 'Can I share it?', a: 'Yes. Press Make portrait card: your creature posed on a paper card with its name, stage and days is drawn on a canvas in the browser. Download it or use the phone share sheet. Nothing is uploaded to make the card.' },
+  { q: 'Why does it show an egg again in a new browser?', a: 'Because the egg means "no creature saved here yet". Every browser and device has its own familiar; there is no sync and no login to move it.' },
+];
+const steps = [
+  { name: 'Open the page', text: 'An egg hatches the first time; a name and colours are generated from the seed.' },
+  { name: 'Come back tomorrow', text: 'Each new day adds a little growth; the stage rises at 3, 7, 14 and 30 days.' },
+  { name: 'Pat and share', text: 'Press Pat for a heart, rename it if you like, and download a portrait card.' },
+];
+---
+<ToolPage
+  title="Pixel Familiar — a tiny virtual pet that lives in your browser and grows each day"
+  description="Adopt a pixel creature that lives in your browser: it hatches from an egg, gets its own name and colours, evolves over days you visit (Sprout, Walker, Winged, Elder) and makes a portrait card to share. Free, no account, stored only on your device."
+  h1="Pixel Familiar"
+  lede="A tiny pixel pet that lives in your browser. It hatches the first time, grows a little every new day you visit, and can be patted, renamed and exported as a portrait card. No account, no server: the whole creature is a seed in your localStorage."
+  appName="Pixel Familiar"
+  {faqs}
+  {steps}
+  featureList={['A creature generated from a seed: colours, ears, pattern, name', 'Evolves by days: Hatchling, Sprout, Walker, Winged, Elder', 'Idle animation, blinking and heart particles when patted', 'Rename and pat counters kept locally', 'Portrait card PNG to download or share', 'No account, no upload, works offline']}
+  others={[
+    { href: '/play/', label: 'All games' },
+    { href: '/play/daily-quiz/', label: 'Daily Quiz' },
+    { href: '/play/word-game/', label: 'Daily Word Game' },
+  ]}
+  toolsHref="/play/" toolsLabel="Play"
+  alternates={[{ hreflang: 'en', href: 'https://mrsalih.top/play/familiar/' }, { hreflang: 'x-default', href: 'https://mrsalih.top/play/familiar/' }]}
+>
+  <div class="pf-wrap" id="app">
+    <div class="pf-stage"><canvas id="pfCanvas" width="256" height="256" aria-label="Your pixel familiar"></canvas></div>
+    <div class="pf-info">
+      <div>
+        <h2 class="pf-name" id="pfName">…</h2>
+        <div class="pf-tag">
+          <span class="pf-pill" id="pfStage">hatching</span>
+          <span class="pf-pill" id="pfTrait">—</span>
+          <span class="pf-pill" id="pfStreak">streak 1</span>
+        </div>
+      </div>
+      <p class="pf-msg" id="pfMsg" aria-live="polite"></p>
+      <div class="pf-progress"><i id="pfBar"></i></div>
+      <p class="row-meta" id="pfNext">—</p>
+      <div class="pf-stats">
+        <div><b id="pfDays">1</b><span>days visited</span></div>
+        <div><b id="pfAge">0</b><span>days since hatch</span></div>
+        <div><b id="pfPats">0</b><span>pats given</span></div>
+        <div><b id="pfNextIn">3</b><span>days to next stage</span></div>
+      </div>
+      <div class="pf-actions">
+        <button class="btn" id="pfPat" type="button">Pat</button>
+        <button class="btn btn-ghost" id="pfCardBtn" type="button">Make portrait card</button>
+        <button class="btn btn-ghost hide" id="pfShare" type="button">Share</button>
+        <button class="btn btn-ghost hide" id="pfDown" type="button">Download</button>
+      </div>
+      <div class="pf-rename">
+        <input id="pfRenameInput" type="text" maxlength="18" placeholder="give it a new name" aria-label="Rename your familiar" />
+        <button class="btn btn-ghost" id="pfRename" type="button">Rename</button>
+        <button class="btn btn-ghost" id="pfNew" type="button">New familiar</button>
+      </div>
+      <img class="share-preview hide" id="pfCard" alt="Portrait card of your pixel familiar" />
+      <p class="note">Your familiar lives in this browser only (localStorage). Clearing site data resets it to an egg; private windows start fresh every time.</p>
+    </div>
+  </div>
+  <div slot="prose">
+    <h2>A pet that is only a seed</h2>
+    <p>
+      Almost every virtual pet on the web keeps your creature on a server: an account, a database row, a
+      notification when it is hungry. This one is the opposite. On your first visit the page generates a
+      random seed, stores that single number in your browser, and from then on the creature you see is a
+      drawing rebuilt from that seed: its palette, the shape of its ears, its pattern, even its name. Nothing
+      is uploaded because there is nothing to upload — the whole familiar is a few dozen bytes on your device.
+    </p>
+    <h2>How it grows</h2>
+    <p>
+      Evolution is counted in days, not minutes, because the point is to come back tomorrow. Each calendar
+      day you open the page is recorded once (up to sixty recent days are kept, so the list cannot grow
+      forever). With one day the creature is a <strong>Hatchling</strong>; at three days it becomes a
+      <strong>Sprout</strong> with a leaf on its head; at seven a <strong>Walker</strong> with a tail; at
+      fourteen a <strong>Winged</strong> one with small wings; and at thirty days an <strong>Elder</strong>
+      wearing a crown, with sparkles drifting around it. Missing days does not hurt. A streak counter shows
+      how many days in a row you have opened it.
+    </p>
+    <h2>What you can do with it</h2>
+    <ul>
+      <li><strong>Pat it</strong> — a heart floats up, the pat counter rises and the creature says something. Pats count as friendship, not growth.</li>
+      <li><strong>Rename it</strong> — type a new name; it is stored next to the seed.</li>
+      <li><strong>Portrait card</strong> — a 1080-pixel paper card with the creature posed at its real colours, its name in heavy type, the stage and days. Download it, or share it on a phone.</li>
+      <li><strong>New familiar</strong> — abandons the current one and hatches a fresh egg with a new seed.</li>
+    </ul>
+    <h2>Why it is drawn, not loaded</h2>
+    <p>
+      The sprite is generated pixel by pixel on a 16×16 grid: a body and head made from two circles, ears
+      from a seed-driven rule, eyes that blink, a belly patch, feet, and outline pixels added around the
+      silhouette so it reads as pixel art rather than a blob. Accessories are layers added by stage. The
+      whole thing is about a hundred lines of code and zero image files, which is why the page loads
+      instantly, works offline and looks different for every seed.
+    </p>
+    <h2>Privacy, honestly</h2>
+    <p>
+      One localStorage key holds the seed, the birth date, the list of visit days, the pat count and an
+      optional name. Nothing else is collected, there is no account and no sync between devices — a new
+      browser gives you a new egg, and clearing site data resets the pet to that egg. It is the price of a
+      creature that asks for nothing but a visit.
+    </p>
+    <ol>{steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}</ol>
+  </div>
+</ToolPage>
+
+<script>
+  import { downloadBlob, shareBlob, waitFonts } from '../../lib/share';
+
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const KEY = 'pf_v1';
+  const canvas = $('pfCanvas') as HTMLCanvasElement;
+  const ctx = canvas.getContext('2d')!;
+  const CELL = 16;
+
+  interface Fam { seed: number; born: string; days: string[]; pats: number; custom?: string }
+  const STAGES = [
+    { min: 1, name: 'Hatchling' },
+    { min: 3, name: 'Sprout' },
+    { min: 7, name: 'Walker' },
+    { min: 14, name: 'Winged' },
+    { min: 30, name: 'Elder' },
+  ];
+  const PALETTES = [
+    { body: '#4f8a5b', shade: '#356343', belly: '#d6e6bf', accent: '#f2b04a', leaf: '#5f9a4f' },
+    { body: '#3f6fb5', shade: '#2b4d84', belly: '#d3e2f5', accent: '#f0c04a', leaf: '#63a35e' },
+    { body: '#b5653d', shade: '#844526', belly: '#f3d8c2', accent: '#5fbfae', leaf: '#6aa75a' },
+    { body: '#8a5fa8', shade: '#5f3f78', belly: '#e9d8f5', accent: '#f2d04a', leaf: '#6aa75a' },
+    { body: '#c05a6a', shade: '#8c3b49', belly: '#f8dbe0', accent: '#5fb98a', leaf: '#66a25c' },
+    { body: '#5a8c8c', shade: '#3c6363', belly: '#d7eded', accent: '#f09a4a', leaf: '#63a35e' },
+  ];
+  const ELEMENTS = ['Moss', 'Ember', 'Tide', 'Cloud', 'Ember', 'Dune'];
+  const PRE = ['Pip', 'Mok', 'Zel', 'Bru', 'Nim', 'Quill', 'Fen', 'Oro', 'Tav', 'Wix', 'Yum', 'Glim', 'Sass', 'Roo'];
+  const SUF = ['let', 'ling', 'kin', 'bit', 'paw', 'wick', 'moss', 'fin', 'snout', 'beak', 'bud', 'wiggle'];
+
+  function rng(seed: number) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const pad2 = (n: number) => String(n).padStart(2, '0');
+  const dkey = (d: Date) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  function parseDay(k: string): Date { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); }
+  function dayDiff(a: string, b: string) { return Math.round((parseDay(b).getTime() - parseDay(a).getTime()) / 86400000); }
+
+  function loadFam(): { fam: Fam; first: boolean } {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const f = JSON.parse(raw) as Fam;
+        if (typeof f.seed === 'number' && typeof f.born === 'string' && Array.isArray(f.days)) return { fam: f, first: false };
+      }
+    } catch { /* ignore */ }
+    const fam: Fam = { seed: Math.floor(Math.random() * 0x7fffffff), born: dkey(new Date()), days: [], pats: 0 };
+    return { fam, first: true };
+  }
+  const saved = loadFam();
+  const fam = saved.fam;
+  const firstTime = saved.first;
+  const today = dkey(new Date());
+  let newDay = false;
+  if (!fam.days.includes(today)) { fam.days.push(today); newDay = true; }
+  if (fam.days.length > 60) fam.days = fam.days.slice(-60);
+  commonSave();
+  function commonSave() { try { localStorage.setItem(KEY, JSON.stringify(fam)); } catch { /* ignore */ } }
+
+  const visited = fam.days.length;
+  let stageIdx = 0;
+  for (let i = 0; i < STAGES.length; i++) if (visited >= STAGES[i].min) stageIdx = i;
+  const stageName = STAGES[stageIdx].name;
+  const palette = PALETTES[fam.seed % PALETTES.length];
+  const element = ELEMENTS[fam.seed % ELEMENTS.length];
+  const r = rng(fam.seed);
+  const defaultName = PRE[Math.floor(r() * PRE.length)] + SUF[Math.floor(r() * SUF.length)];
+  function displayName() { return (fam.custom && fam.custom.trim()) || defaultName; }
+  function cap(s: string) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  function streak(): number {
+    let s = 0;
+    const cur = new Date();
+    for (;;) {
+      const k = dkey(cur);
+      if (fam.days.includes(k)) { s += 1; cur.setDate(cur.getDate() - 1); } else break;
+    }
+    return s;
+  }
+
+  /* ---- sprite generation (16x16, mirrored) ---- */
+  type Grid = number[][];
+  const empty = (): Grid => Array.from({ length: 16 }, () => Array(16).fill(0));
+  function buildCreature(stageIdx: number, seed: number): Grid {
+    const g = empty();
+    const rr = rng(seed * 7 + 13);
+    const rnd = () => rr();
+    const set = (x: number, y: number, v: number) => { if (x >= 0 && y >= 0 && x < 16 && y < 16) g[y][x] = v; };
+    const sym = (x: number, y: number, v: number) => { set(x, y, v); set(15 - x, y, v); };
+    const bodyRx = 4.4 + (seed % 2) * 0.7;
+    const bodyRy = 3.4 + ((seed >> 1) % 2) * 0.6;
+    const headR = 3.6;
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const dx = x + 0.5 - 8;
+      const inBody = (dx * dx) / (bodyRx * bodyRx) + ((y + 0.5 - 11.2) ** 2) / (bodyRy * bodyRy) <= 1;
+      const inHead = dx * dx + (y + 0.5 - 6.2) ** 2 <= headR * headR;
+      if (inBody || inHead) set(x, y, 1);
+    }
+    // belly patch
+    for (let y = 9; y <= 14; y++) for (let x = 6; x <= 9; x++) {
+      if (g[y][x] === 1 && Math.abs(x + 0.5 - 8) <= 1.6) g[y][x] = 3;
+    }
+    // spots / stripes
+    const pat = (seed >> 3) % 3;
+    if (pat === 1) { // spots
+      for (let i = 0; i < 5; i++) { const x = 3 + Math.floor(rnd() * 4); const y = 8 + Math.floor(rnd() * 5); if (g[y][x] === 1) g[y][x] = 2; if (g[y][15 - x] === 1) g[y][15 - x] = 2; }
+    } else if (pat === 2) { // forehead stripe
+      for (let y = 3; y <= 6; y++) if (g[y][8] === 1) g[y][8] = 2;
+    }
+    // ears
+    const ear = (seed >> 5) % 4;
+    if (ear === 0) { sym(3, 2, 1); sym(4, 1, 1); sym(3, 3, 1); sym(4, 2, 6); }
+    else if (ear === 1) { for (let y = 0; y <= 3; y++) sym(4, y, 1); sym(4, 1, 6); sym(3, 2, 1); }
+    else if (ear === 2) { sym(3, 2, 1); sym(2, 3, 1); sym(3, 3, 1); sym(2, 2, 6); }
+    else { sym(5, 1, 6); sym(4, 0, 6); }
+    // eyes
+    sym(5, 5, 4); sym(5, 6, 4); sym(6, 5, 4); sym(6, 6, 4); sym(5, 5, 5);
+    // mouth + cheeks
+    set(7, 8, 2); set(8, 8, 2);
+    if ((seed >> 7) % 2) { sym(4, 8, 6); }
+    // feet
+    sym(5, 14, 2); sym(6, 15, 2);
+    // tail
+    if (stageIdx >= 2) { set(13, 12, 2); set(14, 11, 1); set(15, 11, 1); }
+    // wings
+    if (stageIdx >= 3) { for (let y = 6; y <= 9; y++) { sym(1, y, 10); if (y <= 8) sym(2, y, 10); } }
+    // crown
+    if (stageIdx >= 4) { sym(5, 1, 9); sym(7, 0, 9); set(8, 0, 9); sym(6, 1, 9); set(7, 1, 9); set(8, 1, 9); }
+    // leaf sprout
+    if (stageIdx === 1) { set(7, 1, 8); set(8, 1, 8); set(8, 0, 8); }
+    // outline
+    const out = empty();
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) out[y][x] = g[y][x];
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      if (g[y][x] !== 0) continue;
+      const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
+        const nx = x + dx, ny = y + dy;
+        return nx >= 0 && ny >= 0 && nx < 16 && ny < 16 && g[ny][nx] > 0 && g[ny][nx] !== 10;
+      });
+      if (nb) out[y][x] = 7;
+    }
+    return out;
+  }
+  function buildEgg(seed: number): Grid {
+    const g = empty();
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const dx = (x + 0.5 - 8) / 3.9; const dy = (y + 0.5 - 8.6) / 5.1;
+      if (dx * dx + dy * dy <= 1) g[y][x] = 1;
+    }
+    for (let y = 3; y <= 13; y++) for (let x = 2; x <= 13; x++) {
+      if (g[y][x] === 1 && ((x + y * 2 + (seed % 3)) % 4 === 0)) g[y][x] = 3;
+    }
+    // crack
+    let cx = 8;
+    for (let y = 5; y <= 8; y++) { cx += (y % 2 ? 1 : -1); if (g[y][cx] === 1) g[y][cx] = 2; }
+    const out = empty();
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) out[y][x] = g[y][x];
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      if (g[y][x] !== 0) continue;
+      if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const nx = x + dx, ny = y + dy; return nx >= 0 && ny >= 0 && nx < 16 && ny < 16 && g[ny][nx] > 0; })) out[y][x] = 7;
+    }
+    return out;
+  }
+
+  function colorOf(v: number): string {
+    switch (v) {
+      case 1: return palette.body;
+      case 2: return palette.shade;
+      case 3: return palette.belly;
+      case 4: return '#17140e';
+      case 5: return '#ffffff';
+      case 6: return palette.accent;
+      case 7: return '#17140e';
+      case 8: return palette.leaf;
+      case 9: return '#c8a227';
+      case 10: return palette.belly;
+      default: return palette.body;
+    }
+  }
+
+  const creature = buildCreature(stageIdx, fam.seed);
+  const egg = buildEgg(fam.seed);
+  let hatching = firstTime;
+  const HATCH_MS = 1700;
+
+  interface Heart { x: number; y: number; life: number }
+  let hearts: Heart[] = [];
+  const MESSAGES = ['It nuzzles your hand.', 'It wiggles happily.', 'It blinks at you.', 'A warm little hum.', 'It leans into the pat.', 'It is glad you came back.', 'It shows you a sparkle.'];
+  let msgTimer = 0;
+
+  function drawGrid(g: Grid, yOff: number, closedEyes: boolean) {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const v = g[y][x];
+      if (!v) continue;
+      if (closedEyes && (v === 4 || v === 5) && (y === 5 || y === 6) && (x === 5 || x === 6 || x === 9 || x === 10)) continue;
+      ctx.fillStyle = colorOf(v);
+      ctx.fillRect(x * CELL, (y + yOff) * CELL, CELL, CELL);
+    }
+    if (closedEyes) {
+      ctx.fillStyle = '#17140e';
+      for (const x of [5, 6, 9, 10]) ctx.fillRect(x * CELL, 6 * CELL, CELL, CELL - 2);
+    }
+  }
+  function drawHeart(h: Heart) {
+    ctx.fillStyle = '#c2401f';
+    const pat = [[0, 1, 0], [1, 1, 1], [0, 1, 0]];
+    for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) if (pat[y][x]) ctx.fillRect(Math.round(h.x + x * 6), Math.round(h.y + y * 6), 6, 6);
+  }
+  const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let start = performance.now();
+  function frame(now: number) {
+    const t = now - start;
+    ctx.clearRect(0, 0, 256, 256);
+    const bob = reduce ? 0 : (Math.sin(t / 520) > 0.55 ? 1 : 0) * 0.0;
+    const float = reduce ? 0 : Math.round(Math.sin(t / 900) * 0.6);
+    if (hatching) {
+      const shake = Math.floor(t / 90) % 2 ? 1 : -1;
+      ctx.save();
+      ctx.translate(shake * 3, 0);
+      drawGrid(egg, float, false);
+      ctx.restore();
+      if (t > HATCH_MS) {
+        hatching = false;
+        start = now;
+        setMsg(`It hatched! Say hello to ${displayName()}.`);
+        ctx.clearRect(0, 0, 256, 256);
+      } else { requestAnimationFrame(frame); return; }
+    }
+    const blink = !reduce && ((t % 3800) < 130);
+    drawGrid(creature, float + bob, blink);
+    if (stageIdx >= 4 && !reduce) {
+      for (let i = 0; i < 5; i++) {
+        const ph = (t / 900 + i * 1.3) % 6.28;
+        if (Math.sin(ph) > 0.2) {
+          const sx = 20 + (i * 47) % 210;
+          const sy = 24 + ((i * 61) % 190);
+          ctx.fillStyle = '#c8a227';
+          ctx.fillRect(sx, sy, 6, 6); ctx.fillRect(sx - 6, sy, 6, 6); ctx.fillRect(sx + 6, sy, 6, 6); ctx.fillRect(sx, sy - 6, 6, 6); ctx.fillRect(sx, sy + 6, 6, 6);
+        }
+      }
+    }
+    hearts = hearts.filter((h) => now - h.life < 1100);
+    for (const h of hearts) {
+      const p = (now - h.life) / 1100;
+      drawHeart({ x: h.x, y: h.y - p * 90, life: h.life });
+    }
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  function setMsg(s: string) { $('pfMsg').textContent = s; }
+
+  /* ---- HUD ---- */
+  function renderHud() {
+    $('pfName').textContent = displayName();
+    $('pfStage').textContent = stageName;
+    $('pfTrait').textContent = `${element} type`;
+    $('pfStreak').textContent = `streak ${streak()}`;
+    $('pfDays').textContent = String(visited);
+    $('pfAge').textContent = String(Math.max(0, dayDiff(fam.born, today)));
+    $('pfPats').textContent = String(fam.pats);
+    const next = STAGES[stageIdx + 1];
+    if (next) {
+      const need = next.min - visited;
+      $('pfNextIn').textContent = String(Math.max(0, need));
+      $('pfNext').textContent = `${stageName} → ${next.name} in ${need} day${need === 1 ? '' : 's'}`;
+      const prevMin = STAGES[stageIdx].min;
+      const pct = Math.round(((visited - prevMin) / Math.max(1, next.min - prevMin)) * 100);
+      $('pfBar').style.width = `${Math.min(100, Math.max(6, pct))}%`;
+    } else {
+      $('pfNextIn').textContent = '—';
+      $('pfNext').textContent = 'Fully grown: this familiar is an Elder.';
+      $('pfBar').style.width = '100%';
+    }
+    $('pfNext').classList.remove('hide');
+  }
+
+  /* ---- actions ---- */
+  $('pfPat').addEventListener('click', () => {
+    fam.pats += 1;
+    commonSave();
+    renderHud();
+    for (let i = 0; i < 3; i++) hearts.push({ x: 70 + Math.random() * 110, y: 150 + Math.random() * 20, life: performance.now() - i * 120 });
+    setMsg(MESSAGES[Math.floor(Math.random() * MESSAGES.length)]);
+  });
+  ($('pfRename') as HTMLButtonElement).addEventListener('click', () => {
+    const v = ($('pfRenameInput') as HTMLInputElement).value.trim();
+    if (!v) { setMsg('Type a name first.'); return; }
+    fam.custom = v.slice(0, 18);
+    commonSave();
+    ($('pfRenameInput') as HTMLInputElement).value = '';
+    renderHud();
+    setMsg(`Now called ${displayName()}.`);
+  });
+  $('pfNew').addEventListener('click', () => {
+    if (!window.confirm('Abandon this familiar and hatch a new egg?')) return;
+    try { localStorage.removeItem(KEY); } catch { /* ignore */ }
+    location.reload();
+  });
+
+  /* ---- portrait card ---- */
+  let cardBlob: Blob | null = null;
+  function drawCard(): Promise<Blob> {
+    const W = 1080, H = 1080;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const x = c.getContext('2d')!;
+    x.fillStyle = '#f1ebdd'; x.fillRect(0, 0, W, H);
+    x.fillStyle = 'rgba(23,20,14,0.035)';
+    let sd = 5; const rnd = () => ((sd = (sd * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+    for (let i = 0; i < 900; i++) x.fillRect(Math.floor(rnd() * W), Math.floor(rnd() * H), 2, 2);
+    const M = 76;
+    x.fillStyle = '#17140e';
+    x.font = '700 30px "Space Grotesk", sans-serif';
+    x.fillText('PIXEL FAMILIAR', M, M + 40);
+    x.fillText('mrsalih.top', W - M - x.measureText('mrsalih.top').width, M + 40);
+    x.strokeStyle = '#17140e'; x.lineWidth = 6;
+    x.beginPath(); x.moveTo(M, M + 66); x.lineTo(W - M, M + 66); x.stroke();
+    // creature
+    const scale = 32;
+    const ox = (W - 16 * scale) / 2;
+    const oy = 210;
+    for (let yy = 0; yy < 16; yy++) for (let xx = 0; xx < 16; xx++) {
+      const v = creature[yy][xx];
+      if (!v) continue;
+      x.fillStyle = colorOf(v);
+      x.fillRect(ox + xx * scale, oy + yy * scale, scale, scale);
+    }
+    // name
+    const name = displayName().toUpperCase();
+    let size = 170;
+    x.font = `400 ${size}px Anton, Impact, sans-serif`;
+    while (x.measureText(name).width > W - M * 2 && size > 60) { size -= 8; x.font = `400 ${size}px Anton, Impact, sans-serif`; }
+    x.fillStyle = palette.shade;
+    x.fillText(name, M, oy + 16 * scale + 130);
+    x.fillStyle = '#17140e';
+    x.font = 'italic 500 46px "Newsreader", Georgia, serif';
+    x.fillText(`${stageName} · ${element} type · ${visited} day${visited === 1 ? '' : 's'} visited · ${fam.pats} pat${fam.pats === 1 ? '' : 's'}`, M, oy + 16 * scale + 196);
+    const bandH = 130;
+    x.fillStyle = '#17140e'; x.fillRect(0, H - bandH, W, bandH);
+    x.fillStyle = '#f1ebdd';
+    x.font = '700 42px "Space Grotesk", sans-serif';
+    x.fillText('ADOPT YOURS', M, H - bandH / 2 + 14);
+    x.font = '600 30px "Space Grotesk", sans-serif';
+    x.fillText('mrsalih.top/play/familiar/', W - M - x.measureText('mrsalih.top/play/familiar/').width, H - bandH / 2 + 10);
+    return new Promise((res) => c.toBlob((b) => res(b as Blob), 'image/png'));
+  }
+  $('pfCardBtn').addEventListener('click', async () => {
+    await waitFonts();
+    cardBlob = await drawCard();
+    const img = $('pfCard') as HTMLImageElement;
+    img.src = URL.createObjectURL(cardBlob);
+    img.classList.remove('hide');
+    $('pfShare').classList.remove('hide');
+    $('pfDown').classList.remove('hide');
+    setMsg('Portrait card ready — download it or share it.');
+  });
+  $('pfShare').addEventListener('click', async () => {
+    if (!cardBlob) return;
+    const r = await shareBlob(cardBlob, `mrsalih-familiar-${displayName().toLowerCase()}.png`, `Meet ${displayName()}, my ${stageName} familiar. Adopt yours: mrsalih.top/play/familiar/`);
+    if (r === 'downloaded') setMsg('Card downloaded — post it anywhere.');
+  });
+  $('pfDown').addEventListener('click', () => { if (cardBlob) downloadBlob(cardBlob, `mrsalih-familiar-${displayName().toLowerCase()}.png`); });
+
+  renderHud();
+  if (firstTime) setMsg('Something is hatching…');
+  else if (newDay) setMsg('A new day — your familiar grew a little.');
+  else setMsg(`${displayName()} is happy to see you.`);
+  if (reduce) hatching = false;
+  requestAnimationFrame(frame);
+</script>

@@ -8,19 +8,20 @@ const games = [
   { href: '/play/typing-speed/', k: 'Typing', name: 'Typing Speed Test', text: 'Thirty seconds, English or Arabic passage, words per minute and accuracy, then a card.' },
   { href: '/play/memory-grid/', k: 'Memory', name: 'Memory Grid', text: 'Watch the tiles light, reproduce the pattern, one tile more each level. Visual memory span.' },
   { href: '/play/poster-maker/', k: 'Design', name: 'Poster Maker', text: 'A name or a quote becomes a bold print-style poster, square or story, PNG at 1080 px.' },
+  { href: '/play/familiar/', k: 'Pet', name: 'Pixel Familiar', text: 'Adopt a pixel creature that lives in your browser: it hatches, grows on the days you visit and makes a portrait card to share.' },
 ];
 
 const ld = {
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
-  name: 'Play: daily quiz, daily word game, reaction test, typing test, memory grid, poster maker',
+  name: 'Play: daily quiz, daily word game, reaction test, typing test, memory grid, poster maker, pixel familiar',
   url: 'https://mrsalih.top/play/',
   hasPart: games.map((g) => ({ '@type': 'WebApplication', name: g.name, url: 'https://mrsalih.top' + g.href, applicationCategory: 'GameApplication', operatingSystem: 'Any modern browser' })),
 };
 ---
 
 <Base
-  title="Play: daily quiz, daily word game, reaction time, typing speed, memory grid, poster maker"
+  title="Play: daily quiz, daily word game, reaction time, typing speed, memory grid, poster maker, pixel familiar"
   description="Free games and small challenges from mrsalih: a daily quiz on AI and psychology, a daily word game in English and Arabic, reaction time test, typing speed test, memory grid and a print-style poster maker. No account, quick to play, built to share."
 >
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />

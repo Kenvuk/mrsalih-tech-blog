@@ -18,16 +18,17 @@ interface Props {
   toolsLabel?: string;
   faqTitle?: string;
   moreLabel?: string;
+  toolsHref?: string;
 }
 
 const {
   title, description, h1, lede, appName, faqs = [], steps = [], featureList = [], others = [],
   lang = 'en', alternates = [],
   badge = 'Runs in your browser · no upload · no account',
-  homeLabel = 'Home', toolsLabel = 'Tools', faqTitle = 'Questions people ask', moreLabel = 'More tools',
+  homeLabel = 'Home', toolsLabel = 'Tools', faqTitle = 'Questions people ask', moreLabel = 'More tools', toolsHref,
 } = Astro.props;
 const homeHref = lang === 'en' ? '/' : `/${lang}/`;
-const toolsHref = lang === 'en' ? '/tools/' : `/${lang}/tools/`;
+const toolsHrefResolved = toolsHref ?? (lang === 'en' ? '/tools/' : `/${lang}/tools/`);
 const url = 'https://mrsalih.top' + Astro.url.pathname;
 
 const appLd = {
@@ -71,7 +72,7 @@ const howLd = steps.length
 
   <div class="wrap tool-page">
     <nav class="crumbs" aria-label="Breadcrumb">
-      <a href={homeHref}>{homeLabel}</a><span aria-hidden="true">/</span><a href={toolsHref}>{toolsLabel}</a>
+      <a href={homeHref}>{homeLabel}</a><span aria-hidden="true">/</span><a href={toolsHrefResolved}>{toolsLabel}</a>
       <span aria-hidden="true">/</span><span>{h1}</span>
     </nav>
 
