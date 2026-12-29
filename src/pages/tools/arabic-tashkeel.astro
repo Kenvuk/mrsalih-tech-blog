@@ -2,105 +2,270 @@
 import ToolPage from '../../components/ToolPage.astro';
 
 const faqs = [
-  { q: 'How do I remove tashkeel (harakat) from Arabic text?', a: 'Paste or type the text in the first box. The tool removes the diacritics immediately as you type and puts the plain text in the second box. You can also strip tatweel, normalise alef variants and convert Arabic-Indic digits to 0-9 with the switches.' },
-  { q: 'Which marks count as tashkeel?', a: 'The tool removes the full diacritic ranges: fatha, damma, kasra, sukun, shadda, tanween, the superscript alef (U+0670) and the Quranic annotation marks U+06D6 to U+06ED, plus the extended marks U+0610 to U+061A. Ordinary letters, hamza above or below, madda and punctuation are left alone unless you switch on letter normalisation.' },
-  { q: 'What does removing tatweel do?', a: 'Tatweel (the kashida, ـ U+0640) is a stretching character used to extend letters. It has no phonetic value but breaks search matching and copy-paste comparisons, so removing it is usually what you want.' },
-  { q: 'Does the tool change the meaning of the text?', a: 'It removes only marks and, if you enable them, normalises letter shapes (أ إ آ to ا) and digits. Removing diacritics can of course make a word ambiguous where the harakat carried the meaning; keep the original text if you need the vocalised version, because the change is not reversible.' },
-  { q: 'Is the text uploaded anywhere?', a: 'No. The conversion runs in JavaScript inside your browser. Nothing is sent to a server, so you can clean private messages, documents or captions without a copy leaving your device.' },
+  { q: 'How do I add tashkeel (تشكيل) to Arabic text?', a: 'Open the Add tashkeel tab, paste the unvocalised Arabic text and press Add tashkeel. A small neural model (22 MB) runs on your device and places fatha, damma, kasra, sukun, shadda and tanween on the letters. The result appears in the second box ready to copy.' },
+  { q: 'Is the tashkeel accurate?', a: 'The model scores a diacritic error rate around 2 percent on modern standard Arabic, which is high for an automatic tool, but it is not perfect: rare words, names and dialect text can get a wrong vowel or a missing shadda. Read the output before you publish it, especially for Quranic or formal text.' },
+  { q: 'Why does the first click download 22 MB?', a: 'The diacritization model is a real neural network, about 22 megabytes. It is downloaded once from this site, checked by its SHA-256 fingerprint, and stored in your browser cache, so later visits start instantly and the tool works offline. Processing itself always happens on your device.' },
+  { q: 'Does the tool send my text to a server?', a: 'No. Both the model and the text stay in the browser: the text is never uploaded and nothing is sent to this site or any other. The model file is a static asset of the page, not an API.' },
+  { q: 'How do I remove tashkeel instead?', a: 'Use the Remove tashkeel tab. It deletes harakat, tatweel, optionally normalises alef and converts Arabic-Indic digits. Plain text output appears instantly with a count of removed marks.' },
+  { q: 'Is there a length limit?', a: 'No hard limit: long text is split into paragraphs and run chunk by chunk, and the progress line shows how far it is. Very long documents take a few seconds; for a whole book, do it chapter by chapter.' },
 ];
 const steps = [
-  { name: 'Paste the Arabic text', text: 'Type or paste into the first box; formatting is preserved as plain text.' },
-  { name: 'Pick the clean-up switches', text: 'Tashkeel is removed by default. Optionally remove tatweel, normalise alef and convert digits.' },
-  { name: 'Copy the plain text', text: 'Use the Copy button and paste it wherever you need it.' },
+  { name: 'Paste unvocalised Arabic text', text: 'In the Add tashkeel tab, type or paste a paragraph.' },
+  { name: 'Press Add tashkeel', text: 'The first time, the page loads its 22 MB model once and caches it in your browser.' },
+  { name: 'Review and copy', text: 'Read through the vocalised text, adjust a word if needed, and copy it. The Remove tab does the opposite.' },
 ];
 ---
 
 <ToolPage
-  title="Remove Tashkeel from Arabic text: strip harakat and tatweel online"
-  description="إزالة التشكيل. Remove Arabic diacritics (tashkeel, harakat), tatweel and normalise alef. Free, instant, runs in your browser, nothing uploaded."
-  h1="Arabic Tashkeel Remover"
-  lede="Clean Arabic text in one step: remove tashkeel (harakat), strip tatweel, normalise letters and digits. Runs entirely in your browser."
-  appName="Arabic Tashkeel Remover"
+  title="Arabic Tashkeel: add diacritics to Arabic text (تشكيل النصوص) free"
+  description="Add tashkeel (harakat) to Arabic text with a private neural model that runs in your browser, or remove diacritics. Free, no upload, works offline after first load."
+  h1="Arabic Tashkeel Tool"
+  lede="Add tashkeel (تشكيل) to plain Arabic text so it reads with full harakat, or remove tashkeel to clean text for search. Both modes run inside your browser."
+  appName="Arabic Tashkeel Tool"
   {faqs}
   {steps}
-  featureList={['Remove all tashkeel / harakat marks', 'Remove tatweel (kashida)', 'Normalise alef variants أ إ آ to ا', 'Convert Arabic-Indic digits to 0-9', 'Live preview and one-click copy', 'No upload, works offline']}
+  featureList={['Add tashkeel with a neural model (DER ~2%)', 'Remove tashkeel, tatweel and digits', 'Alef normalisation option', 'One-time model download, cached offline', 'Runs on the visitor device, no upload', 'Live counters and copy button']}
   others={[
     { href: '/tools/name-generator/', label: 'Cyrillic Name Generator' },
-    { href: '/tools/image-compressor/', label: 'Image Compressor' },
+    { href: '/tools/qr-code-generator/', label: 'QR Code Generator' },
     { href: '/tools/', label: 'All tools' },
   ]}
 >
   <div class="tool-card" id="app">
-    <div class="field">
-      <label for="tin">Input — أدخل النص المشكّل هنا</label>
-      <textarea id="tin" class="tin" dir="rtl" lang="ar" placeholder="بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ" spellcheck="false"></textarea>
+    <div class="tabs" role="tablist" aria-label="Arabic text mode">
+      <button type="button" id="tabAdd" role="tab" aria-selected="true">Add tashkeel تشكيل</button>
+      <button type="button" id="tabRemove" role="tab" aria-selected="false">Remove tashkeel إزالة</button>
     </div>
 
-    <div class="switches">
-      <label class="switch"><input type="checkbox" id="cTashkeel" checked /> Remove tashkeel</label>
-      <label class="switch"><input type="checkbox" id="cTatweel" checked /> Remove tatweel ـ</label>
-      <label class="switch"><input type="checkbox" id="cAlef" /> Normalise alef أ إ آ → ا</label>
-      <label class="switch"><input type="checkbox" id="cDigits" /> Digits ٠١٢ → 0-9</label>
+    <div id="panelAdd">
+      <div class="field">
+        <label for="aIn">Input — أدخل النص بدون تشكيل</label>
+        <textarea id="aIn" class="tin" dir="rtl" lang="ar" placeholder="محمد قرأ الكتاب في المدرسة ثم عاد إلى البيت" spellcheck="false"></textarea>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="addBtn" type="button">Add tashkeel</button>
+        <button class="btn btn-ghost" id="addSample" type="button">Sample</button>
+        <button class="btn btn-ghost" id="addClear" type="button">Clear</button>
+      </div>
+      <p class="note status" id="addStatus" aria-live="polite"></p>
+
+      <div class="field">
+        <label for="aOut">Output — النص مع التشكيل</label>
+        <textarea id="aOut" class="tin" dir="rtl" lang="ar" readonly placeholder="سيظهر النص المشكّل هنا…"></textarea>
+      </div>
+      <div class="actions">
+        <button class="btn btn-ghost" id="addCopy" type="button">Copy result</button>
+      </div>
+      <p class="note">
+        The model runs on your device (onnxruntime-web). The first run downloads about 22 MB once and
+        keeps it in the browser cache; after that it works offline. Automatic tashkeel is about 98%
+        accurate, so read the result before publishing. Model: ichkil (MIT licence).
+      </p>
     </div>
 
-    <div class="field">
-      <label for="tout">Output — النتيجة</label>
-      <textarea id="tout" class="tin" dir="rtl" lang="ar" readonly placeholder="النص بدون تشكيل…"></textarea>
-    </div>
+    <div id="panelRemove" class="hide">
+      <div class="field">
+        <label for="tin">Input — أدخل النص المشكّل هنا</label>
+        <textarea id="tin" class="tin" dir="rtl" lang="ar" placeholder="بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ" spellcheck="false"></textarea>
+      </div>
 
-    <div class="actions">
-      <button class="btn" id="copyBtn" type="button">Copy result</button>
-      <button class="btn btn-ghost" id="sampleBtn" type="button">Sample text</button>
-      <button class="btn btn-ghost" id="clearBtn" type="button">Clear</button>
-      <span class="row-meta" id="stats" aria-live="polite"></span>
+      <div class="switches">
+        <label class="switch"><input type="checkbox" id="cTashkeel" checked /> Remove tashkeel</label>
+        <label class="switch"><input type="checkbox" id="cTatweel" checked /> Remove tatweel ـ</label>
+        <label class="switch"><input type="checkbox" id="cAlef" /> Normalise alef أ إ آ → ا</label>
+        <label class="switch"><input type="checkbox" id="cDigits" /> Digits ٠١٢ → 0-9</label>
+      </div>
+
+      <div class="field">
+        <label for="tout">Output — النتيجة</label>
+        <textarea id="tout" class="tin" dir="rtl" lang="ar" readonly placeholder="النص بدون تشكيل…"></textarea>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="copyBtn" type="button">Copy result</button>
+        <button class="btn btn-ghost" id="sampleBtn" type="button">Sample text</button>
+        <button class="btn btn-ghost" id="clearBtn" type="button">Clear</button>
+        <span class="row-meta" id="stats" aria-live="polite"></span>
+      </div>
     </div>
   </div>
 
   <div slot="prose">
-    <h2>What is tashkeel (تشكيل)?</h2>
+    <h2>What the Add tashkeel mode does</h2>
     <p>
-      Tashkeel, also called harakat (حركات), are the small marks placed above and below
-      Arabic letters to fix their vowels and pronunciation: fatha, damma, kasra, sukun,
-      shadda and the tanween forms. They matter in the Quran, in children's books and in
-      poetry. Everywhere else, from websites to databases and search keywords, they mostly
-      get in the way: a search for the plain word misses the vocalised version, and a copied
-      caption with shadda looks different byte for byte from the same caption without it.
+      Arabic is normally written without the short vowels. Readers supply them from context, which
+      is why unvocalised text is fine for a newspaper headline and a problem for a child learning to
+      read, a dictionary entry, a subtitle or a text-to-speech script. Adding tashkeel by hand means
+      typing a fatha, damma, kasra, sukun, shadda or tanween after almost every letter.
     </p>
     <p>
-      This tool removes them cleanly and also handles the two other things that break Arabic
-      text matching: the tatweel or kashida (ـ) stretch character and the mixed digit sets.
+      The Add tab automates that. You paste plain Arabic; a character-level neural model looks at
+      the sentence around each letter and predicts the right diacritic combination. It was trained
+      on classical and modern Arabic and scores a diacritic error rate of roughly 2 percent on
+      modern standard text, meaning about 98 out of 100 letters get exactly the right mark. It
+      keeps punctuation, digits and already-written diacritics untouched, and it preserves your
+      line breaks.
     </p>
 
-    <h2>What the switches do</h2>
+    <h2>How it stays private and fast</h2>
+    <p>
+      Automatic diacritization tools usually run on a server, which means your text goes to
+      someone else's machine. This one ships the model to your browser instead: the .onnx file is
+      downloaded once (about 22 MB), verified with a SHA-256 fingerprint, kept in your browser
+      cache, and executed by WebAssembly on your own CPU. Nothing you type is transmitted, the
+      first run shows a progress line, later runs are instant even offline, and the whole thing
+      uses one CPU thread so it works on phones and old laptops without special headers.
+    </p>
+
+    <h2>When to add tashkeel, and when to remove it</h2>
+    <ul>
+      <li><strong>Add</strong> it for children's materials, reading aids, dictionaries, Quran study,
+        poetry, subtitles that will be read aloud and any text where the vowel is the point.</li>
+      <li><strong>Remove</strong> it (second tab) for search indexes, URL slugs,
+        hashtags, database keys and comparisons: مُحَمَّد and محمد are two different strings to a
+        computer, so search misses half the documents until the marks come off.</li>
+    </ul>
+    <p>
+      Removing marks is not reversible, so keep the vocalised copy if you removed them from a
+      document you may need again. Adding them is a fresh prediction on every run.
+    </p>
+
+    <h2>How accurate is it, in practice</h2>
+    <p>
+      On ordinary sentences the output looks right nearly everywhere: common words such as
+      الكتاب، المدرسة، في are fully vocalised. Errors cluster in three places: foreign names and
+      brand names, dialect words the model rarely saw, and homographs where even a native reader
+      needs the sentence's meaning to choose the case ending. Treat the output as a very good first
+      pass and reread it before publishing formal or religious text, where the mark can change
+      the meaning.
+    </p>
+
+    <h2>Removing tashkeel: what the switches do</h2>
     <ul>
       <li><strong>Remove tashkeel</strong> (on by default): deletes fatha, damma, kasra, sukun, shadda, tanween, superscript alef and the Quranic annotation marks.</li>
       <li><strong>Remove tatweel</strong>: deletes the kashida character U+0640 used to stretch letters.</li>
-      <li><strong>Normalise alef</strong>: maps أ إ آ to ا so that variants compare equal. Off by default because it changes the spelling distinction.</li>
-      <li><strong>Digits</strong>: converts Arabic-Indic ٠-٩ (and extended ۰-۹) to 0-9 for forms and spreadsheets.</li>
+      <li><strong>Normalise alef</strong>: maps أ إ آ to ا so variants compare equal. Off by default because it changes the spelling.</li>
+      <li><strong>Digits</strong>: converts Arabic-Indic ٠-٩ (and extended ۰-۹) to 0-9.</li>
     </ul>
-
-    <h2>When to strip, and when not to</h2>
-    <p>
-      Strip tashkeel before building search indexes, URL slugs, hashtags, file names, form
-      data and any text comparison. Keep it for religious text, educational material and
-      poetry where the vowels carry meaning. Removing marks is not reversible, so keep the
-      original (vocalised) copy of anything you might need again.
-    </p>
     <ol>
       {steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}
     </ol>
 
-    <h2>Privacy</h2>
+    <h2>What the model puts on each letter</h2>
     <p>
-      The conversion is a few regular expressions running inside your browser tab. Nothing
-      is uploaded, there is no server call and it works offline once the page is loaded,
-      so cleaning private documents or messages is safe.
+      The model looks at the whole sentence around one character at a time and answers with one of 16
+      labels. Two of those labels mean "no mark here" (a letter with no diacritic and non-letters such as
+      spaces), and the other fourteen encode the combinations: fatha, damma, kasra, sukun, shadda, and
+      shadda joined to a vowel or to each tanween, plus the three tanween forms themselves. Because the
+      output is a combined label, «مُحَمَّد» comes out with shadda and fatha on the same letter rather than
+      stacked by chance, and a letter never gets two conflicting vowels.
     </p>
+    <h2>What the error rate means in practice</h2>
+    <p>
+      Reported diacritic error rates for this model are about 2% on modern standard Arabic: roughly one
+      wrong or missing mark per fifty letters. A 100-character sentence will typically have one and a half
+      imperfections, concentrated in names, dialect and rare vocabulary. That is better than most people
+      expect from an automatic tool and not the same as perfect. The right workflow is: run it, read the
+      sentence on screen, fix a word if it sounds wrong, then copy. For Quranic text or a printed book,
+      automatic tashkeel should be checked by a specialist; the model is a draft generator, not a mufti
+      or a proofreader.
+    </p>
+    <h2>Why the model file is 22 MB and why that is fine</h2>
+    <p>
+      The network is a small transformer that reads characters directly — no word list is loaded and no
+      language runtime is installed. Twenty-two megabytes is the price of running it on the visitor's own
+      CPU with no server. Browsers cache it after the first visit (this page stores it in the Cache API),
+      the SHA-256 check makes a truncated or tampered download fail loudly instead of producing silent
+      garbage, and the WebAssembly runner is a single thread so it runs on phones without
+      cross-origin-isolation headers. If you clear site data, the next run downloads it again.
+    </p>
+    <h2>From add to remove: a two-way tool</h2>
+    <p>
+      The same page works in both directions. Adding tashkeel is a prediction; removing it is exact
+      string surgery. A typical workflow for content teams: vocalise titles and short texts for
+      children's content in the Add tab, then switch to Remove for the SEO metadata and search keywords
+      that must match unvocalised queries. For a database, store the clean form and keep the vocalised
+      form beside it as a presentation copy; never overwrite the source with a statistical prediction.
+    </p>
+    <h2>Browser support and limits</h2>
+    <p>
+      The tool needs WebAssembly and the Cache API; every current browser (Chrome, Edge, Firefox, Safari,
+      16+) has both. Text is split at paragraph breaks and then at spaces into pieces of at most 700
+      characters, each run in one inference pass, with progress shown between chunks. That keeps memory
+      modest and lets you vocalise a page of text on a low-end phone. Very long input, such as a whole
+      book, is best done chapter by chapter so a closed tab does not lose the progress; there is no
+      length limit in code, only your patience.
+    </p>
+
   </div>
 </ToolPage>
 
 <script>
+  import { loadDiacritizer, diacritizeText, type Diacritizer } from '../../lib/tashkeelAdd';
+
   const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const tabAdd = $('tabAdd') as HTMLButtonElement;
+  const tabRemove = $('tabRemove') as HTMLButtonElement;
+  const panelAdd = $('panelAdd');
+  const panelRemove = $('panelRemove');
+  function showTab(which: 'add' | 'remove') {
+    tabAdd.setAttribute('aria-selected', String(which === 'add'));
+    tabRemove.setAttribute('aria-selected', String(which === 'remove'));
+    panelAdd.classList.toggle('hide', which !== 'add');
+    panelRemove.classList.toggle('hide', which !== 'remove');
+  }
+  tabAdd.addEventListener('click', () => showTab('add'));
+  tabRemove.addEventListener('click', () => showTab('remove'));
+
+  /* add tashkeel */
+  const aIn = $('aIn') as HTMLTextAreaElement;
+  const aOut = $('aOut') as HTMLTextAreaElement;
+  const addBtn = $('addBtn') as HTMLButtonElement;
+  const addStatus = $('addStatus');
+  let diac: Diacritizer | null = null;
+
+  addBtn.addEventListener('click', async () => {
+    const text = aIn.value.trim();
+    if (!text) { addStatus.textContent = 'Paste some Arabic text first.'; return; }
+    addBtn.disabled = true;
+    try {
+      if (!diac) {
+        addStatus.textContent = 'Preparing model (first run downloads ~22 MB once, then it is cached)…';
+        diac = await loadDiacritizer((phase, loaded, total) => {
+          if (phase === 'download') {
+            const pct = total ? Math.round((loaded / total) * 100) : 0;
+            addStatus.textContent = pct >= 100
+              ? 'Model downloaded. Verifying checksum…'
+              : `Downloading model… ${pct}% (${(loaded / 1048576).toFixed(1)} of ${(total / 1048576).toFixed(0)} MB)`;
+          } else if (phase === 'verify') addStatus.textContent = 'Checking model checksum…';
+          else if (phase === 'load') addStatus.textContent = 'Starting the model…';
+        });
+      }
+      addStatus.textContent = 'Adding tashkeel…';
+      const out = await diacritizeText(text, diac, (done, total) => {
+        if (total > 1) addStatus.textContent = `Adding tashkeel… ${Math.round((done / total) * 100)}%`;
+      });
+      aOut.value = out;
+      addStatus.textContent = `Done. ${out.length} characters vocalised. Read through before publishing.`;
+    } catch (e) {
+      addStatus.textContent = 'Error: ' + ((e as Error).message || 'unknown');
+    } finally {
+      addBtn.disabled = false;
+    }
+  });
+  $('addSample').addEventListener('click', () => {
+    aIn.value = 'ذهب الولد إلى المدرسة في الصباح الباكر وقرأ كتابه ثم عاد إلى البيت سعيدا';
+    aOut.value = '';
+    addStatus.textContent = '';
+  });
+  $('addClear').addEventListener('click', () => { aIn.value = ''; aOut.value = ''; addStatus.textContent = ''; });
+  $('addCopy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(aOut.value); addStatus.textContent = 'copied to clipboard'; }
+    catch { aOut.select(); addStatus.textContent = 'select the text and copy manually'; }
+  });
+
+  /* remove tashkeel */
   const tin = $('tin') as HTMLTextAreaElement;
   const tout = $('tout') as HTMLTextAreaElement;
   const stats = $('stats');
@@ -130,9 +295,9 @@ const steps = [
   [cT, cW, cA, cD].forEach((el) => el.addEventListener('change', run));
 
   const SAMPLE = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nاللُّغَةُ الْعَرَبِيَّةُ جَمِيلَةٌ وَالتَّشْكِيلُ يَزِيدُهَا وُضُوحًا، لَكِنَّ الْبَحْثَ فِي الْمُدَوَّنَاتِ يَحْتَاجُ نَصًّا نَظِيفًا بِدُونِ حَرَكَاتٍ.\nالْأَرْقَامُ: ٢٠٢٦ وَالسَّاعَةُ ١٠:٣٠ صَبَاحًا.';
-  ($('sampleBtn') as HTMLButtonElement).addEventListener('click', () => { tin.value = SAMPLE; run(); tin.focus(); });
-  ($('clearBtn') as HTMLButtonElement).addEventListener('click', () => { tin.value = ''; run(); tin.focus(); });
-  ($('copyBtn') as HTMLButtonElement).addEventListener('click', async () => {
+  $('sampleBtn').addEventListener('click', () => { tin.value = SAMPLE; run(); tin.focus(); });
+  $('clearBtn').addEventListener('click', () => { tin.value = ''; run(); tin.focus(); });
+  $('copyBtn').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(tout.value); stats.textContent = 'copied to clipboard'; }
     catch { tout.select(); stats.textContent = 'select the text and copy manually'; }
   });

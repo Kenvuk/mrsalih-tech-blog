@@ -1,0 +1,154 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+const faqs = [
+  { q: 'How do I encode text to Base64?', a: 'Paste the text, choose Encode, and the Base64 string appears immediately. The tool uses UTF-8 first, so Arabic, accented letters and emoji survive the round trip instead of being corrupted.' },
+  { q: 'Why does Base64 make text longer?', a: 'Base64 stores 3 bytes in 4 characters, so the output is about a third longer (33%). It is for carrying binary or Unicode data through text-only channels such as email headers, JSON fields or data URLs, not for compression.' },
+  { q: 'What is URL-safe Base64?', a: 'Standard Base64 uses + and /, which have meaning in URLs. The URL-safe variant replaces them with - and _ and optionally drops the = padding. Turn on URL-safe when the string goes into a query parameter or a token.' },
+  { q: 'Is Base64 encryption?', a: 'No, it is a reversible encoding that anyone can decode in seconds. Never hide a password, token or private note in Base64. For secrets, generate a strong password and store it in a password manager.' },
+  { q: 'Why do I get an error when decoding?', a: 'The string is not valid Base64: wrong characters, missing padding or it was encoded from binary that is not UTF-8 text. Check the string, or trim whitespace and newlines pasted along with it.' },
+];
+const steps = [
+  { name: 'Paste the text', text: 'Type or paste UTF-8 text into the left box.' },
+  { name: 'Encode or decode', text: 'Press Encode or Decode; URL-safe switches the alphabet.' },
+  { name: 'Copy the result', text: 'Copy the output with one click.' },
+];
+---
+<ToolPage
+  title="Base64 Encoder and Decoder— UTF-8 safe, URL-safe option, in browser"
+  description="Encode text to Base64 and decode Base64 back to text, with UTF-8 handling for Arabic and emoji and a URL-safe option. Free, offline, nothing uploaded."
+  h1="Base64 Encoder / Decoder"
+  lede="Convert text to Base64 and back, correctly for UTF-8 accents, Arabic and emoji, with an optional URL-safe alphabet. Everything happens in your browser."
+  appName="Base64 Encoder / Decoder"
+  {faqs}
+  {steps}
+  featureList={['UTF-8 text encode and decode', 'URL-safe alphabet option', 'Handles Arabic, emoji and accents', 'Clear error messages', 'Works offline', 'No upload, no logging']}
+  others={[{ href: '/tools/password-generator/', label: 'Password Generator' }, { href: '/tools/case-converter/', label: 'Case Converter' }, { href: '/tools/', label: 'All tools' }]}
+>
+  <div class="tool-card" id="app">
+    <div class="tabs" role="tablist" aria-label="Base64 direction">
+      <button type="button" id="tabEnc" role="tab" aria-selected="true">Encode → Base64</button>
+      <button type="button" id="tabDec" role="tab" aria-selected="false">Decode ← Base64</button>
+    </div>
+    <div class="switches"><label class="switch"><input type="checkbox" id="b64Url" /> URL-safe alphabet (- _)</label></div>
+    <div class="field">
+      <label for="b64In" id="b64InLabel">Text (UTF-8)</label>
+      <textarea id="b64In" class="tin" rows="5" dir="ltr" spellcheck="false" placeholder="hello world"></textarea>
+    </div>
+    <div class="field">
+      <label for="b64Out">Result</label>
+      <textarea id="b64Out" class="tin" rows="5" dir="ltr" readonly spellcheck="false"></textarea>
+    </div>
+    <div class="actions">
+      <button class="btn" id="b64Run" type="button">Convert</button>
+      <button class="btn btn-ghost" id="b64Copy" type="button">Copy result</button>
+      <button class="btn btn-ghost" id="b64Swap" type="button">Use result as input</button>
+      <span class="row-meta" id="b64Meta" aria-live="polite"></span>
+    </div>
+    <p class="note">Base64 is an encoding, not encryption — anyone can decode it. Use the <a href="/tools/password-generator/">password generator</a> for secrets.</p>
+  </div>
+  <div slot="prose">
+    <h2>What Base64 is for</h2>
+    <p>Base64 turns arbitrary bytes into sixty-four safe ASCII characters. It exists because many older protocols and formats — MIME email subjects, JSON fields, data URLs in CSS, XML signatures, JWT segments — were designed for plain text and choke on raw binary or non-latin letters. Encoding bytes as Base64 is the standard bridge. The cost is size: three bytes become four characters, so output is 33% longer than the input.</p>
+    <h2>Why UTF-8 matters here</h2>
+    <p>The old browser btoa() function only accepts Latin-1. Feed it a French accent, an Arabic word or an emoji and it throws an error; many quick online encoders therefore silently mangle non-English text. This page first converts the string to UTF-8 bytes with TextEncoder, then does the Base64 step on the raw bytes, and decoding reverses that with TextDecoder. «مرحبا» and «naïve» and «🎉» round-trip exactly.</p>
+    <h2>URL-safe Base64</h2>
+    <p>Standard Base64 uses the + and / characters and pads with =. Those are awkward inside URLs, cookies and filenames. The URL-safe variant substitutes - for + and _ for /; padding may be kept or dropped depending on the spec. JWT tokens, many OAuth flows and resumable file upload IDs all use this form. Turn on the URL-safe switch before copying if the string goes into a URL.</p>
+    <h2>What not to use it for</h2>
+    <p>Base64 is not encryption and not compression. Anyone can decode it in one step, so hiding a secret in Base64 is only obscurity. It also usually makes text bigger, not smaller. For security use a password manager; for storage use a real compression or a structured format. For transport through a text-only channel, Base64 is exactly the right tool.</p>
+    <h2>Decode errors</h2>
+    <p>If decoding fails, the input is not valid Base64: it contains characters outside the alphabet (a space or newline from a bad copy counts), the length is wrong or padding is missing, or the bytes are not UTF-8 text. Whitespace and line breaks from wrapped pastes are ignored, so copying from an email header is usually fine.</p>
+    <ol>{steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}</ol>
+
+    <h2>Where Base64 shows up in daily work</h2>
+    <ul>
+      <li><strong>Data URLs:</strong> <code>data:image/png;base64,…</code> embeds a small image directly in HTML or CSS with no extra request.</li>
+      <li><strong>JWT tokens:</strong> the header and payload segments of a JSON Web Token are URL-safe Base64 of JSON; the third segment is a signature.</li>
+      <li><strong>Email:</strong> MIME encodes attachments and non-ASCII headers in Base64 so text-only mail transports can carry binary.</li>
+      <li><strong>APIs and config:</strong> keys, certificates and binary blobs often travel as Base64 inside JSON, which has no binary type.</li>
+      <li><strong>Basic auth:</strong> HTTP Basic authentication sends "username:password" as Base64 — which is exactly why it needs TLS.</li>
+    </ul>
+    <h2>Padding, whitespace and line wrapping</h2>
+    <p>Standard Base64 pads the output with = to a multiple of four characters; some systems omit the
+    padding and decoders add it back, which this tool does automatically. Long strings are sometimes
+    wrapped at 76 characters with newlines (MIME tradition); decoding ignores whitespace, so a wrapped
+    block decodes fine here. Encoding produces one continuous line. If you feed the result into a system
+    that expects URL-safe characters, flip the switch: <code>+</code> becomes <code>-</code>,
+    <code>/</code> becomes <code>_</code>, and padding is dropped.</p>
+    <h2>Round-trip safety with UTF-8</h2>
+    <p>Encoding is defined on bytes, not characters. "é" is two bytes in UTF-8, an Arabic letter two or
+    three, an emoji four; the Base64 length is computed from those bytes. If you encode text that has non-
+    ASCII characters with a Latin-only encoder you either get an exception or, worse, silent mojibake.
+    This page always goes text → UTF-8 bytes → Base64 and back Base64 → bytes → UTF-8 text with strict
+    error reporting, so a round trip of Arabic, Hebrew, Chinese or emoji gives back exactly the original.
+    A decoding error means the bytes are not valid UTF-8, for example you pasted Base64 of a PNG.</p>
+    <h2>Size and performance notes</h2>
+    <p>Base64 enlarges data by about 33%. For a 2 KB icon that is nothing; for a 3 MB photo as a data URL
+    it becomes 4 MB of text inside an HTML file that the browser must parse as text before decoding,
+    blocking rendering. Rule of thumb: base64 inline images under a few KB, files over that served as
+    normal URLs so they can be cached and loaded in parallel. When you see a file that "won't open", check
+    whether what you received is text beginning with <code>data:</code> or <code>iVBOR</code> (the Base64
+    signature of a PNG) rather than an actual image.</p>
+    <h2>Security: what people get wrong</h2>
+    <p>Base64 is often mistaken for encryption or obfuscation. It is neither: decoding is one line of
+    code and every scanner, mail gateway and browser does it for you. Do not store passwords, private keys
+    or access tokens Base64-encoded in a config, a URL or a cookie; they read as plaintext to anyone who
+    looks. Treat a Base64 blob exactly like the plaintext it contains — if it leaks, the content leaks.
+    For real protection, encrypt; for storing secrets, use a password manager or a secrets vault.</p>
+
+  </div>
+</ToolPage>
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const inp = $('b64In') as HTMLTextAreaElement;
+  const out = $('b64Out') as HTMLTextAreaElement;
+  const url = $('b64Url') as HTMLInputElement;
+  let mode: 'enc' | 'dec' = 'enc';
+  function enc(s: string) {
+    const bytes = new TextEncoder().encode(s);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    let b = btoa(bin);
+    if (url.checked) b = b.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return b;
+  }
+  function dec(s: string) {
+    let b = s.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+    while (b.length % 4) b += '=';
+    const bin = atob(b);
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  }
+  function run() {
+    const s = inp.value;
+    if (!s) { out.value = ''; $('b64Meta').textContent = ''; return; }
+    try {
+      out.value = mode === 'enc' ? enc(s) : dec(s);
+      $('b64Meta').textContent = mode === 'enc' ? `${s.length} → ${out.value.length} chars` : `${s.length} → ${out.value.length} chars`;
+    } catch (e) {
+      out.value = '';
+      $('b64Meta').textContent = 'Cannot decode: ' + ((e as Error).message || 'not valid Base64 / not UTF-8 text');
+    }
+  }
+  function setMode(m: 'enc' | 'dec') {
+    mode = m;
+    $('tabEnc').setAttribute('aria-selected', String(m === 'enc'));
+    $('tabDec').setAttribute('aria-selected', String(m === 'dec'));
+    $('b64InLabel').textContent = m === 'enc' ? 'Text (UTF-8)' : 'Base64 string';
+    inp.placeholder = m === 'enc' ? 'hello world' : 'aGVsbG8gd29ybGQ=';
+    run();
+  }
+  $('tabEnc').addEventListener('click', () => setMode('enc'));
+  $('tabDec').addEventListener('click', () => setMode('dec'));
+  $('b64Run').addEventListener('click', run);
+  inp.addEventListener('input', run);
+  url.addEventListener('change', run);
+  $('b64Copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(out.value); $('b64Meta').textContent = 'copied to clipboard'; }
+    catch { out.select(); $('b64Meta').textContent = 'select and copy'; }
+  });
+  $('b64Swap').addEventListener('click', () => {
+    inp.value = out.value;
+    setMode(mode === 'enc' ? 'dec' : 'enc');
+  });
+  run();
+</script>

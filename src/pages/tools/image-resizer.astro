@@ -147,6 +147,61 @@ const steps = [
       enlarged again without visible damage. For the smallest output format, WebP often
       beats JPEG by a third at the same visible quality.
     </p>
+
+    <h2>Cover or contain: the maths behind the choice</h2>
+    <p>
+      Every resize has to answer one question: the preset wants a fixed rectangle, your photo has a
+      different shape. <strong>Contain</strong> scales the image until the whole picture fits inside the
+      rectangle, keeping proportions, and fills the leftover strips with background — nothing is lost, but
+      the result has padding. <strong>Cover</strong> scales until the rectangle is completely filled and
+      crops the overflow, keeping proportions; the result has no bars but the edges of the photo
+      disappear. Cover is right for banners, covers and thumbnails where the frame matters; contain is
+      right for documents, product shots and anything where every detail must survive.
+    </p>
+    <h2>Where the presets come from</h2>
+    <p>
+      The presets are the sizes the platforms actually publish. Instagram post 1080×1080, portrait
+      1080×1350, story and TikTok 1080×1920. YouTube thumbnail 1280×720. Open Graph and X cards 1200×630
+      (the 1.91:1 shape Facebook, LinkedIn, WhatsApp and X all accept). X header 1500×500, Facebook cover
+      820×312, LinkedIn banner 1584×396. Passport 35×45 mm at 300 dpi is 413×531 pixels — 35 mm is
+      413.4 px at 300 dpi, and most passport offices want exactly that. HD is 1920×1080 and avatar
+      512×512. When a store page asks for something else, custom width and height are two boxes away.
+    </p>
+    <h2>Why resizing before uploading matters</h2>
+    <p>
+      Every platform re-encodes and re-compresses what you upload. Send a 6000×4000 photo to Instagram and
+      it scales it down itself, with its own sharpening and its own quality setting you cannot control —
+      sometimes cropping in ways you did not see on the phone. Uploading the exact 1080×1350 or 1080×1080
+      the platform wants means the crop is yours, the sharpening is the browser canvas's, and the file is
+      small enough to avoid the platform's more aggressive compression. Same story for Open Graph: if you
+      do not supply a 1200×630 image, the link preview picks a random square crop or nothing.
+    </p>
+    <h2>Quality, sharpening and upscaling</h2>
+    <p>
+      The original look with resizing is a large image to a small one, which is a high-quality operation:
+      browsers downsample fairly well and a small amount of sharpening is included by good decoders. The
+      opposite — small to large — adds no detail; a 512 px avatar blown up to 1500 px looks soft, whatever
+      quality slider is used. If you need a bigger image, go back to the original source. On the JPEG
+      quality slider, 80–85 is visually near-lossless on a resized web image; drop to 60–70 for
+      thumbnails; use PNG or WebP when logos or flat art must stay crisp.
+    </p>
+    <h2>DPI, print and the passport preset</h2>
+    <p>
+      Screens care about pixels, printers care about dots per inch. A passport photo is defined in
+      millimetres at 300 dpi, which is why its preset is 413×531 px; printing that at a different size
+      changes the face dimensions that official rules measure. For other print jobs, multiply desired
+      centimetres by 300 and divide by 2.54 to get pixels: a 10 cm wide photo at 300 dpi needs 1181 px.
+      The canvas drops the EXIF orientation during resize, so rotate before or let the page show the
+      upright the browser already applied.
+    </p>
+    <h2>Batch and ZIP</h2>
+    <p>
+      Drop several images, choose one preset, and the queue produces the whole set with the same rule;
+      download a ZIP with the same filenames. Useful for a product catalogue, a set of thumbnails, a
+      conference badge run. As everywhere on this site, the pixels are processed inside the tab: no
+      upload, no server round-trip, no queue on someone else's computer.
+    </p>
+
   </div>
 </ToolPage>
 

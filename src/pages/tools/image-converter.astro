@@ -109,6 +109,45 @@ const steps = [
       server and no account, so this tool keeps the file where it belongs and works with no
       network connection at all once the page is open.
     </p>
+
+    <h2>Which format keeps transparency?</h2>
+    <p>
+      JPG has no alpha channel: transparent areas become solid — in this tool, white. PNG keeps transparency
+      exactly and is lossless, which makes it right for logos, stickers, icons and screenshots with alpha.
+      WebP keeps transparency too and is usually 25–35% smaller than PNG for the same visible quality,
+      which is why modern sites serve WebP. AVIF keeps transparency as well and compresses further still,
+      but encoding is slower and older browsers refuse it. If you convert a logo PNG to JPG and see a white
+      box behind it, that is the format, not a bug — convert to WebP or keep PNG.
+    </p>
+    <h2>When each format wins</h2>
+    <ul>
+      <li><strong>JPG</strong> — photographs, camera output, email attachments, anything that must open everywhere including old software.</li>
+      <li><strong>PNG</strong> — screenshots of text, logos, charts, diagrams, images with transparency, lossless masters.</li>
+      <li><strong>WebP</strong> — web pages: photographs and graphics with alpha at a better size/quality trade-off; supported by every current browser.</li>
+      <li><strong>AVIF</strong> — the smallest files for photos on modern browsers; slower to encode, uneven support in older tools.</li>
+    </ul>
+    <h2>What conversion does not do</h2>
+    <p>A converter re-encodes pixels into a new container; it does not secretly upscale, sharpen or repair.
+    Converting a heavily compressed 100 KB JPEG to PNG does not restore quality — it just wraps the damaged
+    pixels in a bigger lossless file. Converting a tiny 200 px icon to 2000 px JPG upscales nothing: it
+    stretches the same pixels, and the result looks soft. Start from the highest-quality source you have
+    and convert downward, never upward.</p>
+    <h2>Metadata, colour and animation</h2>
+    <p>Re-drawing through a canvas drops EXIF metadata — including GPS coordinates — as a side effect, which is
+    usually what you want for a photo you are about to post. Colour profiles are converted to sRGB. Animated
+    GIFs and animated WebP files are flattened to their first frame by this kind of canvas conversion; if you
+    need animation preserved, keep the animated WebP as is. For 1-bit or 8-bit PNG screenshots, converting
+    to WebP or JPG is fine but check fine text at 100% zoom, since both use lossy prediction.</p>
+    <h2>Batch workflow</h2>
+    <p>Drop several images of mixed formats, pick the target format and quality, and the queue converts each
+    file on its own canvas. Results download as a ZIP with matching filenames. Because the browser decodes
+    and encodes locally, a folder of client work never leaves the machine, and there is no upload limit to
+    hit: the only limit is your own memory for very large images.</p>
+    <h2>A practical rule for the web</h2>
+    <p>Photographs on a site: export JPG or WebP at the display size. Logos and line art: SVG if you have it,
+    otherwise PNG or WebP. Screenshots in articles: PNG for sharp text, then compress. And keep one master
+    copy per image in the best format you have — convert copies, not masters.</p>
+
   </div>
 </ToolPage>
 

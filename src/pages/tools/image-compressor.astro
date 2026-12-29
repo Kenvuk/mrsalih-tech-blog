@@ -127,6 +127,58 @@ const steps = [
       <li>Screenshots of text look sharper in WebP or PNG than in a low-quality JPEG.</li>
       <li>Keep the original somewhere. Compression is destructive once you save over a file.</li>
     </ul>
+
+    <h2>Exact size or quality: which mode to use</h2>
+    <p>
+      Two different problems get called "compress". One is hard: an upload form says 500 KB maximum and
+      the photo is 4 MB, so you need a file under a number. The other is soft: the photo is fine at 82%
+      quality and you want it lighter without judging bytes. The first mode takes a target in kilobytes and
+      searches downward from high quality until the result fits; the second hands the quality slider
+      straight to the encoder. For a form, use the number; for a website or a portfolio image, use quality
+      70–82 and check it by eye.
+    </p>
+    <h2>How JPEG, WebP and PNG compress differently</h2>
+    <p>
+      JPEG splits the picture into 8×8 blocks and throws away detail the eye notices least — high frequencies,
+      then pale colour shades. That is why heavy JPEG compression shows blocky squares around edges and
+      banding in smooth skies. WebP does the same prediction in larger blocks and usually saves 20–30%
+      at equal quality, with transparency support too. PNG is lossless: it compresses repetitions but keeps
+      every pixel exact, so it is the right choice for logos, screenshots, charts and anything with sharp
+      flat colour — and a bad choice for a 12 megapixel camera photo, where it will be several times
+      larger than the JPEG.
+    </p>
+    <h2>Generation loss: why you compress once from the original</h2>
+    <p>
+      Every JPEG re-save throws away more detail. Compressing a file that was already compressed to 60%
+      does not recover quality — it compounds the loss and the file can even grow. Always start from the
+      original export from the camera or editor, compress once, keep that result, and keep the original
+      somewhere else. If you need several sizes for a site, resize from the original first, then compress
+      each size, instead of shrinking an already tiny file.
+    </p>
+    <h2>What "good enough" looks like by purpose</h2>
+    <ul>
+      <li><strong>Email or upload form:</strong> 200–500 KB, long side 1600–2000 px. Nobody sees more at 100% zoom.</li>
+      <li><strong>Blog hero image:</strong> 1200–1600 px wide, 100–250 KB, WebP if the site supports it.</li>
+      <li><strong>Profile picture or thumbnail:</strong> 400–800 px square, 30–80 KB.</li>
+      <li><strong>Print or archive:</strong> do not compress — keep the original resolution and quality.</li>
+    </ul>
+    <h2>Batch queues and ZIP downloads</h2>
+    <p>
+      The queue lets you drop a folder of product photos or screenshots and compress them with the same
+      settings. Each file keeps its name (with a suffix if needed) in the ZIP, so the folder comes out in
+      the same order. Everything happens on your device: the files are read with the browser File API,
+      drawn to an offscreen canvas for re-encoding, and packed into the ZIP in memory. A 200-photo batch
+      therefore never touches the network, works on a plane, and cannot leak a client's unpublished
+      images. Filenames and sizes are listed in the queue table, and the total before/after byte counts
+      show how much the batch saved.
+    </p>
+    <h2>Common mistakes</h2>
+    <ul>
+      <li>Setting quality to 10 to hit a number and ending up with a smeared photo; lower the dimensions first, then quality.</li>
+      <li>Compressing PNG screenshots as JPEG: text grows pale halos around every letter. Use PNG or convert to WebP lossless.</li>
+      <li>Re-saving the same JPEG five times while chasing a size. Go back to the original each attempt.</li>
+    </ul>
+
   </div>
 </ToolPage>
 
