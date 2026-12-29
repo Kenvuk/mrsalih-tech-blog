@@ -645,7 +645,7 @@ img, svg { max-width: 100%; height: auto; display: block; }
 .tool-badge { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 0.64rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink); border: 1px solid var(--ink); padding: 5px 9px; margin: 0 0 8px; }
 .tool-badge b { width: 7px; height: 7px; background: var(--lime); display: inline-block; }
 .tool-card { border: 2px solid var(--ink); background: var(--paper-2); padding: clamp(14px, 2.6vw, 24px); margin: 16px 0 30px; }
-.drop { border: 2px dashed var(--line-strong); padding: clamp(20px, 4vw, 34px) 16px; text-align: center; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.drop { display: block; border: 2px dashed var(--line-strong); padding: clamp(20px, 4vw, 34px) 16px; text-align: center; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
 .drop:hover, .drop.over { border-color: var(--lime); background: var(--paper); }
 .drop h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 1.12rem; font-weight: 700; letter-spacing: -0.02em; }
 .drop p { margin: 0; font-family: var(--font-serif); font-size: 0.95rem; color: var(--muted); }
