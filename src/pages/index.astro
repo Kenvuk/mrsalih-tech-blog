@@ -125,6 +125,33 @@ const desks = [...counts].map(([slug, v]) => ({ slug, ...v })).sort((a, b) => b.
       </aside>
     </div>
 
+    <section class="band reveal" aria-labelledby="tools-title">
+      <div class="band-head">
+        <h2 id="tools-title">Free tools</h2>
+        <a href="/tools/" class="more">All tools →</a>
+      </div>
+      <div class="tool-tiles">
+        <a class="tile" href="/tools/image-compressor/">
+          <span class="tile-k">Compress</span>
+          <h3>Image Compressor</h3>
+          <p>Shrink a photo to an exact size in kilobytes: 100 KB, 200 KB, whatever the form asks for.</p>
+          <span class="go">Open tool →</span>
+        </a>
+        <a class="tile" href="/tools/image-converter/">
+          <span class="tile-k">Convert</span>
+          <h3>Image Converter</h3>
+          <p>JPG to PNG, PNG to JPG, anything to WebP. Transparency kept where the format allows.</p>
+          <span class="go">Open tool →</span>
+        </a>
+        <a class="tile" href="/tools/remove-metadata/">
+          <span class="tile-k">Clean</span>
+          <h3>Remove Photo Metadata</h3>
+          <p>See the EXIF, GPS and camera data in a photo, then strip it. No re-encoding for upright files.</p>
+          <span class="go">Open tool →</span>
+        </a>
+      </div>
+    </section>
+
     {rail.length >= 2 && <PostList limit={6} heading="Latest articles" excludeId={feature?.id} />}
 
     {desks.length > 0 && (

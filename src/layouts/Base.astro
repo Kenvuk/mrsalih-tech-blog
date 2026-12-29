@@ -139,6 +139,7 @@ for (const p of parts) {
           {desks.map((d) => (
             <a href={`/categories/${d.slug}/`} aria-current={isActive(`/categories/${d.slug}`) ? 'page' : undefined}>{d.label}</a>
           ))}
+          <a href="/tools/" aria-current={isActive('/tools') ? 'page' : undefined}>{t.tools}</a>
           <a href="/about/" aria-current={isActive('/about') ? 'page' : undefined}>{t.about}</a>
         </nav>
 
@@ -197,6 +198,7 @@ for (const p of parts) {
               <h3>{t.categories}</h3>
               <a href={latestHref}>{t.latest}</a>
               <a href="/categories/">{t.categories}</a>
+              <a href="/tools/">{t.tools}</a>
               <a href="/tags/">Tags</a>
               <a href="/rss.xml">RSS</a>
             </div>

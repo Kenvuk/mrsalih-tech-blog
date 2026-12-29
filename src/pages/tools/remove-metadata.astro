@@ -1,0 +1,264 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+const faqs = [
+  { q: 'What is EXIF metadata in a photo?', a: 'EXIF is the block of information a camera or phone writes into the file next to the pixels: camera make and model, the date and time, exposure settings, the software used, the orientation of the shot, and on phones very often the GPS coordinates of where the picture was taken.' },
+  { q: 'How do I remove location data from a photo?', a: 'Drop the photo into the tool above. It reads the metadata first, shows you whether GPS data is present, then writes a copy with the metadata stripped: lossless for JPEG, PNG and WebP when the photo has no rotation to bake in, and a quality-95 re-encode when it does.' },
+  { q: 'Does removing metadata reduce image quality?', a: 'Usually not at all. For a JPEG that is already stored upright, the tool removes the metadata blocks from the file without touching the compressed pixels. Only when the photo carries an EXIF rotation tag does it re-encode so the picture stays upright after the tag is gone.' },
+  { q: 'Are my photos uploaded?', a: 'No. The file is read with the browser File API and the cleaned copy is generated in memory on your device. Nothing is transmitted, so there is no server copy to delete afterwards.' },
+  { q: 'Is metadata removed from PNG and WebP too?', a: 'Yes. PNG text chunks and eXIf chunks are dropped, and WebP EXIF and XMP chunks are removed, with the container flags updated so the file stays valid.' },
+];
+const steps = [
+  { name: 'Drop the photo', text: 'Drag one or more JPEG, PNG or WebP files into the box.' },
+  { name: 'See what it was carrying', text: 'The tool lists the metadata blocks it found and flags GPS location if present.' },
+  { name: 'Download the clean copy', text: 'Save each cleaned image, or all of them as one ZIP.' },
+];
+---
+
+<ToolPage
+  title="Remove Metadata from Photos: strip EXIF and GPS location, free"
+  description="See what your photo reveals and strip EXIF, GPS location, camera and date metadata. Lossless for JPEG, PNG and WebP. Runs in your browser, nothing uploaded."
+  h1="Remove Photo Metadata"
+  lede="Phones write your location, camera model and timestamps into every photo. This tool shows what is inside the file, then removes it, in your browser."
+  appName="Photo Metadata Remover"
+  {faqs}
+  {steps}
+  featureList={['Inspect EXIF metadata and GPS presence', 'Remove EXIF, XMP, IPTC, comments and PNG/WebP metadata', 'Lossless strip for upright JPEG, PNG and WebP', 'Keeps photos upright when a rotation tag is present', 'Batch processing and ZIP download', 'No upload, no account']}
+  others={[
+    { href: '/tools/image-compressor/', label: 'Image Compressor' },
+    { href: '/tools/image-converter/', label: 'Image Converter' },
+    { href: '/tools/', label: 'All tools' },
+  ]}
+>
+  <div class="tool-card" id="app">
+    <label class="drop" id="drop" for="file">
+      <h2>Drop photos here, or click to choose</h2>
+      <p>JPEG, PNG or WebP · inspected and cleaned on your device · nothing is uploaded</p>
+      <input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" multiple />
+    </label>
+
+    <div class="actions" id="actions" hidden>
+      <button class="btn" id="zip" type="button" disabled>Download all (.zip)</button>
+      <button class="btn btn-ghost" id="clear" type="button">Clear</button>
+    </div>
+
+    <p class="note status" id="status" aria-live="polite"></p>
+    <div class="list" id="list"></div>
+  </div>
+
+  <div slot="prose">
+    <h2>What a photo can reveal about you</h2>
+    <p>
+      Take one picture with a phone and the file usually contains more than the picture. A
+      block called EXIF records the device, the exact time, the lens, the exposure and, if
+      location was allowed, the latitude and longitude to several digits. That information
+      travels with the file wherever it is posted, emailed or handed to a website. People
+      have been located at home from photos they posted of items for sale.
+    </p>
+    <p>
+      This tool reads those blocks, tells you what is in the photo, and writes a new copy
+      with them removed. You can do it one image at a time or drop a whole folder.
+    </p>
+
+    <h2>How it removes the metadata</h2>
+    <p>
+      For a JPEG that is already upright, the metadata lives in separate segments beside the
+      compressed image data. Removing EXIF, XMP, IPTC and comment segments is therefore
+      lossless: the pixels are not re-encoded and the photo does not change. PNG works the
+      same way with text and eXIf chunks, and WebP with its EXIF and XMP chunks. One
+      exception matters: many phones store a photo sideways and rely on an EXIF rotation tag
+      to display it upright. Deleting that tag would turn the picture. When the tool sees a
+      rotation tag, it re-encodes the image at quality 95 with the rotation applied, so the
+      clean copy stays the right way up.
+    </p>
+
+    <h2>How to remove location data from a photo on your phone</h2>
+    <p>
+      Open this page on the phone, tap the box, choose the photo from the library or camera,
+      then download the cleaned copy. That copy has no GPS block, no device model and no
+      timestamp, which is what you want before posting a picture of your desk, your car or
+      anything else in a room you would rather not identify.
+    </p>
+    <ol>
+      {steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}
+    </ol>
+
+    <h2>What gets removed, and what stays</h2>
+    <ul>
+      <li><strong>Removed:</strong> EXIF (camera, date, lens, orientation tag, GPS), XMP, IPTC, JPEG comments, PNG text and eXIf chunks, WebP EXIF and XMP chunks.</li>
+      <li><strong>Kept:</strong> the image itself, its dimensions, and the colour profile so the colours look the same. Files are not resized and nothing is renamed except adding <em>-clean</em>.</li>
+      <li><strong>Not handled:</strong> screenshots or images created without metadata have nothing to remove; the tool says so and you can still download the copy.</li>
+    </ul>
+
+    <h2>Why in the browser</h2>
+    <p>
+      A metadata stripper is small, deterministic code that has no reason to run on a server.
+      Running it here means the photo never crosses a network, there is nothing to log, and
+      the page works offline after the first load.
+    </p>
+  </div>
+</ToolPage>
+
+<script>
+  import { fmtBytes, inspectMetadata, stripMetadata, decodeImage, toCanvas, encode, downloadBlob, zipStore, baseName, mimeFor } from '../../lib/imgTools';
+
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const inp = $('file') as HTMLInputElement;
+  const drop = $('drop');
+  const list = $('list');
+  const actions = $('actions');
+  const zipBtn = $('zip') as HTMLButtonElement;
+  const clearBtn = $('clear') as HTMLButtonElement;
+  const statusEl = $('status');
+
+  interface Item {
+    id: number; file: File; thumb: string;
+    out?: Blob; outName?: string; error?: string;
+    found?: string; result?: string; gps?: boolean;
+  }
+  let items: Item[] = [];
+  let busy = false;
+
+  function render() {
+    list.innerHTML = '';
+    for (const it of items) {
+      const row = document.createElement('div');
+      row.className = 'row-item';
+      const img = document.createElement('img');
+      img.className = 'thumb'; img.alt = ''; img.src = it.thumb;
+      const main = document.createElement('div');
+      main.className = 'row-main';
+      const nm = document.createElement('div');
+      nm.className = 'row-name'; nm.textContent = it.file.name;
+      const meta = document.createElement('div');
+      meta.className = 'row-meta';
+      if (it.error) {
+        meta.innerHTML = '<span class="row-error"></span>';
+        (meta.firstChild as HTMLElement).textContent = it.error;
+      } else if (it.out) {
+        meta.innerHTML = '';
+        const f = document.createElement('div');
+        f.textContent = it.found || 'No metadata found';
+        if (it.gps) {
+          const g = document.createElement('span');
+          g.className = 'saved';
+          g.textContent = ' · GPS location present';
+          f.append(g);
+        }
+        const r = document.createElement('div');
+        r.innerHTML = `<b>${fmtBytes(it.file.size)}</b> → <b>${fmtBytes(it.out.size)}</b> · `;
+        r.append(document.createTextNode(it.result || 'metadata removed'));
+        meta.append(f, r);
+      } else {
+        meta.textContent = `${fmtBytes(it.file.size)} · inspecting…`;
+      }
+      main.append(nm, meta);
+      const act = document.createElement('div');
+      act.className = 'row-actions';
+      if (it.out && it.outName) {
+        const b = document.createElement('button');
+        b.className = 'btn btn-sm'; b.type = 'button'; b.textContent = 'Download';
+        b.addEventListener('click', () => downloadBlob(it.out!, it.outName!));
+        act.append(b);
+      }
+      row.append(img, main, act);
+      list.append(row);
+    }
+    const done = items.filter((i) => i.out).length;
+    zipBtn.disabled = done === 0;
+    zipBtn.textContent = done > 1 ? `Download all (${done}) .zip` : 'Download all (.zip)';
+  }
+
+  async function processAll() {
+    if (busy) return;
+    busy = true;
+    try {
+      for (const it of items) {
+        if (it.out || it.error) continue;
+        render();
+        try {
+          const buf = await it.file.arrayBuffer();
+          const report = inspectMetadata(buf, it.file.name);
+          const ex = report.exif || {};
+          const foundBits: string[] = [];
+          if (report.blocks.length) foundBits.push('blocks: ' + report.blocks.join(', '));
+          if (ex.gps) foundBits.push('GPS coordinates');
+          if (ex.make || ex.model) foundBits.push([ex.make, ex.model].filter(Boolean).join(' '));
+          if (ex.dateTime) foundBits.push(ex.dateTime);
+          it.found = foundBits.length ? 'Found: ' + foundBits.join(' · ') : 'No metadata found';
+          it.gps = !!ex.gps;
+
+          let out: Blob;
+          let result: string;
+          const mime = mimeFor(it.file.name);
+          if (report.format === 'JPEG' && (ex.orientation || 1) > 1) {
+            // rotation tag would be lost: bake it in by re-encoding
+            const bmp = await decodeImage(it.file);
+            const canvas = toCanvas(bmp, { fill: '#ffffff' });
+            out = await encode(canvas, 'image/jpeg', 0.95);
+            it.outName = `${baseName(it.file.name)}-clean.jpg`;
+            result = 're-encoded at 95% to keep the photo upright';
+            (bmp as ImageBitmap).close?.();
+          } else if (report.format === 'JPEG' || report.format === 'PNG' || report.format === 'WebP') {
+            const res = stripMetadata(buf);
+            out = new Blob([res.out], { type: mime });
+            const ext = report.format === 'JPEG' ? 'jpg' : report.format === 'PNG' ? 'png' : 'webp';
+            it.outName = `${baseName(it.file.name)}-clean.${ext}`;
+            result = res.removed.length ? `removed ${res.removed.join(', ')} without re-encoding` : 'nothing to remove';
+          } else {
+            // AVIF / HEIC and other containers: decode and re-encode as JPEG
+            const bmp = await decodeImage(it.file);
+            const canvas = toCanvas(bmp, { fill: '#ffffff' });
+            out = await encode(canvas, 'image/jpeg', 0.95);
+            it.outName = `${baseName(it.file.name)}-clean.jpg`;
+            result = 're-encoded to JPEG, metadata stripped';
+            (bmp as ImageBitmap).close?.();
+          }
+          it.out = out;
+          it.result = result;
+        } catch (e) {
+          it.error = (e as Error).message || 'Could not process this file.';
+        }
+      }
+      statusEl.textContent = '';
+    } finally {
+      busy = false;
+      render();
+    }
+  }
+
+  function addFiles(files: FileList | File[]) {
+    for (const f of Array.from(files)) {
+      if (!f.type.startsWith('image/') && !/\.(jpe?g|png|webp|avif|heic|heif)$/i.test(f.name)) continue;
+      items.push({ id: Date.now() + Math.random(), file: f, thumb: URL.createObjectURL(f) });
+    }
+    actions.hidden = items.length === 0;
+    render();
+    processAll();
+  }
+
+  inp.addEventListener('change', () => { if (inp.files?.length) { addFiles(inp.files); inp.value = ''; } });
+  ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', (e) => {
+    const dt = (e as DragEvent).dataTransfer;
+    if (dt?.files?.length) addFiles(dt.files);
+  });
+
+  zipBtn.addEventListener('click', async () => {
+    const ready = items.filter((i) => i.out && i.outName);
+    if (!ready.length) return;
+    const entries = ready.map((i) => ({ name: i.outName!, blob: i.out! }));
+    if (entries.length === 1) { downloadBlob(entries[0].blob, entries[0].name); return; }
+    zipBtn.disabled = true; zipBtn.textContent = 'Zipping…';
+    try {
+      downloadBlob(await zipStore(entries), 'clean-images.zip');
+    } finally { zipBtn.disabled = false; render(); }
+  });
+  clearBtn.addEventListener('click', () => {
+    items.forEach((i) => URL.revokeObjectURL(i.thumb));
+    items = [];
+    actions.hidden = true;
+    statusEl.textContent = '';
+    render();
+  });
+</script>

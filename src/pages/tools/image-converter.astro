@@ -1,0 +1,259 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+const faqs = [
+  { q: 'How do I convert JPG to PNG?', a: 'Drop your JPG, set the output format to PNG and open the finished file with the Download button. The conversion happens inside your browser, so nothing is uploaded and there is no queue.' },
+  { q: 'Does converting to PNG make a photo sharper?', a: 'No. PNG is lossless, so it preserves every pixel the converter receives, but it cannot rebuild detail that JPEG compression already removed. For photos, a high-quality JPEG or WebP is usually the better trade.' },
+  { q: 'Can I convert PNG with transparency to JPG?', a: 'Yes, and you should know what happens: JPEG has no transparency, so transparent areas are filled with white before encoding. Use WebP or PNG if you need the transparent background kept.' },
+  { q: 'Which formats can this converter open?', a: 'It opens anything your browser can decode, which covers JPG, PNG, WebP, GIF (first frame), AVIF and BMP in current browsers. It writes JPEG, PNG and WebP.' },
+  { q: 'Can I batch convert several images?', a: 'Yes. Add as many files as you like; they are processed one at a time and Download all saves them together as a ZIP created on your device.' },
+];
+const steps = [
+  { name: 'Add your images', text: 'Drag them onto the box or click to select files.' },
+  { name: 'Pick the output format', text: 'JPEG, PNG or WebP. Set the quality for JPEG and WebP, and an optional maximum width.' },
+  { name: 'Download each file or the ZIP', text: 'Every row shows the new format and size before you save it.' },
+];
+---
+
+<ToolPage
+  title="Image Converter: JPG to PNG, PNG to JPG, WebP, free in your browser"
+  description="Convert JPG to PNG, PNG to JPG, WebP and more right in your browser. Batch conversion, quality control, files never uploaded."
+  h1="Image Converter"
+  lede="Convert JPG to PNG, PNG to JPG, WebP or back again in seconds. Your files are decoded and re-encoded on your device."
+  appName="Image Converter"
+  {faqs}
+  {steps}
+  featureList={['JPG to PNG and PNG to JPG', 'WebP output for smaller files', 'Batch conversion', 'Quality and maximum width control', 'ZIP download', 'No upload, works offline']}
+  others={[
+    { href: '/tools/image-compressor/', label: 'Image Compressor' },
+    { href: '/tools/remove-metadata/', label: 'Remove Metadata' },
+    { href: '/tools/', label: 'All tools' },
+  ]}
+>
+  <div class="tool-card" id="app">
+    <label class="drop" id="drop" for="file">
+      <h2>Drop images here, or click to choose</h2>
+      <p>JPG, PNG, WebP, GIF, AVIF · converted on your device · nothing is uploaded</p>
+      <input id="file" type="file" accept="image/*" multiple />
+    </label>
+
+    <div class="controls" id="controls" hidden>
+      <div class="field">
+        <label for="format">Convert to</label>
+        <select id="format">
+          <option value="image/png">PNG (lossless, transparency)</option>
+          <option value="image/jpeg">JPEG (small photos)</option>
+          <option value="image/webp">WebP (smallest, transparency)</option>
+        </select>
+      </div>
+      <div class="field" id="qualityField">
+        <label for="quality">Quality <output id="qualityOut">90%</output></label>
+        <input id="quality" type="range" min="10" max="100" step="5" value="90" />
+      </div>
+      <div class="field">
+        <label for="maxw">Max width (px, optional)</label>
+        <input id="maxw" type="number" min="0" max="12000" step="20" placeholder="original" />
+      </div>
+    </div>
+
+    <div class="actions" id="actions" hidden>
+      <button class="btn" id="zip" type="button" disabled>Download all (.zip)</button>
+      <button class="btn btn-ghost" id="clear" type="button">Clear</button>
+    </div>
+
+    <p class="note status" id="status" aria-live="polite"></p>
+    <div class="list" id="list"></div>
+  </div>
+
+  <div slot="prose">
+    <h2>How to convert JPG to PNG or PNG to JPG</h2>
+    <p>
+      Pick the files, choose the format you want under <em>Convert to</em>, and download the
+      result. There is no upload step and no waiting queue: a 4 megapixel photo converts in a
+      fraction of a second on the device in front of you. If you are converting an entire
+      folder, add every file at once and use <em>Download all</em> to get one ZIP.
+    </p>
+    <ol>
+      {steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}
+    </ol>
+
+    <h2>Which format to pick for what</h2>
+    <p>
+      <strong>PNG</strong> is the right target when you need transparency, sharp text edges
+      or lossless pixels: logos, screenshots, icons. <strong>JPEG</strong> is the right target
+      for photographs that must stay small and can accept a little invisible loss. The quality
+      slider applies to JPEG and WebP only, because PNG has no quality setting. <strong>WebP</strong>
+      sits between the two: it keeps transparency like PNG and compresses like JPEG, often
+      beating both.
+    </p>
+    <table>
+      <thead><tr><th>You have</th><th>You need</th><th>Pick</th></tr></thead>
+      <tbody>
+        <tr><td>JPG photo</td><td>A form that demands PNG</td><td>PNG</td></tr>
+        <tr><td>PNG screenshot</td><td>A smaller file to email</td><td>JPEG at 85% or WebP</td></tr>
+        <tr><td>PNG with a transparent logo</td><td>Keep the transparency</td><td>PNG or WebP</td></tr>
+        <tr><td>Any image</td><td>The smallest size for the web</td><td>WebP</td></tr>
+      </tbody>
+    </table>
+
+    <h2>What happens to transparency and colour</h2>
+    <p>
+      PNG and WebP keep the alpha channel. JPEG cannot store transparency, so the converter
+      fills transparent areas with white before writing the file. The browser's own colour
+      handling is used for the conversion, which means results match what you see on screen
+      rather than some server-side profile guess.
+    </p>
+
+    <h2>Why convert in the browser</h2>
+    <p>
+      Every uploaded file is a copy of your document on another machine. Conversion needs no
+      server and no account, so this tool keeps the file where it belongs and works with no
+      network connection at all once the page is open.
+    </p>
+  </div>
+</ToolPage>
+
+<script>
+  import { fmtBytes, decodeImage, toCanvas, encode, downloadBlob, zipStore, extFor, baseName, mimeFor } from '../../lib/imgTools';
+
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const inp = $('file') as HTMLInputElement;
+  const drop = $('drop');
+  const list = $('list');
+  const controls = $('controls');
+  const actions = $('actions');
+  const zipBtn = $('zip') as HTMLButtonElement;
+  const clearBtn = $('clear') as HTMLButtonElement;
+  const formatSel = $('format') as HTMLSelectElement;
+  const quality = $('quality') as HTMLInputElement;
+  const qualityOut = $('qualityOut');
+  const maxwIn = $('maxw') as HTMLInputElement;
+  const qualityField = $('qualityField');
+
+  interface Item { id: number; file: File; thumb: string; out?: Blob; outName?: string; error?: string; meta?: string; }
+  let items: Item[] = [];
+  let busy = false;
+
+  function render() {
+    list.innerHTML = '';
+    for (const it of items) {
+      const row = document.createElement('div');
+      row.className = 'row-item';
+      const img = document.createElement('img');
+      img.className = 'thumb'; img.alt = ''; img.src = it.thumb;
+      const main = document.createElement('div');
+      main.className = 'row-main';
+      const nm = document.createElement('div');
+      nm.className = 'row-name'; nm.textContent = it.file.name;
+      const meta = document.createElement('div');
+      meta.className = 'row-meta';
+      if (it.error) {
+        meta.innerHTML = '<span class="row-error"></span>';
+        (meta.firstChild as HTMLElement).textContent = it.error;
+      } else if (it.out) {
+        const from = (it.file.type || mimeFor(it.file.name)).replace('image/', '').toUpperCase();
+        const to = (formatSel.value || '').replace('image/', '').toUpperCase();
+        meta.innerHTML = `${from} → <b>${to}</b> · <b>${fmtBytes(it.out.size)}</b>` + (it.meta ? ` · ${it.meta}` : '');
+      } else {
+        meta.textContent = `${fmtBytes(it.file.size)} · working…`;
+      }
+      main.append(nm, meta);
+      const act = document.createElement('div');
+      act.className = 'row-actions';
+      if (it.out && it.outName) {
+        const b = document.createElement('button');
+        b.className = 'btn btn-sm'; b.type = 'button'; b.textContent = 'Download';
+        b.addEventListener('click', () => downloadBlob(it.out!, it.outName!));
+        act.append(b);
+      }
+      row.append(img, main, act);
+      list.append(row);
+    }
+    const done = items.filter((i) => i.out).length;
+    zipBtn.disabled = done === 0;
+    zipBtn.textContent = done > 1 ? `Download all (${done}) .zip` : 'Download all (.zip)';
+  }
+
+  function syncQuality() {
+    const png = formatSel.value === 'image/png';
+    qualityField.style.opacity = png ? '0.45' : '1';
+    quality.disabled = png;
+    qualityOut.textContent = Math.round(Number(quality.value)) + '%';
+  }
+  formatSel.addEventListener('change', () => { syncQuality(); resetAll(); });
+  quality.addEventListener('input', syncQuality);
+  quality.addEventListener('change', resetAll);
+  maxwIn.addEventListener('change', resetAll);
+
+  function resetAll() {
+    if (items.length === 0) return;
+    items = items.map((it) => ({ id: it.id, file: it.file, thumb: it.thumb }));
+    render();
+    processAll();
+  }
+
+  async function processAll() {
+    if (busy) return;
+    busy = true;
+    try {
+      for (const it of items) {
+        if (it.out || it.error) continue;
+        render();
+        try {
+          const bmp = await decodeImage(it.file);
+          const fmt = formatSel.value;
+          const capW = Number(maxwIn.value) || undefined;
+          const fill = fmt === 'image/jpeg' ? '#ffffff' : undefined;
+          const canvas = toCanvas(bmp, { maxW: capW, fill });
+          const q = fmt === 'image/png' ? undefined : Math.max(0.1, Number(quality.value) / 100);
+          it.out = await encode(canvas, fmt, q);
+          const sameExt = mimeFor(it.file.name) === fmt;
+          it.outName = `${baseName(it.file.name)}${sameExt ? '-converted' : ''}.${extFor(fmt)}`;
+          it.meta = `${canvas.width}×${canvas.height}` + (q ? ` · q${Math.round(q * 100)}` : '');
+          (bmp as ImageBitmap).close?.();
+        } catch (e) {
+          it.error = (e as Error).message || 'Could not convert this file.';
+        }
+      }
+    } finally {
+      busy = false;
+      render();
+    }
+  }
+
+  function addFiles(files: FileList | File[]) {
+    for (const f of Array.from(files)) {
+      if (!f.type.startsWith('image/') && !/\.(jpe?g|png|webp|gif|avif|bmp)$/i.test(f.name)) continue;
+      items.push({ id: Date.now() + Math.random(), file: f, thumb: URL.createObjectURL(f) });
+    }
+    controls.hidden = items.length === 0;
+    actions.hidden = items.length === 0;
+    render();
+    processAll();
+  }
+
+  inp.addEventListener('change', () => { if (inp.files?.length) { addFiles(inp.files); inp.value = ''; } });
+  ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', (e) => {
+    const dt = (e as DragEvent).dataTransfer;
+    if (dt?.files?.length) addFiles(dt.files);
+  });
+
+  zipBtn.addEventListener('click', async () => {
+    const ready = items.filter((i) => i.out && i.outName);
+    if (!ready.length) return;
+    const entries = ready.map((i) => ({ name: i.outName!, blob: i.out! }));
+    if (entries.length === 1) { downloadBlob(entries[0].blob, entries[0].name); return; }
+    zipBtn.disabled = true; zipBtn.textContent = 'Zipping…';
+    try {
+      downloadBlob(await zipStore(entries), 'converted-images.zip');
+    } finally { zipBtn.disabled = false; render(); }
+  });
+  clearBtn.addEventListener('click', () => {
+    items.forEach((i) => URL.revokeObjectURL(i.thumb));
+    items = [];
+    controls.hidden = true; actions.hidden = true;
+    render();
+  });
+  syncQuality();
+</script>

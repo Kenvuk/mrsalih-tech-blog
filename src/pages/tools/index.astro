@@ -1,0 +1,78 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const tools = [
+  {
+    href: '/tools/image-compressor/',
+    k: 'Compress',
+    name: 'Image Compressor',
+    text: 'Shrink JPG, PNG and WebP photos to an exact size in kilobytes, or pick a quality level. Batch queue and ZIP download.',
+  },
+  {
+    href: '/tools/image-converter/',
+    k: 'Convert',
+    name: 'Image Converter',
+    text: 'Convert JPG to PNG, PNG to JPG, or anything to WebP. Keeps transparency where the format allows it.',
+  },
+  {
+    href: '/tools/remove-metadata/',
+    k: 'Clean',
+    name: 'Remove Photo Metadata',
+    text: 'See the EXIF, GPS and camera data inside a photo, then strip it. Lossless for upright JPEG, PNG and WebP.',
+  },
+];
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Free image tools that run in your browser',
+  url: 'https://mrsalih.top/tools/',
+  hasPart: tools.map((t) => ({ '@type': 'SoftwareApplication', name: t.name, url: 'https://mrsalih.top' + t.href, applicationCategory: 'MultimediaApplication', operatingSystem: 'Any modern browser' })),
+};
+---
+
+<Base
+  title="Free image tools that run in your browser"
+  description="Compress images to a target size, convert JPG to PNG or WebP, and remove EXIF and GPS metadata. Free, no account, files never uploaded."
+>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <div class="wrap tool-page">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Tools</span></nav>
+    <header class="page-head">
+      <p class="tool-badge"><b></b> Runs in your browser · no upload · no account</p>
+      <h1>Image tools</h1>
+      <p>Three small utilities for the annoying bits of handling photos. Each one works entirely on your device: your files are never uploaded, there is no queue and nothing to sign up for.</p>
+    </header>
+
+    <div class="tool-tiles">
+      {tools.map((t) => (
+        <a class="tile" href={t.href}>
+          <span class="tile-k">{t.k}</span>
+          <h3>{t.name}</h3>
+          <p>{t.text}</p>
+          <span class="go">Open tool →</span>
+        </a>
+      ))}
+    </div>
+
+    <div class="doc">
+      <h2>Why these tools run in your browser</h2>
+      <p>
+        Compressing a photo, changing its format or deleting metadata is a few kilobytes of
+        arithmetic. It does not need an upload, an account or a server farm. Doing the work
+        on the device in front of you means your picture never leaves it, the result is
+        instant, and the page keeps working offline once loaded.
+      </p>
+      <h2>What each tool does best</h2>
+      <p>
+        The <a href="/tools/image-compressor/">compressor</a> takes a hard limit, such as the
+        200 KB a form asks for, and works backwards to hit it. The
+        <a href="/tools/image-converter/">converter</a> switches between JPEG, PNG and WebP
+        while keeping transparency where the target format supports it. The
+        <a href="/tools/remove-metadata/">metadata remover</a> shows the EXIF, GPS and camera
+        fields hiding in a photo, then writes a clean copy, losslessly where the format
+        allows it.
+      </p>
+    </div>
+  </div>
+</Base>
