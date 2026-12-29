@@ -1,0 +1,335 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+const faqs = [
+  { q: 'How does the daily word game work?', a: 'Every day there is one 5-letter word in English and one 5-letter word in Arabic. You have six guesses; after each guess the tiles show green for a letter in the right place, yellow for a letter that is in the word but somewhere else, and grey for a letter that is not in the word at all.' },
+  { q: 'How do I copy my result to share it?', a: 'When the round ends, press Copy result. You get the coloured square grid for your guess pattern, without the letters, ready to paste into WhatsApp, X, Telegram or a group chat. There is also a Share button where the phone supports the native share sheet.' },
+  { q: 'Is the word the same for everyone?', a: 'Yes. The word is picked from the date, so everyone who opens the page on the same day gets the same word in each language, and the next word arrives at midnight local time. No account and no server are involved.' },
+  { q: 'Why was my Arabic guess rejected?', a: 'The Arabic board needs a five-letter word. The game normalises hamza forms (أ إ آ become ا) and ignores diacritics and tatweel, but a word shorter or longer than five letters, or a letter not on the board, is refused. Any five letters from the board are accepted as a guess.' },
+  { q: 'Does the Arabic keyboard work on a laptop?', a: 'Yes: you can click the on-screen keys, or type with your normal keyboard. When Arabic mode is active, Latin letter keys are mapped to the standard Arabic keyboard layout (H maps to ا, D to ي, and so on).' },
+  { q: 'Is my streak or stats stored?', a: 'Your stats (played, won, streak, best streak) and the current day progress are kept in localStorage in your own browser only. There is no account, no cookie and nothing is sent to any server; clearing site data resets them.' },
+];
+const steps = [
+  { name: 'Pick a language', text: 'English or Arabic — each has its own daily word, same for everyone today.' },
+  { name: 'Guess a five-letter word', text: 'Type or tap the keyboard and press Enter. Green right, yellow misplaced, grey absent.' },
+  { name: 'Share the grid', text: 'After the round, copy the emoji grid and paste it anywhere. Come back tomorrow for a new word.' },
+];
+---
+<ToolPage
+  title="Daily Word Game (English and عربي) — guess the 5-letter word, كلمة اليوم"
+  description="One 5-letter word a day in English and Arabic. Six guesses, green and yellow tiles, shareable emoji grid, streak kept in your browser. Free, no account, no ads."
+  h1="Daily Word Game"
+  lede="One five-letter word a day in English and one in Arabic (كلمة اليوم). Six guesses, colour tiles, and an emoji grid you can paste anywhere. Same word for everyone, no account."
+  appName="Daily Word Game"
+  {faqs}
+  {steps}
+  featureList={['One daily word in English and Arabic', 'Six guesses with green, yellow and grey tiles', 'Emoji grid to share, no letters revealed', 'Streak and stats kept in your browser', 'Physical and on-screen Arabic keyboard', 'No account, no ads, no server']}
+  others={[
+    { href: '/play/daily-quiz/', label: 'Daily Quiz' },
+    { href: '/play/reaction-time/', label: 'Reaction Time Test' },
+    { href: '/play/', label: 'All games' },
+  ]}
+>
+  <div class="tool-card" id="app">
+    <div class="play-head">
+      <div class="tabs" role="tablist" aria-label="Language">
+        <button type="button" id="wgEn" role="tab" aria-selected="true">English</button>
+        <button type="button" id="wgAr" role="tab" aria-selected="false">عربي</button>
+      </div>
+      <span class="play-pill" id="wgNo">#—</span>
+    </div>
+    <div class="wg-wrap">
+      <div class="wg-board" id="wgBoard" aria-live="polite"></div>
+      <p class="wg-msg" id="wgMsg" role="status"></p>
+      <div class="wg-keys" id="wgKeys"></div>
+      <div id="wgShareBox" class="hide">
+        <textarea class="wg-share" id="wgShareText" readonly rows="8"></textarea>
+        <div class="actions">
+          <button class="btn" id="wgCopy" type="button">Copy result</button>
+          <button class="btn btn-ghost" id="wgShare" type="button">Share</button>
+          <span class="row-meta" id="wgStatsLine"></span>
+        </div>
+      </div>
+      <p class="note" id="wgNext"></p>
+    </div>
+  </div>
+  <div slot="prose">
+    <h2>Wordle-style rules, two languages</h2>
+    <p>
+      Wordle made a simple idea famous: you get six tries to find a five-letter word, and after every guess
+      the board tells you how close you were. Green means the letter is in the right spot, yellow means the
+      letter is in the word somewhere else, grey means it is not in the word. This daily word game runs the
+      same rule in English and in Arabic: كلمة اليوم is a five-letter Arabic word with the same six tries.
+    </p>
+    <h2>Why a daily word, not endless rounds</h2>
+    <p>
+      A daily puzzle is a small shared ritual: everyone in the chat guesses the same word, so the result
+      grid is comparable. That is what made Wordle spread in early 2022 — the emoji grid lets people brag
+      without spoiling. This page picks the word from the date, so the English and Arabic boards are the
+      same for every visitor on the same day, and the puzzle rolls at midnight local time. Your streak is
+      kept in your browser; there is no account and no server keeping a copy.
+    </p>
+    <h2>Sharing without spoilers</h2>
+    <p>
+      When the round ends, the share box shows a grid of coloured squares — one row per guess — and a line
+      with the puzzle number and language. No letters are included, so pasting it in a group does not give
+      the answer away. The Copy button uses the clipboard; the Share button opens the phone's share sheet
+      where the browser supports it, so a WhatsApp or Telegram group is one tap away.
+    </p>
+    <h2>A note on Arabic letters</h2>
+    <p>
+      Arabic is written with optional vowel marks (tashkeel) and has several shapes for the hamza. To keep
+      comparing words fair, the board ignores tashkeel and tatweel, and treats أ إ آ as ا; the same holds
+      for the answer list. Letters that look different but are not the same letter — ه and ة for example —
+      remain distinct, so watch for those end letters. If you type with a physical keyboard, Latin keys are
+      mapped to the standard Arabic layout: H is ا, D is ي, M is ة, and so on.
+    </p>
+    <h2>Stats and streaks</h2>
+    <p>
+      Played, won, current streak and best streak are stored in localStorage, per browser and per device.
+      Clearing site data resets them, and private windows keep them only until you close them. There is no
+      tracking: the page never sends your guesses anywhere. If you would rather not keep stats at all, they
+      simply are not collected.
+    </p>
+    <ol>{steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}</ol>
+  </div>
+</ToolPage>
+
+<script>
+  import { EN_WORDS, AR_WORDS, AR_LETTERS, normalizeAr, dayNumber } from '../../lib/words';
+
+  type Mode = 'en' | 'ar';
+  const EPOCH = Math.floor(Date.UTC(2026, 0, 1) / 86400000);
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+
+  function todayKey(): string { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+  function puzzleNo(): number { return dayNumber() - EPOCH + 1; }
+  function answerFor(mode: Mode): string {
+    const list = mode === 'en' ? EN_WORDS : AR_WORDS;
+    const n = ((dayNumber() - EPOCH) % list.length + list.length) % list.length;
+    return list[n];
+  }
+  function norm(s: string, mode: Mode): string { return mode === 'ar' ? normalizeAr(s) : s.toLowerCase().replace(/[^a-z]/g, ''); }
+  function wordLen(mode: Mode): number { return 5; }
+  function stateKey(mode: Mode): string { return `wg_state_${mode}_${todayKey()}`; }
+  function statsKey(mode: Mode): string { return `wg_stats_${mode}`; }
+
+  const AR_LAYOUT: Record<string, string> = { q: 'ض', w: 'ص', e: 'ث', r: 'ق', t: 'ف', y: 'غ', u: 'ع', i: 'ه', o: 'خ', p: 'ح', a: 'ش', s: 'س', d: 'ي', f: 'ب', g: 'ل', h: 'ا', j: 'ت', k: 'ن', l: 'م', z: 'ة', x: 'ء', c: 'ؤ', v: 'ر', b: 'لا', n: 'ى', m: 'ة' };
+
+  let mode: Mode = (localStorage.getItem('wg_mode') as Mode) === 'ar' ? 'ar' : 'en';
+  let guesses: string[] = [];
+  let current = '';
+  let done = false;
+  let won = false;
+  let keyState: Record<string, 'g' | 'y' | 'x'> = {};
+
+  function loadState() {
+    guesses = []; current = ''; done = false; won = false; keyState = {};
+    try {
+      const raw = localStorage.getItem(stateKey(mode));
+      if (raw) {
+        const st = JSON.parse(raw);
+        if (Array.isArray(st.guesses) && st.guesses.length <= 6) {
+          guesses = st.guesses;
+          done = !!st.done;
+          won = !!st.won;
+          for (const g of guesses) scoreGuess(g, answerFor(mode), true);
+        }
+      }
+    } catch { /* ignore */ }
+  }
+  function saveState() {
+    try { localStorage.setItem(stateKey(mode), JSON.stringify({ guesses, done, won })); } catch { /* ignore */ }
+  }
+
+  function scoreGuess(guess: string, answer: string, quiet = false): ('g' | 'y' | 'x')[] {
+    const g = Array.from(norm(guess, mode));
+    const a = Array.from(norm(answer, mode));
+    const res: ('g' | 'y' | 'x')[] = g.map(() => 'x');
+    const pool: Record<string, number> = {};
+    for (let i = 0; i < a.length; i++) {
+      if (g[i] === a[i]) res[i] = 'g';
+      else pool[a[i]] = (pool[a[i]] || 0) + 1;
+    }
+    for (let i = 0; i < g.length; i++) {
+      if (res[i] === 'g') continue;
+      if (pool[g[i]] > 0) { res[i] = 'y'; pool[g[i]] -= 1; }
+    }
+    if (!quiet) {
+      for (let i = 0; i < g.length; i++) {
+        const k = g[i]; const s = res[i];
+        const prev = keyState[k];
+        if (prev === 'g') continue;
+        if (s === 'g') keyState[k] = 'g';
+        else if (s === 'y' && prev !== 'g') keyState[k] = 'y';
+        else if (!prev) keyState[k] = 'x';
+      }
+    }
+    return res;
+  }
+
+  function showStats() {
+    try {
+      const s = JSON.parse(localStorage.getItem(statsKey(mode)) || 'null');
+      if (s && s.played) $('wgStatsLine').textContent = `played ${s.played} · ${Math.round(((s.won || 0) / Math.max(1, s.played)) * 100)}% won · streak ${s.streak} · best ${s.best}`;
+      else $('wgStatsLine').textContent = '';
+    } catch { /* ignore */ }
+  }
+
+  function updateStats() {
+    try {
+      const raw = localStorage.getItem(statsKey(mode));
+      const st = raw ? JSON.parse(raw) : { played: 0, won: 0, streak: 0, best: 0, last: '' };
+      const today = todayKey();
+      if (st.last === today || (st.lastDone === today)) { /* already counted */ }
+      else {
+        st.played = (st.played || 0) + 1;
+        if (won) { st.won = (st.won || 0) + 1; st.streak = (st.streak || 0) + 1; } else { st.streak = 0; }
+        st.best = Math.max(st.best || 0, st.streak || 0);
+        st.last = today; st.lastDone = today;
+      }
+      localStorage.setItem(statsKey(mode), JSON.stringify(st));
+      const s = JSON.parse(localStorage.getItem(statsKey(mode)) || '{}');
+      $('wgStatsLine').textContent = `played ${s.played} · ${Math.round(((s.won || 0) / Math.max(1, s.played)) * 100)}% won · streak ${s.streak} · best ${s.best}`;
+    } catch { /* ignore */ }
+  }
+
+  function buildKeyboard() {
+    const wrap = $('wgKeys');
+    wrap.innerHTML = '';
+    let rows: string[][];
+    if (mode === 'en') {
+      rows = [['Q','W','E','R','T','Y','U','I','O','P'], ['A','S','D','F','G','H','J','K','L'], ['ENTER','Z','X','C','V','B','N','M','BACK']];
+    } else {
+      rows = [AR_LETTERS.slice(0, 10), AR_LETTERS.slice(10, 20), ['ENTER', ...AR_LETTERS.slice(20), 'BACK']];
+    }
+    for (const row of rows) {
+      const r = document.createElement('div');
+      r.className = 'wg-krow';
+      for (const k of row) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'wg-key' + (k === 'ENTER' || k === 'BACK' ? ' wide' : '');
+        b.dataset.k = k;
+        b.textContent = k === 'BACK' ? '⌫' : k;
+        b.addEventListener('click', () => press(k));
+        r.appendChild(b);
+      }
+      wrap.appendChild(r);
+    }
+  }
+
+  function paintKeys() {
+    $('wgKeys').querySelectorAll<HTMLButtonElement>('.wg-key').forEach((b) => {
+      const k = b.dataset.k || '';
+      const st = keyState[k.length === 1 && mode === 'en' ? k.toLowerCase() : k];
+      b.classList.remove('g', 'y', 'x');
+      if (st) b.classList.add(st);
+      if (done) b.disabled = true;
+    });
+  }
+
+  function render() {
+    const len = wordLen(mode);
+    const board = $('wgBoard');
+    board.innerHTML = '';
+    board.style.gridTemplateColumns = `repeat(${len}, 1fr)`;
+    for (let r = 0; r < 6; r++) {
+      const row = document.createElement('div');
+      row.className = 'wg-row';
+      row.style.gridTemplateColumns = `repeat(${len}, 1fr)`;
+      const g = guesses[r];
+      const chars = g ? Array.from(mode === 'ar' ? g : g.toUpperCase()) : Array.from(r === guesses.length && !done ? current.toUpperCase() : '');
+      const res = g ? scoreGuess(g, answerFor(mode), true) : null;
+      for (let c = 0; c < len; c++) {
+        const t = document.createElement('div');
+        t.className = 'wg-tile';
+        const ch = chars[c] || '';
+        if (ch) { t.textContent = ch; t.classList.add('filled'); }
+        if (res && ch) t.classList.add(res[c], 'reveal');
+        row.appendChild(t);
+      }
+      board.appendChild(row);
+    }
+    $('wgNo').textContent = '#' + puzzleNo();
+    paintKeys();
+  }
+
+  function press(k: string) {
+    if (done) return;
+    const len = wordLen(mode);
+    if (k === 'ENTER') {
+      if (current.length < len) { msg(mode === 'ar' ? 'الكلمة أقصر من خمسة أحرف' : 'Not enough letters'); return; }
+      guesses.push(current);
+      const res = scoreGuess(current, answerFor(mode));
+      const answer = answerFor(mode);
+      if (norm(current, mode) === norm(answer, mode)) { won = true; done = true; }
+      else if (guesses.length >= 6) { won = false; done = true; }
+      current = '';
+      saveState(); render();
+      if (done) { finish(); } else { msg(''); }
+      return;
+    }
+    if (k === 'BACK') {
+      current = current.slice(0, -1);
+      render();
+      return;
+    }
+    if (Array.from(current).length >= len) return;
+    if (mode === 'en') { if (/^[A-Z]$/.test(k)) current += k.toLowerCase(); }
+    else if (AR_LETTERS.includes(k)) current += k;
+    render();
+  }
+  function msg(s: string) { $('wgMsg').textContent = s; }
+
+  function finish() {
+    const answer = answerFor(mode);
+    const rows = guesses.map((g) => scoreGuess(g, answer, true).map((r) => (r === 'g' ? '🟩' : r === 'y' ? '🟨' : '⬜')).join('')).join('\n');
+    const score = won ? `${guesses.length}/6` : 'X/6';
+    const head = `mrsalih word game #${puzzleNo()} (${mode === 'ar' ? 'عربي' : 'EN'}) ${score}`;
+    $('wgShareText').value = `${head}\n${rows}\nmrsalih.top/play/word-game/`;
+    $('wgShareBox').classList.remove('hide');
+    msg(won ? (mode === 'ar' ? 'أحسنت!' : 'Solved!') : (mode === 'ar' ? `الكلمة: ${answer}` : `The word was ${answer.toUpperCase()}`));
+    $('wgNext').textContent = 'A new word arrives at midnight local time.';
+    updateStats();
+  }
+
+  function setMode(m: Mode) {
+    mode = m;
+    localStorage.setItem('wg_mode', m);
+    $('wgEn').setAttribute('aria-selected', String(m === 'en'));
+    $('wgAr').setAttribute('aria-selected', String(m === 'ar'));
+    $('wgShareBox').classList.add('hide');
+    loadState();
+    buildKeyboard();
+    render();
+    showStats();
+    if (done) finish();
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.target as HTMLElement | null)?.tagName === 'INPUT' || (e.target as HTMLElement | null)?.tagName === 'TEXTAREA') return;
+    if (e.key === 'Enter') { press('ENTER'); e.preventDefault(); return; }
+    if (e.key === 'Backspace') { press('BACK'); e.preventDefault(); return; }
+    if (mode === 'en') {
+      const k = e.key.toUpperCase();
+      if (/^[A-Z]$/.test(k)) press(k);
+    } else {
+      if (AR_LETTERS.includes(e.key)) press(e.key);
+      else if (/^[a-zA-Z]$/.test(e.key) && AR_LAYOUT[e.key.toLowerCase()] && AR_LAYOUT[e.key.toLowerCase()].length === 1) press(AR_LAYOUT[e.key.toLowerCase()]);
+      else if (e.key === 'ة') press('ة');
+    }
+  });
+  $('wgEn').addEventListener('click', () => setMode('en'));
+  $('wgAr').addEventListener('click', () => setMode('ar'));
+  $('wgCopy').addEventListener('click', async () => {
+    const t = ($('wgShareText') as HTMLTextAreaElement).value;
+    try { await navigator.clipboard.writeText(t); $('wgNext').textContent = 'Copied. Paste it anywhere.'; }
+    catch { ($('wgShareText') as HTMLTextAreaElement).select(); $('wgNext').textContent = 'Select the text and copy it.'; }
+  });
+  $('wgShare').addEventListener('click', async () => {
+    const t = ($('wgShareText') as HTMLTextAreaElement).value;
+    try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); $('wgNext').textContent = 'Copied to clipboard.'; } }
+    catch { /* cancelled */ }
+  });
+  setMode(mode);
+</script>

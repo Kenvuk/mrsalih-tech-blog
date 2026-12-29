@@ -1,0 +1,247 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+const faqs = [
+  { q: 'How is typing speed calculated?', a: 'Words per minute is the number of correctly typed characters divided by five, divided by the minutes elapsed since you started. Accuracy is correct characters divided by total characters typed, including mistakes.' },
+  { q: 'Does the test work in Arabic?', a: 'Yes. Switch to عربي for an Arabic passage; the same WPM and accuracy calculation applies. Arabic letters count as characters like any other, and the passage avoids diacritics so you do not have to type tashkeel.' },
+  { q: 'How long is the test?', a: 'Thirty seconds from your first keystroke. You can restart at any time; the timer only starts when you type, so reading the passage first costs nothing.' },
+  { q: 'What is a good typing speed?', a: 'The average adult types about 40 words per minute; 60 WPM is considered professional, 80 to 100 WPM is fast, and competitive typists pass 120. Accuracy above 95% matters more than raw speed for real work.' },
+  { q: 'Can I share my score?', a: 'Yes. After the timer ends, press Make result card for a 1080-pixel paper-style card with your WPM and accuracy; on phones the Share button sends the image through the native share sheet.' },
+  { q: 'Is my typing sent anywhere?', a: 'No. Every keystroke is compared inside the page and never leaves the browser. There is no account and no record of what you typed.' },
+];
+const steps = [
+  { name: 'Choose a language', text: 'English or Arabic passage.' },
+  { name: 'Start typing', text: 'The 30-second timer starts on your first keystroke; wrong letters are underlined in red.' },
+  { name: 'Read your score', text: 'Words per minute and accuracy appear live, then share the result card.' },
+];
+---
+<ToolPage
+  title="Typing Speed Test (English and عربي) — WPM and accuracy in 30 seconds"
+  description="Measure your typing speed in words per minute and accuracy in English or Arabic. 30-second test, live feedback, shareable card. Free, runs in your browser."
+  h1="Typing Speed Test"
+  lede="Thirty seconds to see your words per minute and accuracy, in English or Arabic. Type the passage, watch mistakes live, share the result card if you like bragging rights."
+  appName="Typing Speed Test"
+  {faqs}
+  {steps}
+  featureList={['English and Arabic passages', '30-second timed test from first key', 'Live WPM and accuracy', 'Character-by-character colour feedback', 'Shareable result card', 'No account, nothing uploaded']}
+  others={[
+    { href: '/play/reaction-time/', label: 'Reaction Time Test' },
+    { href: '/play/memory-grid/', label: 'Memory Grid' },
+    { href: '/play/', label: 'All games' },
+  ]}
+>
+  <div class="tool-card" id="app">
+    <div class="play-head">
+      <div class="tabs" role="tablist" aria-label="Language">
+        <button type="button" id="twEn" role="tab" aria-selected="true">English</button>
+        <button type="button" id="twAr" role="tab" aria-selected="false">عربي</button>
+      </div>
+      <span class="play-pill" id="twTime">30s</span>
+    </div>
+    <div class="tw-passage" id="twText" aria-hidden="true"></div>
+    <textarea class="tw-input" id="twInput" dir="auto" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Start typing here to begin the 30-second test…"></textarea>
+    <div class="tw-stats">
+      <span><b id="twWpm">0</b> wpm</span>
+      <span><b id="twAcc">100</b>% accuracy</span>
+      <span><b id="twChars">0</b> chars</span>
+    </div>
+    <div class="actions">
+      <button class="btn" id="twRestart" type="button">Restart</button>
+      <button class="btn btn-ghost hide" id="twCardBtn" type="button">Make result card</button>
+      <span class="row-meta" id="twMeta" aria-live="polite"></span>
+    </div>
+    <img class="share-preview hide" id="twCard" alt="Typing test result card" />
+    <div class="play-actions">
+      <button class="btn hide" id="twShare" type="button">Share</button>
+      <button class="btn btn-ghost hide" id="twDown" type="button">Download</button>
+    </div>
+  </div>
+  <div slot="prose">
+    <h2>Word per minute, explained properly</h2>
+    <p>
+      WPM is not "words typed" — it is characters divided by five, because the average English word is five
+      characters including spaces. Only characters you typed correctly count toward the speed, which is why
+      typing fast with many errors does not raise the number. The test starts its thirty-second timer on
+      your first keystroke and ends on its own; a live row shows WPM, accuracy and characters as you go.
+    </p>
+    <h2>Typing in Arabic</h2>
+    <p>
+      Arabic typing speed matters for anyone who writes messages or documents in Arabic. The passage here
+      avoids diacritics (tashkeel), since typing harakat on top of normal typing is not a fair measure, and
+      counts letters exactly as the browser sees them. Because Arabic is written right to left, the input
+      box switches direction with the passage, and you can use either a physical keyboard with the Arabic
+      layout or an on-screen Arabic keyboard on a phone.
+    </p>
+    <h2>Accuracy is the skill</h2>
+    <p>
+      Real-world typing speed is limited by corrections, not by finger speed. A person who types 90 WPM at
+      85% accuracy has to stop every few words to fix mistakes and ends up slower than someone at 65 WPM
+      and 98% accuracy. Watch the accuracy number more than the WPM during your first sessions: aim for
+      above 95%, and speed will follow. The commonest cause of errors is not looking at the screen
+      carefully; the second is looking at the keyboard instead of at the letters.
+    </p>
+    <h2>Tips that actually help</h2>
+    <ul>
+      <li>Give each finger a column and stop peeking; touch typing is what lets speed go above about 50 WPM.</li>
+      <li>Rhythm beats bursts: aim for even flow rather than sprinting and stalling.</li>
+      <li>Accuracy first for a week, then press for speed.</li>
+      <li>If a passage has characters you rarely type (numbers, capitals), do not stop mid-word — the timer is running.</li>
+      <li>Repeat the same passage for a few days: it isolates speed from reading time.</li>
+    </ul>
+    <h2>The result card</h2>
+    <p>
+      When the timer ends, press Make result card. The card is a 1080-pixel paper print with WPM in heavy
+      type and your accuracy line below, drawn directly in the browser canvas. Share opens the phone's
+      share sheet; Download saves the PNG. Nothing about your typing is transmitted — the page is static
+      and the comparison lives in the tab.
+    </p>
+    <ol>{steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}</ol>
+  </div>
+</ToolPage>
+
+<script>
+  import { makeShareCard, shareBlob, downloadBlob, waitFonts, INKS } from '../../lib/share';
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const PASS = {
+    en: [
+      'The design of a good tool is mostly the removal of the things that stand between you and the task. A page that opens at once, works without an account and keeps your files on your own device is not a luxury; it is the baseline that most of the web forgot. Fast pages respect attention, plain words respect readers, and a page that shows its work is easier to trust.',
+      'Rain fell all afternoon on the old brick station while the last trains of the season pulled in from the coast. Inside, two men argued quietly about a timetable that had changed in the spring, and a woman with a blue suitcase waited for a bus that would not come. By evening the lamps had come on, the platform was empty, and the whole town felt like a room that had been left unlocked.',
+      'Typing well is less about speed than about not looking down. Every hour you spend hunting for a key with your eyes is an hour not spent learning where your fingers belong. Start slowly, sit straight, and let the hands find the letters; after a couple of weeks the board stops being a puzzle and becomes a place you simply know.',
+    ],
+    ar: [
+      'الكتابة السريعة على لوحة المفاتيح مهارة تكتسب بالتمرين اليومي، وهي ليست موهبة يولد بها أحد. ابدأ بتمارين قصيرة لا تتجاوز خمس دقائق في اليوم، وراقب دقة كتابتك قبل أن تراقب سرعتك، فإن كثرة الأخطاء تبطئك أكثر مما يبطئك التوقف للتفكير.',
+      'في صباح هادئ من أيام الشتاء، جلست إلى الطاولة أمام نافذة تطل على الشارع، ووضعت كوب الشاي جانب الكتاب، ثم بدأت أكتب ما يدور في خاطري دون توقف. كان الوقت يمضي بهدوء، والمدينة تستيقظ ببطء، والكلمات تجد طريقها إلى الورق.',
+    ],
+  };
+  const PASS2 = {
+    en: 'The best way to learn a new language is to read it out loud every day, even badly, even for five minutes. Mistakes cost nothing; silence costs everything.',
+    ar: 'أفضل طريقة لتعلم لغة جديدة هي أن تقرأها بصوت عال كل يوم، حتى لو أخطأت، ولو خمس دقائق فقط. الأخطاء لا تكلف شيئاً، أما الصمت فيكلف الكثير.',
+  };
+  let lang: 'en' | 'ar' = 'en';
+  let passage = '';
+  let started = false;
+  let finished = false;
+  let t0 = 0;
+  let timer = 0;
+  let mistakes = 0;
+  let cardBlob: Blob | null = null;
+  let lastStats = { wpm: 0, acc: 100 };
+
+  const input = $('twInput') as HTMLTextAreaElement;
+
+  function pickPassage() {
+    const arr = PASS[lang];
+    passage = arr[Math.floor(Math.random() * arr.length)];
+    input.value = '';
+    input.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    input.placeholder = lang === 'ar' ? 'اكتب هنا لبدء اختبار الثلاثين ثانية…' : 'Start typing here to begin the 30-second test…';
+    render();
+  }
+  function render() {
+    const typed = input.value;
+    const chars = Array.from(passage);
+    const tchars = Array.from(typed);
+    let html = '';
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i] === ' ' ? '&nbsp;' : chars[i].replace(/[<>&]/g, '');
+      if (i < tchars.length) html += `<span class="${tchars[i] === chars[i] ? 'ok' : 'bad'}">${ch}</span>`;
+      else if (i === tchars.length) html += `<span class="cur">${ch}</span>`;
+      else html += ch;
+    }
+    $('twText').innerHTML = html;
+  }
+  function stats() {
+    const typed = Array.from(input.value);
+    const chars = Array.from(passage);
+    let correct = 0;
+    for (let i = 0; i < typed.length; i++) if (typed[i] === chars[i]) correct += 1;
+    const elapsed = started ? Math.min(30, (performance.now() - t0) / 1000) : 0;
+    const wpm = elapsed > 0.5 ? Math.round((correct / 5) / (elapsed / 60)) : 0;
+    const acc = typed.length ? Math.round((correct / typed.length) * 100) : 100;
+    $('twWpm').textContent = String(wpm);
+    $('twAcc').textContent = String(acc);
+    $('twChars').textContent = String(typed.length);
+    lastStats = { wpm, acc };
+    return { wpm, acc, correct, total: typed.length };
+  }
+  function tick() {
+    const left = Math.max(0, 30 - (performance.now() - t0) / 1000);
+    $('twTime').textContent = `${Math.ceil(left)}s`;
+    stats();
+    if (left <= 0) end();
+  }
+  function begin() {
+    started = true; finished = false;
+    t0 = performance.now();
+    clearInterval(timer);
+    timer = window.setInterval(tick, 200);
+    $('twCardBtn').classList.add('hide');
+    $('twCard').classList.add('hide');
+    $('twShare').classList.add('hide');
+    $('twDown').classList.add('hide');
+    $('twMeta').textContent = '';
+  }
+  function end() {
+    clearInterval(timer);
+    const s = stats();
+    finished = true; started = false;
+    $('twTime').textContent = '0s';
+    $('twMeta').textContent = `${s.wpm} wpm · ${s.acc}% accuracy · ${s.correct}/${s.total} correct`;
+    $('twCardBtn').classList.remove('hide');
+    input.readOnly = true;
+  }
+  function restart() {
+    clearInterval(timer);
+    started = false; finished = false; cardBlob = null;
+    input.readOnly = false;
+    $('twTime').textContent = '30s';
+    $('twWpm').textContent = '0'; $('twAcc').textContent = '100'; $('twChars').textContent = '0';
+    $('twCardBtn').classList.add('hide');
+    $('twCard').classList.add('hide');
+    $('twShare').classList.add('hide');
+    $('twDown').classList.add('hide');
+    $('twMeta').textContent = '';
+    pickPassage();
+    input.focus();
+  }
+  input.addEventListener('input', () => {
+    if (finished) return;
+    if (!started) { if (!input.value) return; begin(); }
+    render();
+    stats();
+  });
+  $('twRestart').addEventListener('click', restart);
+  $('twEn').addEventListener('click', () => {
+    lang = 'en';
+    $('twEn').setAttribute('aria-selected', 'true'); $('twAr').setAttribute('aria-selected', 'false');
+    restart();
+  });
+  $('twAr').addEventListener('click', () => {
+    lang = 'ar';
+    $('twAr').setAttribute('aria-selected', 'true'); $('twEn').setAttribute('aria-selected', 'false');
+    restart();
+  });
+  $('twCardBtn').addEventListener('click', async () => {
+    await waitFonts();
+    const s = lastStats;
+    const verdict = s.wpm >= 80 ? 'Fast' : s.wpm >= 60 ? 'Professional pace' : s.wpm >= 40 ? 'Average' : 'Keep practising';
+    cardBlob = await makeShareCard({
+      kicker: `Typing test · ${lang === 'ar' ? 'عربي' : 'English'}`,
+      headline: `${s.wpm} WPM`,
+      sub: `${verdict} — ${s.acc}% accuracy in 30 seconds.`,
+      foot: 'Typing speed',
+      ink: INKS.plum,
+    });
+    const img = $('twCard') as HTMLImageElement;
+    img.src = URL.createObjectURL(cardBlob);
+    img.classList.remove('hide');
+    $('twShare').classList.remove('hide');
+    $('twDown').classList.remove('hide');
+  });
+  $('twShare').addEventListener('click', async () => {
+    if (!cardBlob) return;
+    const r = await shareBlob(cardBlob, 'mrsalih-typing.png', `I typed ${lastStats.wpm} WPM at ${lastStats.acc}% accuracy. Beat it: mrsalih.top/play/typing-speed/`);
+    if (r === 'downloaded') $('twMeta').textContent = 'Card downloaded — post it anywhere.';
+  });
+  $('twDown').addEventListener('click', () => { if (cardBlob) downloadBlob(cardBlob, 'mrsalih-typing.png'); });
+  restart();
+</script>
