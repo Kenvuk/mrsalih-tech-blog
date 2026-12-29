@@ -16,6 +16,10 @@ const tools = [
   { href: '/tools/word-counter/', k: 'Count', name: 'Word and Character Counter', text: 'Words, characters, sentences, reading and speaking time, and repeated keywords as you type.' },
   { href: '/tools/case-converter/', k: 'Case', name: 'Case Converter', text: 'UPPERCASE, lowercase, Sentence case, Title Case, camelCase, snake_case and kebab-case in one click.' },
   { href: '/tools/age-calculator/', k: 'Dates', name: 'Age Calculator', text: 'Exact age in years, months and days from a birth date, age on any date, weekday born and next birthday.' },
+  { href: '/tools/image-to-pdf/', k: 'To PDF', name: 'Images to PDF', text: 'Combine JPG, PNG and WebP images into one PDF: reorder pages, A4, Letter or fit-to-image, margins.' },
+  { href: '/tools/json-formatter/', k: 'JSON', name: 'JSON Formatter', text: 'Pretty-print, minify, validate and sort JSON keys. Errors reported with line and column.' },
+  { href: '/tools/fancy-text/', k: 'Fancy', name: 'Fancy Text Generator', text: '25 Unicode text styles for bios and names: bold, script, fraktur, circled, small caps, upside down, zalgo.' },
+  { href: '/tools/color-palette/', k: 'Colours', name: 'Color Palette Extractor', text: 'Get the six dominant colours of an image with hex, RGB, HSL and CSS variables.' },
 ];
 
 const ld = {
@@ -29,7 +33,7 @@ const ld = {
 
 <Base
   title="Free tools: images, PDF, QR codes, passwords, Arabic and Cyrillic text"
-  description="Fourteen free browser tools: image compressor and converter, resizer presets, EXIF remover, PDF merge and split, favicon and QR generators, password generator, Base64, word counter, case converter, age calculator, Arabic tashkeel and a Bulgarian/Russian name generator. No account, files never uploaded."
+  description="Eighteen free browser tools: image compressor and converter, resizer presets, EXIF remover, PDF merge and split, favicon and QR generators, password generator, Base64, word counter, case converter, age calculator, Arabic tashkeel and a Bulgarian/Russian name generator. No account, files never uploaded."
 >
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />
   <div class="wrap tool-page">
@@ -37,7 +41,7 @@ const ld = {
     <header class="page-head">
       <p class="tool-badge"><b></b> Runs in your browser · no upload · no account</p>
       <h1>Free tools</h1>
-      <p>Fourteen small utilities for the annoying bits of everyday work: photos, PDFs, favicons, QR codes, passwords and text. Each one works entirely on your device. Your files are never uploaded, there is no queue and nothing to sign up for.</p>
+      <p>Eighteen small utilities for the annoying bits of everyday work: photos, PDFs, favicons, QR codes, passwords and text. Each one works entirely on your device. Your files are never uploaded, there is no queue and nothing to sign up for.</p>
     </header>
 
     <div class="tool-tiles">
@@ -65,7 +69,8 @@ const ld = {
         limit, the <a href="/tools/image-converter/">converter</a> moves between JPEG, PNG
         and WebP, the <a href="/tools/image-resizer/">resizer</a> applies platform presets and
         the <a href="/tools/remove-metadata/">metadata remover</a> strips EXIF and GPS. For
-        documents: the <a href="/tools/pdf-merge-split/">PDF tool</a> merges and splits. For
+        documents: the <a href="/tools/pdf-merge-split/">PDF tool</a> merges and splits and the
+        <a href="/tools/image-to-pdf/">images to PDF</a> tool turns photos into pages. For
         the web: the <a href="/tools/favicon-generator/">favicon generator</a> outputs a
         complete icon set and the <a href="/tools/qr-code-generator/">QR generator</a> makes
         codes for print and screen. For security: the <a href="/tools/password-generator/">password

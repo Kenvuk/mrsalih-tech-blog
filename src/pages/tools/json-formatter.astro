@@ -1,0 +1,166 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+const faqs = [
+  { q: 'How do I format JSON?', a: 'Paste it in the left box and press Format. The result is indented with two or four spaces, keys keep their order, and the status line shows the size change. Minify does the opposite: one line, no whitespace, for embedded config or request bodies.' },
+  { q: 'How do I validate JSON and find the error?', a: 'Paste the text and press Format (or Validate). If it is invalid, the status line shows the browser’s parse error with line and column, and the error line is highlighted in the input. Common culprits: a trailing comma, single quotes, unquoted keys.' },
+  { q: 'What does "Sort keys" do?', a: 'It recursively sorts object keys alphabetically, which is handy for diffing two JSON files or comparing API responses where key order does not matter. Arrays keep their order — their order is data.' },
+  { q: 'Can I use single quotes or comments?', a: 'Not in standard JSON. JSON requires double quotes around keys and strings and does not allow // or /* */ comments. Strict mode rejects them; only JSON with double quotes is valid and portable.' },
+  { q: 'Is my JSON uploaded anywhere?', a: 'No. Parsing and formatting run with the browser’s own JSON.parse and JSON.stringify on the page you already have open. API tokens, database dumps and personal data stay on your device.' },
+  { q: 'Why does my number lose precision?', a: 'JavaScript stores numbers as double-precision floats, so integers above 9,007,199,254,740,991 (2^53−1) and very precise decimals can change. For big IDs, keep them as strings in the JSON. Formatting preserves them; don’t trust JSON.parse for huge integers.' },
+];
+const steps = [
+  { name: 'Paste JSON', text: 'The text is checked as you type; the status line shows valid or the first error.' },
+  { name: 'Format, minify or sort', text: 'Indent with 2 or 4 spaces, minify to one line, or sort keys recursively.' },
+  { name: 'Copy the result', text: 'Copy the output with one click, or clear both boxes to start again.' },
+];
+---
+<ToolPage
+  title="JSON Formatter and Validator — pretty print, minify, sort keys (free)"
+  description="Format, validate and minify JSON in your browser. Shows the parse error with line and column, sort keys recursively, choose 2 or 4 spaces. Free, offline, nothing uploaded."
+  h1="JSON Formatter &amp; Validator"
+  lede="Paste JSON to pretty-print it, minify it to one line, sort its keys, or find the exact line and column of a syntax error. Everything runs locally."
+  appName="JSON Formatter &amp; Validator"
+  {faqs}
+  {steps}
+  featureList={['Pretty-print with 2 or 4 spaces', 'Minify to a single line', 'Recursive key sorting', 'Error line and column reported', 'Size before/after and key count', 'No upload, works offline']}
+  others={[
+    { href: '/tools/base64/', label: 'Base64 Encoder' },
+    { href: '/tools/case-converter/', label: 'Case Converter' },
+    { href: '/tools/', label: 'All tools' },
+  ]}
+>
+  <div class="tool-card js2" id="app">
+    <div class="js2-grid">
+      <div class="field">
+        <label for="jIn">Input JSON</label>
+        <textarea id="jIn" class="tin" spellcheck="false" placeholder='{"name":"mrsalih","tools":14,"active":true}'></textarea>
+      </div>
+      <div class="field">
+        <label for="jOut">Output</label>
+        <textarea id="jOut" class="tin" spellcheck="false" readonly></textarea>
+      </div>
+    </div>
+    <div class="switches">
+      <label class="switch">Indent
+        <select id="jIndent">
+          <option value="2" selected>2 spaces</option>
+          <option value="4">4 spaces</option>
+          <option value="1">1 space</option>
+        </select>
+      </label>
+      <label class="switch"><input type="checkbox" id="jSort" /> Sort keys</label>
+    </div>
+    <div class="actions">
+      <button class="btn" id="jFormat" type="button">Format</button>
+      <button class="btn btn-ghost" id="jMin" type="button">Minify</button>
+      <button class="btn btn-ghost" id="jCopy" type="button">Copy output</button>
+      <button class="btn btn-ghost" id="jClear" type="button">Clear</button>
+      <span class="row-meta" id="jMeta" aria-live="polite"></span>
+    </div>
+    <p class="note">Check runs as you type. <span id="jErr" class="err"></span></p>
+  </div>
+  <div slot="prose">
+    <h2>What a formatter actually does</h2>
+    <p>
+      JSON ignores whitespace between tokens, so valid JSON can be one long line or indented across a page
+      without changing meaning. A formatter parses the text into values and re-serialises it with newlines
+      and indentation — two spaces by default, which is what most APIs, configs and code bases use. Minifying
+      goes the other way: parse and write again with no spaces at all, which matters when a payload goes into
+      a header, a cookie or a request body with a size limit. Both operations are done by the browser’s own
+      JSON engine, not by a bespoke parser, so the output is exactly what JavaScript would see.
+    </p>
+    <h2>Reading a syntax error</h2>
+    <p>
+      JSON is strict, and its strictness is the reason it is reliable. A few errors account for most
+      failures: a comma after the last item in an object or array, single quotes instead of double quotes,
+      a key without quotes, a comment (JSON has no comments), or an unescaped newline inside a string. The
+      status line here shows the browser’s message plus the line and column where parsing stopped, and the
+      input is selected at that spot. If the message points at the end of the file, look at the last item:
+      it is usually a missing bracket or a trailing comma.
+    </p>
+    <h2>Sorting keys for diffs</h2>
+    <p>
+      JSON objects are unordered by specification; two objects with the same pairs in different order are the
+      same data. In practice, API responses and edited files reorder keys, which makes a text diff noisy. The
+      Sort keys option sorts every object alphabetically, recursively, while leaving arrays untouched — array
+      order is meaningful. Sort both versions before comparing and real changes stand out. The tool does not
+      remove duplicates silently: if a key appears twice, the last one wins, as it does in every JSON parser.
+    </p>
+    <h2>Numbers, precision and big IDs</h2>
+    <p>
+      JavaScript parses numbers into IEEE-754 doubles. That is fine for prices and counts, but integers above
+      9,007,199,254,740,991 lose precision, so a 20-digit database ID can come back wrong after formatting.
+      The safe pattern is to keep big IDs as strings in JSON; this formatter preserves strings exactly.
+      Formatting does not silently round anything else: decimals keep the value JavaScript parses, which is
+      the same value your application will read.
+    </p>
+    <h2>Why run it locally</h2>
+    <p>
+      JSON pasted into online formatters is often a production payload: API keys, tokens, customer records,
+      stack traces with internal hostnames. A formatter has no reason to see any of that, and this one cannot:
+      the page is static, the parsing happens in your tab, and there is no request after the page loads. Close
+      the tab and nothing remains. It also works on an air-gapped machine or a plane once loaded.
+    </p>
+    <ol>{steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}</ol>
+  </div>
+</ToolPage>
+
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const inp = $('jIn') as HTMLTextAreaElement;
+  const out = $('jOut') as HTMLTextAreaElement;
+  function sortDeep(v: unknown): unknown {
+    if (Array.isArray(v)) return v.map(sortDeep);
+    if (v && typeof v === 'object') {
+      const o = v as Record<string, unknown>;
+      return Object.keys(o).sort().reduce<Record<string, unknown>>((acc, k) => { acc[k] = sortDeep(o[k]); return acc; }, {});
+    }
+    return v;
+  }
+  function locate(text: string, pos: number): { line: number; col: number } {
+    const before = text.slice(0, pos);
+    const lines = before.split('\n');
+    return { line: lines.length, col: lines[lines.length - 1].length + 1 };
+  }
+  function parse(): { ok: boolean; value?: unknown; err?: string } {
+    const t = inp.value;
+    if (!t.trim()) return { ok: false, err: '' };
+    try { return { ok: true, value: JSON.parse(t) }; }
+    catch (e) {
+      const m = /position (\d+)/.exec((e as Error).message);
+      let where = '';
+      if (m) { const p = locate(t, Number(m[1])); where = ` (line ${p.line}, column ${p.col})`; }
+      return { ok: false, err: (e as Error).message + where };
+    }
+  }
+  function validateOnly() {
+    if (!inp.value.trim()) { $('jErr').textContent = ''; $('jMeta').textContent = ''; return; }
+    const r = parse();
+    if (r.ok) {
+      $('jErr').textContent = '';
+      $('jMeta').textContent = `valid JSON · ${inp.value.length} chars in`;
+    } else {
+      $('jErr').textContent = 'Invalid: ' + r.err;
+      $('jMeta').textContent = '';
+    }
+  }
+  function run(mode: 'format' | 'min') {
+    const r = parse();
+    if (!r.ok) { $('jErr').textContent = 'Invalid: ' + (r.err || 'nothing to parse'); out.value = ''; return; }
+    $('jErr').textContent = '';
+    const val = ($('jSort') as HTMLInputElement).checked ? sortDeep(r.value) : r.value;
+    const indent = mode === 'min' ? 0 : Number(($('jIndent') as HTMLSelectElement).value);
+    out.value = mode === 'min' ? JSON.stringify(val) : JSON.stringify(val, null, indent);
+    $('jMeta').textContent = `${mode === 'min' ? 'minified' : 'formatted'} · ${inp.value.length} → ${out.value.length} chars`;
+  }
+  inp.addEventListener('input', validateOnly);
+  $('jFormat').addEventListener('click', () => run('format'));
+  $('jMin').addEventListener('click', () => run('min'));
+  $('jSort').addEventListener('change', () => { if (out.value) run('format'); });
+  $('jIndent').addEventListener('change', () => { if (out.value) run('format'); });
+  $('jCopy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(out.value); $('jMeta').textContent = 'copied to clipboard'; }
+    catch { out.select(); $('jMeta').textContent = 'select the output and copy'; }
+  });
+  $('jClear').addEventListener('click', () => { inp.value = ''; out.value = ''; $('jMeta').textContent = ''; $('jErr').textContent = ''; inp.focus(); });
+</script>

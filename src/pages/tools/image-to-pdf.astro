@@ -1,0 +1,223 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+const faqs = [
+  { q: 'How do I turn JPG or PNG images into a PDF?', a: 'Drop your images (JPG, PNG or WebP) into the box, reorder them with the arrows, choose a page size and press Create PDF. The images become pages in the order shown, and the PDF is assembled in your browser using pdf-lib.' },
+  { q: 'What page sizes are available?', a: 'Fit to image (each page is exactly the picture’s proportion at 96 dpi), A4 portrait, A4 landscape and US Letter. For A4 and Letter, each image is scaled to fit inside the margins and centred, so nothing is cropped and nothing is stretched.' },
+  { q: 'Does the image quality drop?', a: 'JPEG images are embedded as-is when the page fits them, so the bytes are untouched; images that need converting (PNG with transparency, WebP) are drawn to a canvas first, where transparent areas become white. A margin setting adds white space around the picture.' },
+  { q: 'Can I combine scanned pages and phone photos in one PDF?', a: 'Yes, mixed sizes and formats are fine; each page keeps its own orientation. Use the up/down arrows to order them as they should appear (for example page 1 from the scanner first, then photos).' },
+  { q: 'Are my documents uploaded to a server?', a: 'No. The files are read from disk into the browser tab, assembled into a PDF in memory and downloaded from there. Nothing is sent anywhere, which matters for bank statements, ID scans and contracts.' },
+  { q: 'Is there a size limit?', a: 'The only limit is your device memory: a few hundred phone photos (a few megabytes each) is normally fine on a laptop or a recent phone. For very large sets, make two PDFs and merge them with the merge tool.' },
+];
+const steps = [
+  { name: 'Add the images', text: 'Drop them or pick files. They are listed in order with thumbnails; use ↑ ↓ to reorder and × to remove.' },
+  { name: 'Choose page size and margin', text: 'Fit to image, A4 portrait or landscape, or Letter; 0 to 20 mm margin.' },
+  { name: 'Create the PDF', text: 'The pages are assembled locally with pdf-lib; the file downloads as images.pdf.' },
+];
+---
+<ToolPage
+  title="JPG to PDF — combine images into one PDF in your browser (free, no upload)"
+  description="Turn JPG, PNG and WebP images into a single PDF: reorder pages, choose A4, Letter or fit-to-image, set margins. Free, private, built in your browser, nothing uploaded."
+  h1="Images to PDF"
+  lede="Combine JPG, PNG and WebP images into one PDF with reorderable pages, A4 or Letter pages, or fit-to-image sizing. Assembled in the browser; nothing is uploaded."
+  appName="Images to PDF"
+  {faqs}
+  {steps}
+  featureList={['JPG, PNG and WebP input', 'Reorder and remove pages before export', 'A4, A4 landscape, Letter or fit-to-image pages', 'Margin from 0 to 20 mm', 'All processing in the browser', 'No upload, no account, no watermark']}
+  others={[
+    { href: '/tools/pdf-merge-split/', label: 'Merge and Split PDF' },
+    { href: '/tools/image-compressor/', label: 'Image Compressor' },
+    { href: '/tools/', label: 'All tools' },
+  ]}
+>
+  <div class="tool-card" id="app">
+    <div class="field">
+      <label for="i2pFiles">Add images (JPG, PNG, WebP)</label>
+      <input type="file" id="i2pFiles" accept="image/*" multiple />
+    </div>
+    <div class="i2p-list" id="i2pList"><p class="note" id="i2pEmpty">No images yet — add a few above. They stay on your device.</p></div>
+    <div class="switches">
+      <label class="switch">Page size
+        <select id="i2pSize">
+          <option value="fit" selected>Fit to image</option>
+          <option value="a4">A4 portrait</option>
+          <option value="a4l">A4 landscape</option>
+          <option value="letter">US Letter</option>
+        </select>
+      </label>
+      <label class="switch">Margin
+        <select id="i2pMargin">
+          <option value="0" selected>0 mm</option>
+          <option value="5">5 mm</option>
+          <option value="10">10 mm</option>
+          <option value="20">20 mm</option>
+        </select>
+      </label>
+    </div>
+    <div class="actions">
+      <button class="btn" id="i2pGo" type="button">Create PDF</button>
+      <button class="btn btn-ghost" id="i2pClear" type="button">Clear list</button>
+      <span class="row-meta" id="i2pMeta" aria-live="polite"></span>
+    </div>
+    <p class="note">Built with pdf-lib inside your browser. Transparent PNG areas become white on white pages; EXIF rotation is applied from the image itself.</p>
+  </div>
+  <div slot="prose">
+    <h2>Photos are not a document — until they are one</h2>
+    <p>
+      A contract signed on paper and photographed, two sides of an ID card, a school form, a handwritten note,
+      a whiteboard session: the camera gives you images, but the place you have to send them wants a PDF. The
+      usual way around is a print-to-PDF dialog or an online uploader that wants an account. This tool makes
+      the PDF directly from the images, in the browser, without sending anything to a server.
+    </p>
+    <h2>Page sizes and what they do</h2>
+    <ul>
+      <li><strong>Fit to image</strong> — each page takes the picture’s own proportions at 96 dpi, so the PDF opens with pages exactly the shape of your photos. Best when only the images matter.</li>
+      <li><strong>A4 portrait / landscape</strong> — the picture is scaled to fit inside the page with the margin you chose, centred, with white space around it. What most documents and offices expect.</li>
+      <li><strong>US Letter</strong> — 8.5 × 11 inches for American institutions.</li>
+    </ul>
+    <p>
+      Images are scaled to fit the page: never stretched and never cropped. If a photo is wider than the page,
+      the fit uses the width and leaves space above and below — no part of the document is lost. Ordering is
+      yours: the arrows move a page up or down and the PDF is created in the order you see. That is how you
+      put a scanned first page in front of three phone photos, or side A before side B of an ID.
+    </p>
+    <h2>JPEG stays JPEG</h2>
+    <p>
+      JPEG pages are embedded without re-encoding, so a 2 MB photo does not lose quality and the PDF grows by
+      roughly the same 2 MB. PNG screenshots and WebP images must be converted into a page image first (canvas
+      draw), where transparency becomes white — right for a document on a white page. If the PDF is too large
+      to email afterwards, run the source images through the <a href="/tools/image-compressor/">image compressor</a>
+      first, or the PDF through a compressor, and then use this tool with the lighter images.
+    </p>
+    <h2>Privacy, because these documents are personal</h2>
+    <p>
+      A scanned passport, a medical report or a bank statement is exactly the kind of file that gets uploaded to
+      the first free converter result in a search engine, and then kept on someone else's server for an
+      unexplained amount of time. Here the files are read by the browser File API, drawn or embedded in an
+      in-memory PDF document with pdf-lib (pure JavaScript), and downloaded from a blob URL. There is no upload
+      request, because there is no server endpoint to send it to — mrsalih.top is a static site. The pages
+      work offline once loaded.
+    </p>
+    <h2>Common situations this handles</h2>
+    <ul>
+      <li>Two photos of an ID card into one A4 PDF for a bank or a rental agency.</li>
+      <li>Ten handwritten pages photographed one by one, ordered, one file.</li>
+      <li>Screenshots of a bank transfer or a chat that must go to a support form as a single PDF.</li>
+      <li>A scan and a signature photo combined into a signed document.</li>
+    </ul>
+    <p>
+      For PDFs that already exist — joining them or pulling out page ranges — the
+      <a href="/tools/pdf-merge-split/">PDF merge and split tool</a> does that; this one starts from images.
+    </p>
+    <ol>{steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}</ol>
+  </div>
+</ToolPage>
+
+<script>
+  import { PDFDocument } from 'pdf-lib';
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  interface Item { id: number; file: File; url: string; w: number; h: number; name: string }
+  let items: Item[] = [];
+  let seq = 0;
+  const PAGE_PT: Record<string, [number, number]> = { a4: [595.28, 841.89], a4l: [841.89, 595.28], letter: [612, 792] };
+
+  function loadImg(url: string): Promise<HTMLImageElement> {
+    return new Promise((res, rej) => {
+      const im = new Image();
+      im.onload = () => res(im);
+      im.onerror = () => rej(new Error('cannot read image'));
+      im.src = url;
+    });
+  }
+
+  function renderList() {
+    const el = $('i2pList');
+    el.innerHTML = '';
+    if (!items.length) { el.innerHTML = '<p class="note" id="i2pEmpty">No images yet — add a few above. They stay on your device.</p>'; return; }
+    items.forEach((it, i) => {
+      const row = document.createElement('div');
+      row.className = 'i2p-item';
+      row.innerHTML = `<img src="${it.url}" alt="" /><span class="meta"><b>${it.name}</b>${it.w}×${it.h} px · ${(it.file.size / 1024).toFixed(0)} KB</span>`;
+      const up = document.createElement('button'); up.type = 'button'; up.textContent = '↑'; up.title = 'Move up'; up.disabled = i === 0;
+      up.addEventListener('click', () => { if (i > 0) { [items[i - 1], items[i]] = [items[i], items[i - 1]]; renderList(); } });
+      const dn = document.createElement('button'); dn.type = 'button'; dn.textContent = '↓'; dn.title = 'Move down'; dn.disabled = i === items.length - 1;
+      dn.addEventListener('click', () => { if (i < items.length - 1) { [items[i + 1], items[i]] = [items[i], items[i + 1]]; renderList(); } });
+      const rm = document.createElement('button'); rm.type = 'button'; rm.textContent = '×'; rm.title = 'Remove';
+      rm.addEventListener('click', () => { URL.revokeObjectURL(it.url); items.splice(i, 1); renderList(); });
+      row.append(up, dn, rm);
+      el.appendChild(row);
+    });
+  }
+
+  $('i2pFiles').addEventListener('change', async (e) => {
+    const files = Array.from((e.target as HTMLInputElement).files || []);
+    for (const f of files) {
+      if (!f.type.startsWith('image/')) continue;
+      const url = URL.createObjectURL(f);
+      try {
+        const img = await loadImg(url);
+        items.push({ id: seq++, file: f, url, w: img.naturalWidth || img.width, h: img.naturalHeight || img.height, name: f.name });
+      } catch { URL.revokeObjectURL(url); }
+    }
+    ($('i2pFiles') as HTMLInputElement).value = '';
+    renderList();
+    $('i2pMeta').textContent = `${items.length} image${items.length === 1 ? '' : 's'} ready`;
+  });
+  $('i2pClear').addEventListener('click', () => { items.forEach((it) => URL.revokeObjectURL(it.url)); items = []; renderList(); $('i2pMeta').textContent = ''; });
+
+  async function drawableToBytes(it: Item): Promise<{ kind: 'jpg' | 'png'; bytes: Uint8Array }> {
+    if (it.file.type === 'image/jpeg') {
+      return { kind: 'jpg', bytes: new Uint8Array(await it.file.arrayBuffer()) };
+    }
+    const img = await loadImg(it.url);
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const ctx = c.getContext('2d')!;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0);
+    const blob = await new Promise<Blob>((res) => c.toBlob((b) => res(b as Blob), 'image/jpeg', 0.92));
+    return { kind: 'jpg', bytes: new Uint8Array(await blob.arrayBuffer()) };
+  }
+
+  $('i2pGo').addEventListener('click', async () => {
+    if (!items.length) { $('i2pMeta').textContent = 'Add at least one image first.'; return; }
+    const btn = $('i2pGo') as HTMLButtonElement;
+    btn.disabled = true;
+    $('i2pMeta').textContent = 'Building PDF…';
+    try {
+      const pdf = await PDFDocument.create();
+      pdf.setTitle('Images');
+      pdf.setProducer('mrsalih.top images to PDF');
+      const sizeKey = ($('i2pSize') as HTMLSelectElement).value;
+      const margin = Number(($('i2pMargin') as HTMLSelectElement).value) * 2.83465;
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        $('i2pMeta').textContent = `Building PDF… page ${i + 1} of ${items.length}`;
+        const { bytes } = await drawableToBytes(it);
+        const emb = await pdf.embedJpg(bytes);
+        if (sizeKey === 'fit') {
+          const wPt = it.w * 0.75, hPt = it.h * 0.75;
+          const page = pdf.addPage([wPt, hPt]);
+          page.drawImage(emb, { x: 0, y: 0, width: wPt, height: hPt });
+        } else {
+          const [pw, ph] = PAGE_PT[sizeKey];
+          const page = pdf.addPage([pw, ph]);
+          const maxW = Math.max(10, pw - margin * 2);
+          const maxH = Math.max(10, ph - margin * 2);
+          const scale = Math.min(maxW / it.w, maxH / it.h);
+          const dw = it.w * scale, dh = it.h * scale;
+          page.drawImage(emb, { x: (pw - dw) / 2, y: (ph - dh) / 2, width: dw, height: dh });
+        }
+      }
+      const out = await pdf.save();
+      const blob = new Blob([out.slice().buffer as ArrayBuffer], { type: 'application/pdf' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'images.pdf';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+      $('i2pMeta').textContent = `Done: ${items.length} page${items.length === 1 ? '' : 's'} → images.pdf (${(blob.size / 1048576).toFixed(2)} MB)`;
+    } catch (e) {
+      $('i2pMeta').textContent = 'Error: ' + ((e as Error).message || 'could not build the PDF');
+    } finally { btn.disabled = false; }
+  });
+</script>

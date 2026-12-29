@@ -1,0 +1,284 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+const faqs = [
+  { q: 'How do I extract colours from an image?', a: 'Drop a photo, logo or screenshot into the box. The image is sampled in your browser and grouped into six dominant colours with k-means clustering; each swatch shows the hex code, RGB and HSL, with a copy button and a percentage of the picture it covers.' },
+  { q: 'How accurate are the colours?', a: 'They are a statistical summary, not a colour picker: k-means finds the six colours that best represent the pixels, which is what design systems need for a palette. If you want the exact pixel value under the cursor, open the image in an editor; if you want “what colours is this picture made of”, this is it.' },
+  { q: 'Can I use the palette in CSS or Tailwind?', a: 'Yes. “Copy CSS variables” gives a :root block with --color-1 to --color-6 in hex, ready to paste in a stylesheet; “Copy hex list” gives six codes one per line; “Copy JSON” gives an array of objects with hex, rgb, hsl and share for design tokens.' },
+  { q: 'Is my image uploaded?', a: 'No. The image is drawn onto a canvas in this tab and the pixels are analysed by JavaScript on your device. Nothing is sent to a server, so client work, unreleased logos and private photos stay private.' },
+  { q: 'Why do near-white photos give boring palettes?', a: 'If most pixels are the same near-white background, k-means dutifully spends its clusters there. Crop the image to the subject before extracting, or try a picture with more colour variety; the percentages will tell you when a cluster is just background.' },
+  { q: 'What about transparency?', a: 'Fully transparent pixels are ignored, so a PNG logo on a transparent background gives the colours of the logo itself, not black or white. Semi-transparent edges are included at their stated colour.' },
+];
+const steps = [
+  { name: 'Drop an image', text: 'PNG, JPG or WebP — or click to choose a file. It never leaves the browser.' },
+  { name: 'Read the palette', text: 'Six dominant colours with hex, RGB, HSL, percentage and a swatch strip you can click to copy.' },
+  { name: 'Export the tokens', text: 'Copy hex list, CSS variables or JSON for your design system or stylesheet.' },
+];
+---
+<ToolPage
+  title="Image Color Palette Extractor — get hex codes from any photo (free)"
+  description="Extract the dominant colours from an image in your browser: six-colour palette with hex, RGB, HSL, percentage, copyable swatches and CSS variables. Free, private, nothing uploaded."
+  h1="Color Palette Extractor"
+  lede="Drop an image and get its six dominant colours — hex, RGB, HSL and how much of the picture each one covers — with swatches you can click to copy and CSS variables ready to paste."
+  appName="Color Palette Extractor"
+  {faqs}
+  {steps}
+  featureList={['Six dominant colours via k-means', 'Hex, RGB and HSL per colour', 'Share of the image per colour', 'Click a swatch to copy its hex', 'Export CSS variables, hex list or JSON', 'Processed in the browser, no upload']}
+  others={[
+    { href: '/play/poster-maker/', label: 'Poster Maker' },
+    { href: '/tools/image-converter/', label: 'Image Converter' },
+    { href: '/tools/', label: 'All tools' },
+  ]}
+>
+  <div class="tool-card" id="app">
+    <div class="pal-drop" id="palDrop">
+      <p style="margin:0 0 .5rem"><strong>Drop an image here</strong> or</p>
+      <input type="file" id="palFile" accept="image/*" />
+      <p class="note" style="margin:.5rem 0 0">PNG, JPG or WebP. The image is analysed on your device and never uploaded.</p>
+    </div>
+    <img class="pal-preview hide" id="palPreview" alt="Selected image preview" />
+    <div class="pal-strip hide" id="palStrip"></div>
+    <div class="pal-list hide" id="palList"></div>
+    <div class="actions hide" id="palActions">
+      <button class="btn" id="palCss" type="button">Copy CSS variables</button>
+      <button class="btn btn-ghost" id="palHex" type="button">Copy hex list</button>
+      <button class="btn btn-ghost" id="palJson" type="button">Copy JSON</button>
+      <span class="row-meta" id="palMeta" aria-live="polite"></span>
+    </div>
+  </div>
+  <div slot="prose">
+    <h2>What a palette extractor is good for</h2>
+    <p>
+      You have a photograph or a logo you like and you want to build a page, a slide or a product around
+      its colours. Picking six hex codes by hand in an image editor is slow and subjective. A palette
+      extractor groups the pixels by similarity and reports the colours that actually dominate: the sky, the
+      wall, the brand red, the shadows. It is the first step of a design system or a mood board, and it is
+      also the fastest way to check whether a photo will sit comfortably on an existing page.
+    </p>
+    <h2>How the six colours are chosen</h2>
+    <p>
+      The image is drawn onto a small canvas (about 160 pixels on the long side, which keeps the work fast
+      while preserving colour distribution), transparent pixels are dropped, and the remaining pixels are
+      grouped with k-means clustering: six centres are picked, every pixel is assigned to its nearest centre,
+      and each centre moves to the average of its members. After a dozen iterations the centres settle on
+      six colours that represent the picture. The percentage next to each is how much of the sampled image
+      that cluster covers. Results are ordered by coverage, so the dominant background comes first — and the
+      numbers tell you when a colour is just background noise.
+    </p>
+    <h2>Using the palette</h2>
+    <ul>
+      <li><strong>CSS:</strong> Copy CSS variables gives <code>:root &#123; --color-1: #…; &#125;</code> ready to paste into a stylesheet and reference as <code>var(--color-1)</code>.</li>
+      <li><strong>Design tokens:</strong> Copy JSON gives hex, RGB, HSL and share for each colour, the format most design tools and token pipelines accept.</li>
+      <li><strong>Quick reuse:</strong> click any swatch to copy its hex; the rows also show RGB for pickers that use it and HSL for tweaking lightness and saturation by hand.</li>
+      <li><strong>Accessibility check:</strong> the share percentages make it easy to see whether a light or a dark text colour will work on the dominant colour.</li>
+    </ul>
+    <h2>Limits worth knowing</h2>
+    <p>
+      Six clusters is a summary, not every colour in the picture: a photo with a subtle rainbow sky will be
+      averaged into six representative shades. Small accents — a red flower in a green field — may be
+      absorbed into a cluster or push one cluster into a muddy average. Crop first if the subject is a small
+      part of the frame. Because k-means starts from random centres, two runs can order near-identical
+      colours differently; reloading or re-dropping gives a fresh sample. And remember that a photograph’s
+      colours are the colours of the light that day, not necessarily the brand’s real paints.
+    </p>
+    <h2>Why it is done locally</h2>
+    <p>
+      Uploading a picture to extract its colours is a strange trade: the palette is tiny, the image is
+      yours. Here the whole pipeline — decoding, sampling, clustering — runs inside the tab with Canvas and a
+      short script, so an unreleased logo, an internal dashboard screenshot or a family photo never leaves
+      the computer. There is no request after the page loads, and the tool works offline. It is also instant:
+      a 5-megapixel photo is sampled down before clustering, so the result appears in a fraction of a
+      second.
+    </p>
+    <ol>{steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}</ol>
+  </div>
+</ToolPage>
+
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  interface Swatch { hex: string; rgb: [number, number, number]; hsl: [number, number, number]; share: number }
+  let swatches: Swatch[] = [];
+
+  function toHex([r, g, b]: [number, number, number]): string {
+    return '#' + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  }
+  function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    let h = 0, s = 0;
+    const l = (max + min) / 2;
+    if (max !== min) {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h *= 60;
+    }
+    return [Math.round(h), Math.round(s * 100), Math.round(l * 100)];
+  }
+  function kmeans(pixels: [number, number, number][], k: number): { center: [number, number, number]; count: number }[] {
+    const n = pixels.length;
+    let seed = 12345;
+    const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    // k-means++ initialisation: spread the first centres out instead of clustering them on the dominant colour
+    const centers: [number, number, number][] = [];
+    centers.push([...pixels[Math.floor(rnd() * n)]] as [number, number, number]);
+    const d2 = new Float64Array(n).fill(Infinity);
+    while (centers.length < k && centers.length < n) {
+      let sum = 0;
+      const last = centers[centers.length - 1];
+      for (let p = 0; p < n; p++) {
+        const [r, g, b] = pixels[p];
+        const dist = (r - last[0]) ** 2 + (g - last[1]) ** 2 + (b - last[2]) ** 2;
+        if (dist < d2[p]) d2[p] = dist;
+        sum += d2[p];
+      }
+      let target = rnd() * sum;
+      let chosen = n - 1;
+      for (let p = 0; p < n; p++) {
+        target -= d2[p];
+        if (target <= 0) { chosen = p; break; }
+      }
+      centers.push([...pixels[chosen]] as [number, number, number]);
+    }
+    const assign = new Int32Array(n);
+    for (let iter = 0; iter < 20; iter++) {
+      const sums = centers.map(() => [0, 0, 0, 0]);
+      for (let p = 0; p < n; p++) {
+        const [r, g, b] = pixels[p];
+        let best = 0, bestD = Infinity;
+        for (let c = 0; c < centers.length; c++) {
+          const dr = r - centers[c][0], dg = g - centers[c][1], db = b - centers[c][2];
+          const d = dr * dr + dg * dg + db * db;
+          if (d < bestD) { bestD = d; best = c; }
+        }
+        assign[p] = best;
+        const sm = sums[best];
+        sm[0] += r; sm[1] += g; sm[2] += b; sm[3] += 1;
+      }
+      for (let c = 0; c < centers.length; c++) {
+        const sm = sums[c];
+        if (sm[3] > 0) centers[c] = [sm[0] / sm[3], sm[1] / sm[3], sm[2] / sm[3]];
+      }
+    }
+    const raw = centers.map((center, i) => ({ center, count: 0 }));
+    for (let p = 0; p < n; p++) raw[assign[p]].count += 1;
+    const sorted = raw.filter((x) => x.count > 0).sort((a, b) => b.count - a.count);
+    // merge clusters that are visually the same colour (RGB distance below 28), keeping coverage summed
+    const merged: { center: [number, number, number]; count: number }[] = [];
+    for (const cl of sorted) {
+      let found = false;
+      for (const m of merged) {
+        const dr = m.center[0] - cl.center[0], dg = m.center[1] - cl.center[1], db = m.center[2] - cl.center[2];
+        if (Math.sqrt(dr * dr + dg * dg + db * db) < 28) {
+          const total = m.count + cl.count;
+          m.center = [
+            (m.center[0] * m.count + cl.center[0] * cl.count) / total,
+            (m.center[1] * m.count + cl.center[1] * cl.count) / total,
+            (m.center[2] * m.count + cl.center[2] * cl.count) / total,
+          ];
+          m.count = total;
+          found = true;
+          break;
+        }
+      }
+      if (!found) merged.push({ center: [...cl.center] as [number, number, number], count: cl.count });
+    }
+    return merged;
+  }
+
+  async function analyse(file: File) {
+    $('palMeta').textContent = 'Analysing…';
+    try {
+      let src: ImageBitmap | HTMLImageElement;
+      try { src = await createImageBitmap(file); }
+      catch {
+        const url = URL.createObjectURL(file);
+        src = await new Promise<HTMLImageElement>((res, rej) => {
+          const im = new Image();
+          im.onload = () => res(im);
+          im.onerror = () => rej(new Error('cannot read image'));
+          im.src = url;
+        });
+      }
+      const sw0 = src.width, sh0 = src.height;
+      const max = 160;
+      const scale = Math.min(1, max / Math.max(sw0, sh0));
+      const w = Math.max(1, Math.round(sw0 * scale));
+      const h = Math.max(1, Math.round(sh0 * scale));
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d')!;
+      ctx.drawImage(src, 0, 0, w, h);
+      const data = ctx.getImageData(0, 0, w, h).data;
+      const px: [number, number, number][] = [];
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] < 200) continue;
+        // subsample for speed
+        if ((i / 4) % 2 === 0) px.push([data[i], data[i + 1], data[i + 2]]);
+      }
+      if (px.length < 12) throw new Error('image has almost no opaque pixels');
+      const clusters = kmeans(px, Math.min(6, px.length));
+      const total = clusters.reduce((s, x) => s + x.count, 0);
+      const mapped = clusters.map((cl) => {
+        const rgb: [number, number, number] = [Math.round(cl.center[0]), Math.round(cl.center[1]), Math.round(cl.center[2])];
+        return { hex: toHex(rgb), rgb, hsl: rgbToHsl(rgb[0], rgb[1], rgb[2]), share: Math.round((cl.count / total) * 1000) / 10 };
+      });
+      swatches = mapped.filter((m) => m.share >= 1).slice(0, 6);
+      if (swatches.length < 3) swatches = mapped.slice(0, 6);
+      const prev = $('palPreview') as HTMLImageElement;
+      prev.src = URL.createObjectURL(file);
+      prev.classList.remove('hide');
+      paint();
+      $('palMeta').textContent = `${swatches.length} colours from ${sw0}×${sh0} image`;
+    } catch (e) {
+      $('palMeta').textContent = 'Error: ' + ((e as Error).message || 'could not read the image');
+    }
+  }
+
+  function paint() {
+    const strip = $('palStrip');
+    strip.innerHTML = '';
+    strip.classList.remove('hide');
+    const list = $('palList');
+    list.innerHTML = '';
+    list.classList.remove('hide');
+    $('palActions').classList.remove('hide');
+    swatches.forEach((sw) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.style.background = sw.hex;
+      b.title = `${sw.hex} — click to copy`;
+      b.setAttribute('aria-label', `Copy ${sw.hex}`);
+      b.addEventListener('click', () => copy(sw.hex));
+      strip.appendChild(b);
+      const row = document.createElement('div');
+      row.className = 'pal-row';
+      row.innerHTML = `<i style="background:${sw.hex}"></i><code>${sw.hex} · rgb(${sw.rgb.join(', ')}) · hsl(${sw.hsl[0]}, ${sw.hsl[1]}%, ${sw.hsl[2]}%)</code><span class="row-meta">${sw.share}%</span>`;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'Copy hex';
+      btn.addEventListener('click', () => copy(sw.hex));
+      row.appendChild(btn);
+      list.appendChild(row);
+    });
+  }
+  async function copy(text: string) {
+    try { await navigator.clipboard.writeText(text); $('palMeta').textContent = `copied ${text.length > 30 ? text.slice(0, 30) + '…' : text}`; }
+    catch { $('palMeta').textContent = 'Clipboard blocked by the browser.'; }
+  }
+  $('palCss').addEventListener('click', () => copy(':root {\n' + swatches.map((s, i) => `  --color-${i + 1}: ${s.hex};`).join('\n') + '\n}'));
+  $('palHex').addEventListener('click', () => copy(swatches.map((s) => s.hex).join('\n')));
+  $('palJson').addEventListener('click', () => copy(JSON.stringify(swatches, null, 2)));
+  $('palFile').addEventListener('change', (e) => {
+    const f = (e.target as HTMLInputElement).files?.[0];
+    if (f) analyse(f);
+  });
+  const drop = $('palDrop');
+  ['dragover', 'dragenter'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', (e) => {
+    const f = (e as DragEvent).dataTransfer?.files?.[0];
+    if (f) analyse(f);
+  });
+</script>

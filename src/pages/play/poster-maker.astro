@@ -1,28 +1,28 @@
 ---
 import ToolPage from '../../components/ToolPage.astro';
 const faqs = [
-  { q: 'How do I make a poster with my name or a quote?', a: 'Type the word or short quote, optionally a line below it, pick an ink colour and a format (square or story), then Download PNG. The poster is drawn in your browser at 1080 pixels, in the same bold print style as the site.' },
-  { q: 'What size is the image?', a: 'Square is 1080×1080 pixels (Instagram post, profile tiles); Story is 1080×1350 pixels (Instagram portrait, Stories). Both are PNG, ready for Instagram, X, LinkedIn, WhatsApp or as a phone wallpaper.' },
-  { q: 'Which fonts does it use, and are they free?', a: 'Anton for the big word and Space Grotesk and Newsreader for the small type. All three are open-source fonts under the SIL Open Font License, self-hosted on this site, so images made here are yours to use commercially with no font licence to buy.' },
-  { q: 'Can I use the image commercially?', a: 'Yes. The rendered image contains no stock photography or licensed artwork — only type you wrote and colours. Nothing restricts selling a print of it or posting it for your brand; the site claims no rights over your text.' },
-  { q: 'Does my text leave my device?', a: 'No. The drawing happens on a canvas in the page; the image is created as a PNG blob in your browser. Nothing is uploaded, there is no API call and the site keeps no copy.' },
-  { q: 'Why does the band at the bottom say mrsalih.top?', a: 'That is the poster credit, like a magazine masthead — it appears in the preview and the export. It is part of the design; the card is free to share as is.' },
+  { q: 'How do I make a poster with my name or a quote?', a: 'Type the main line (a name, a slogan, a short quote), optionally a kicker above it, a subline and a footer, then choose a template, an ink colour and a format. The preview updates live; Download PNG saves a 1080-pixel or print-resolution file. Everything is drawn in your browser.' },
+  { q: 'What templates are there?', a: 'Headline (magazine cover with masthead rule and footer band), Quote (large serif italic with quotation mark), Split (accent side panel with vertical kicker), Frame (bordered centred card), Event (date and details layout with optional QR code) and Stack (the word repeated in alternating filled and outline rows).' },
+  { q: 'What sizes can I export?', a: 'Square 1080×1080 for Instagram posts and profile tiles, Story 1080×1350 for Instagram/Facebook stories, Wide 1200×630 for Open Graph and X cards, and Print A4 at 2480×3508 pixels (300 dpi) for actual paper.' },
+  { q: 'Can I add my own QR code to a poster?', a: 'Yes. In the Extras group, tick "Add QR code" and enter a URL. A real QR matrix is generated in your browser and placed on the poster (in the Event template it sits in the footer band). No short-link service is involved and the code never expires.' },
+  { q: 'Which fonts are used, and are they free to use?', a: 'Anton, Space Grotesk and Newsreader — all open-source under the SIL Open Font License and self-hosted on this site. Images you create are yours to use commercially with no font licence to buy; the footer credit is part of the design.' },
+  { q: 'Does my text leave my device?', a: 'No. The poster is drawn on a canvas in the page; the PNG is created as a blob in your browser. Nothing is uploaded, there is no API call and the site keeps no copy of your words or images.' },
 ];
 const steps = [
-  { name: 'Type the word or quote', text: 'Up to 60 characters: a name, a slogan, a phrase you like.' },
-  { name: 'Pick ink and format', text: 'Vermilion, cobalt, plum, olive or ink; square or story.' },
-  { name: 'Download or share', text: 'PNG at 1080 px, generated on your device; use Share on phones for the share sheet.' },
+  { name: 'Write the content', text: 'A main line, plus optional kicker, subline and footer.' },
+  { name: 'Pick a look', text: 'Template, ink colour, paper or ink background, typeface, alignment, shape and grain.' },
+  { name: 'Export', text: 'Download a PNG at 1080 px or print resolution, copy it to the clipboard, or use the share sheet on a phone.' },
 ];
 ---
 <ToolPage
-  title="Poster Maker — turn a name or quote into a print-style poster (free PNG)"
-  description="Make a bold print-style poster from a name or quote. Pick an ink colour, choose square or story format, download a 1080 px PNG. Free fonts, runs in your browser, nothing uploaded."
+  title="Poster Maker — print-style poster generator with templates, QR and print size (free)"
+  description="Make bold print-style posters from a name or quote: 6 templates, 5 inks, paper or ink ground, texture, geometric shapes, optional QR code, 1080 px or A4 300 dpi PNG export. Free, no upload, runs in your browser."
   h1="Poster Maker"
-  lede="Type a name or a short quote, pick an ink and a format, and get a 1080-pixel poster in the site's printed-paper style. Drawn on your device; your text never leaves the browser."
+  lede="A small poster studio in the browser: six layouts, ink and paper grounds, geometric shapes, grain, your own QR code, four export sizes from square to A4 print. Type it, tune it, download the PNG."
   appName="Poster Maker"
   {faqs}
   {steps}
-  featureList={['Word or quote poster in print style', 'Square 1080×1080 or story 1080×1350', 'Five ink colours', 'Open-source fonts (OFL) only', 'PNG download and native share', 'No upload, no account, no watermark except the site credit']}
+  featureList={['Six poster templates: Headline, Quote, Split, Frame, Event, Stack', 'Five ink colours, paper / ink / tint grounds', 'Anton, Space Grotesk or serif italic type', 'Shapes: sun, ticks, bars, halftone, ring', 'Optional QR code from any URL', 'Square, Story, Wide and A4 300 dpi export', 'Grain texture toggle, live preview, no upload']}
   others={[
     { href: '/tools/favicon-generator/', label: 'Favicon Generator' },
     { href: '/tools/image-resizer/', label: 'Image Resizer' },
@@ -30,86 +30,150 @@ const steps = [
   ]}
 >
   <div class="tool-card" id="app">
-    <div class="pm-grid">
-      <div>
-        <div class="field">
-          <label for="pmWord">Word or quote</label>
-          <textarea id="pmWord" class="tin" rows="3" maxlength="60" placeholder="Stay curious."></textarea>
+    <div class="pm2">
+      <div class="pm2-panel">
+        <div class="pm2-group">
+          <h3>Content</h3>
+          <label for="pmWord">Main line (word or quote)</label>
+          <textarea id="pmWord" rows="2" maxlength="80" placeholder="Stay curious."></textarea>
+          <label for="pmKicker">Kicker (small top line)</label>
+          <input id="pmKicker" type="text" maxlength="46" value="Issue 01 · Ideas" />
+          <label for="pmSub">Subline (under the big word)</label>
+          <input id="pmSub" type="text" maxlength="70" value="Mr Salih · 2026" />
+          <label for="pmFoot">Footer band text</label>
+          <input id="pmFoot" type="text" maxlength="28" value="mrsalih.top" />
         </div>
-        <div class="field">
-          <label for="pmSub">Small line below (optional)</label>
-          <input id="pmSub" class="tin" type="text" maxlength="70" placeholder="mrsalih, 2026" style="width:100%;padding:.5rem .6rem;border:1px solid #17140e33;border-radius:6px;background:#fffdf8;color:inherit;font:inherit" />
-        </div>
-        <div class="field">
-          <label>Ink</label>
-          <div class="pm-swatches" id="pmSwatches" role="group" aria-label="Ink colour">
-            <button type="button" class="pm-swatch" data-ink="#c2401f" style="background:#c2401f" aria-label="Vermilion" aria-pressed="true"></button>
-            <button type="button" class="pm-swatch" data-ink="#1e49b8" style="background:#1e49b8" aria-label="Cobalt" aria-pressed="false"></button>
-            <button type="button" class="pm-swatch" data-ink="#8a2b5f" style="background:#8a2b5f" aria-label="Plum" aria-pressed="false"></button>
-            <button type="button" class="pm-swatch" data-ink="#5f6a1f" style="background:#5f6a1f" aria-label="Olive" aria-pressed="false"></button>
-            <button type="button" class="pm-swatch" data-ink="#17140e" style="background:#17140e" aria-label="Ink" aria-pressed="false"></button>
+
+        <div class="pm2-group">
+          <h3>Template</h3>
+          <div class="pm2-mini" id="pmTpl" role="group" aria-label="Template">
+            <button type="button" class="pm2-chip" data-t="headline" aria-pressed="true">Headline</button>
+            <button type="button" class="pm2-chip" data-t="quote" aria-pressed="false">Quote</button>
+            <button type="button" class="pm2-chip" data-t="split" aria-pressed="false">Split</button>
+            <button type="button" class="pm2-chip" data-t="frame" aria-pressed="false">Frame</button>
+            <button type="button" class="pm2-chip" data-t="event" aria-pressed="false">Event</button>
+            <button type="button" class="pm2-chip" data-t="stack" aria-pressed="false">Stack</button>
+          </div>
+          <h3>Typeface</h3>
+          <div class="pm2-mini" id="pmFont" role="group" aria-label="Typeface">
+            <button type="button" class="pm2-chip" data-f="anton" aria-pressed="true">Anton</button>
+            <button type="button" class="pm2-chip" data-f="grotesk" aria-pressed="false">Grotesk</button>
+            <button type="button" class="pm2-chip" data-f="serif" aria-pressed="false">Serif italic</button>
+          </div>
+          <h3>Alignment</h3>
+          <div class="pm2-mini" id="pmAlign" role="group" aria-label="Alignment">
+            <button type="button" class="pm2-chip" data-a="left" aria-pressed="true">Left</button>
+            <button type="button" class="pm2-chip" data-a="center" aria-pressed="false">Centre</button>
           </div>
         </div>
-        <div class="field">
-          <label for="pmFmt">Format</label>
-          <select id="pmFmt">
-            <option value="square" selected>Square 1080 × 1080</option>
-            <option value="story">Story 1080 × 1350</option>
-          </select>
+
+        <div class="pm2-group">
+          <h3>Colour &amp; ground</h3>
+          <div class="pm2-swatches" id="pmSwatches" role="group" aria-label="Ink colour">
+            <button type="button" class="pm2-swatch" data-ink="#c2401f" style="background:#c2401f" aria-label="Vermilion" aria-pressed="true"></button>
+            <button type="button" class="pm2-swatch" data-ink="#1e49b8" style="background:#1e49b8" aria-label="Cobalt" aria-pressed="false"></button>
+            <button type="button" class="pm2-swatch" data-ink="#8a2b5f" style="background:#8a2b5f" aria-label="Plum" aria-pressed="false"></button>
+            <button type="button" class="pm2-swatch" data-ink="#5f6a1f" style="background:#5f6a1f" aria-label="Olive" aria-pressed="false"></button>
+            <button type="button" class="pm2-swatch" data-ink="#17140e" style="background:#17140e" aria-label="Ink" aria-pressed="false"></button>
+          </div>
+          <div class="pm2-mini" id="pmGround" role="group" aria-label="Background">
+            <button type="button" class="pm2-chip" data-b="paper" aria-pressed="true">Paper</button>
+            <button type="button" class="pm2-chip" data-b="ink" aria-pressed="false">Ink (dark)</button>
+            <button type="button" class="pm2-chip" data-b="tint" aria-pressed="false">Tint</button>
+          </div>
+          <h3>Shape</h3>
+          <div class="pm2-mini" id="pmShape" role="group" aria-label="Shape">
+            <button type="button" class="pm2-chip" data-s="none" aria-pressed="false">None</button>
+            <button type="button" class="pm2-chip" data-s="sun" aria-pressed="true">Sun</button>
+            <button type="button" class="pm2-chip" data-s="ticks" aria-pressed="false">Ticks</button>
+            <button type="button" class="pm2-chip" data-s="bars" aria-pressed="false">Bars</button>
+            <button type="button" class="pm2-chip" data-s="halftone" aria-pressed="false">Halftone</button>
+            <button type="button" class="pm2-chip" data-s="ring" aria-pressed="false">Ring</button>
+          </div>
+          <label class="switch" style="margin-top:.2rem"><input type="checkbox" id="pmGrain" checked /> Paper grain texture</label>
         </div>
-        <div class="actions">
+
+        <div class="pm2-group">
+          <h3>Format &amp; extras</h3>
+          <select id="pmFmt" aria-label="Format">
+            <option value="square" selected>Square — 1080 × 1080 (Instagram post)</option>
+            <option value="story">Story — 1080 × 1350 (Stories, portrait post)</option>
+            <option value="wide">Wide — 1200 × 630 (Open Graph, X card)</option>
+            <option value="print">Print A4 — 2480 × 3508 (300 dpi)</option>
+          </select>
+          <label class="switch"><input type="checkbox" id="pmQrOn" /> Add QR code</label>
+          <input id="pmQrUrl" type="text" placeholder="https://mrsalih.top/" aria-label="QR code URL" />
+        </div>
+
+        <div class="pm2-actions">
           <button class="btn" id="pmDown" type="button">Download PNG</button>
+          <button class="btn btn-ghost" id="pmCopy" type="button">Copy image</button>
           <button class="btn btn-ghost" id="pmShare" type="button">Share</button>
-          <button class="btn btn-ghost" id="pmRand" type="button">Random line</button>
+          <button class="btn btn-ghost" id="pmRand" type="button">Randomise</button>
         </div>
         <p class="row-meta" id="pmMeta" aria-live="polite"></p>
       </div>
-      <div>
-        <canvas id="pmCanvas" class="pm-preview" width="1080" height="1080" aria-label="Poster preview"></canvas>
+
+      <div class="pm2-preview">
+        <canvas id="pmCanvas" width="1080" height="1080" aria-label="Poster preview"></canvas>
       </div>
     </div>
-    <p class="note">Anton, Space Grotesk and Newsreader are SIL Open Font License fonts served by this site. The poster is rendered in your browser — nothing is uploaded.</p>
+    <p class="note">Anton, Space Grotesk and Newsreader are SIL Open Font License fonts served by this site. The QR code, the shapes and the poster are all rendered in your browser — nothing is uploaded and no account is needed.</p>
   </div>
   <div slot="prose">
-    <h2>Why a poster, not just an image quote</h2>
+    <h2>A typographic poster studio, not a template gallery</h2>
     <p>
-      Quote images are everywhere, and almost all of them look the same: a photo, a heart, a script font.
-      This maker goes the other way — the typographic poster of a magazine cover or a screen-print shop. A
-      single word or short sentence, set large in a heavy grotesk, on warm paper with one accent ink and a
-      black band at the foot. It is the same visual language used on the articles at mrsalih.top, so it
-      looks like something rather than a template.
+      Quote images and "poster makers" online usually mean the same thing: drop a photo, pick a script
+      font, centre the text. This maker goes the other way — the one-colour print poster of a magazine
+      cover or a screen-print shop, where the layout does the work. One big line in a heavy grotesk,
+      warm paper, a single accent ink, a band at the foot, and a spare geometric shape behind it. Every
+      element is drawn in the browser on a canvas, so there is no template image being stretched and no
+      server rendering a preview you later pay to download.
     </p>
-    <h2>What to put on one</h2>
+    <h2>The six templates, and when to use each</h2>
     <ul>
-      <li><strong>Your name</strong> — a profile tile or a story header for a personal brand.</li>
-      <li><strong>One word or motto</strong> — "Ship it", "Read more", "Slow down", a product launch slogan.</li>
-      <li><strong>A short quote</strong> — under 60 characters reads best; longer quotes shrink to fit.</li>
-      <li><strong>A number</strong> — "10,000", "2026", a price, a countdown for a launch.</li>
-      <li><strong>An event</strong> — date and city on the small line below, word large above.</li>
+      <li><strong>Headline</strong> — the magazine cover: kicker top left, masthead rule, big word, subline, ink band with footer. The default, and the right choice for names, mottos and launch slogans.</li>
+      <li><strong>Quote</strong> — a big serif italic line with a full-stop quotation mark in the accent ink, thin rules top and bottom, attribution under it. Made for something you actually quote.</li>
+      <li><strong>Split</strong> — a tall accent panel down one side with the kicker set vertically, the word in the remaining space. Looks like a poster for an exhibition or a concert.</li>
+      <li><strong>Frame</strong> — a double border with everything centred inside. Formal, certificate-like; good for a name, a date, an award.</li>
+      <li><strong>Event</strong> — kicker and date on top, the word large, details below, and if you enable the QR code it sits in the footer band. For announcements, shops, flyers.</li>
+      <li><strong>Stack</strong> — the word repeated in rows that alternate filled and outlined. Loud. Works best with one word of four to ten letters.</li>
     </ul>
-    <h2>Formats and colours</h2>
+    <h2>Colour, ground and texture</h2>
     <p>
-      Square 1080×1080 fits an Instagram post and a profile tile; Story 1080×1350 fits Instagram and
-      Facebook stories and phone wallpapers. Five inks are offered: vermilion, cobalt, plum, olive and plain
-      ink. Each is a single flat colour on the paper ground, like a one-colour screen print; the heavier
-      the word, the better the result. Short words look best, but the layout reflows: up to three lines are
-      fitted automatically and the type size steps down until everything fits the canvas.
+      Five inks — vermilion, cobalt, plum, olive and plain ink — on three grounds: paper (warm off-white),
+      ink (near-black with the ink colour as the accent) and tint (a pale wash of the chosen ink). A light
+      print grain is added by default because flat digital colour looks dead next to ink on paper; switch
+      it off for a clean look. Shapes add depth without images: a sun disc behind the headline, a row of
+      ticks above the band, diagonal bars, a halftone dot grid, or a thin ring behind the type. The type
+      itself is three families, each with its own job: Anton for huge condensed headlines, Space Grotesk
+      at 800 for a modern editorial look, and Newsreader italic for quotes and sublines. Alignment can be
+      left or centred per poster.
     </p>
-    <h2>Fonts and rights</h2>
+    <h2>Sizes: square, story, wide and A4 print</h2>
     <p>
-      The heavy face is Anton, an open-source display font ideal for not-too-long headlines; the small type
-      is Space Grotesk and Newsreader. All three are under the SIL Open Font License, which allows free
-      commercial use and embedding; they are self-hosted here, so no third-party request is made when you
-      generate a poster. The output image is yours: there is no stock photo, no licensed illustration and no
-      licence to buy, and the site claims no rights over your words. The footer credit is part of the design.
+      Square 1080×1080 is an Instagram post and a profile tile; Story 1080×1350 is the portrait post and
+      Stories format; Wide 1200×630 is the Open Graph / X card so links to a page show the poster as their
+      preview; Print A4 exports 2480×3508 pixels, which is exactly A4 at 300 dpi — send it to a printer or
+      a print-on-demand service. The layout is scaled for each format with the same margins, so a poster
+      that works square generally works in the other shapes too.
     </p>
-    <h2>How the download works</h2>
+    <h2>Your own QR code, made locally</h2>
     <p>
-      Pressing Download PNG serialises the canvas into a PNG blob in your browser and saves it — the image
-      is never sent to a server and the page cannot see what you typed. On phones, Share hands the file to
-      the native share sheet (Instagram, WhatsApp, Messages) if the browser supports sharing files; on a
-      desktop it falls back to the download. The preview is the same canvas that is exported, at 1080
-      pixels, so what you see is what the file contains.
+      Tick "Add QR code" and paste a URL: a real QR matrix is generated in the page by the open-source
+      qrcode library and embedded in the poster. Because the URL is encoded directly in the pattern, there
+      is no short-link service, nothing to expire and no scan analytics. It is the practical finishing
+      touch for a flyer or a shop poster: the image carries the link to your page, and the poster itself
+      is the thing people scan.
+    </p>
+    <h2>Export, clipboard and rights</h2>
+    <p>
+      Download PNG saves the canvas as a PNG blob in your browser. Copy image puts the PNG on the clipboard
+      where the browser supports ClipboardItem, so it pastes straight into Canva, Slides or a chat. Share
+      hands the file to the native share sheet on phones for Instagram, WhatsApp or Telegram. The output
+      is yours: the fonts are SIL Open Font License, the shapes are drawn by code, there is no stock
+      photography and the site claims no rights over the words you typed. The footer credit is part of the
+      design; edit the footer text to change it or clear it if you prefer the bare version.
     </p>
     <ol>{steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}</ol>
   </div>
@@ -117,92 +181,390 @@ const steps = [
 
 <script>
   import { downloadBlob, shareBlob, waitFonts } from '../../lib/share';
+  import QRCode from 'qrcode';
+
   const $ = (id: string) => document.getElementById(id) as HTMLElement;
   const canvas = $('pmCanvas') as HTMLCanvasElement;
   const ctx = canvas.getContext('2d')!;
   const PAPER = '#f1ebdd';
-  let ink = '#c2401f';
+  const INK = '#17140e';
+  const FORMATS: Record<string, { w: number; h: number; label: string }> = {
+    square: { w: 1080, h: 1080, label: '1080 × 1080' },
+    story: { w: 1080, h: 1350, label: '1080 × 1350' },
+    wide: { w: 1200, h: 630, label: '1200 × 630' },
+    print: { w: 2480, h: 3508, label: '2480 × 3508 · 300 dpi' },
+  };
+  interface Cfg { word: string; kicker: string; sub: string; foot: string; tpl: string; font: string; align: string; ink: string; bg: string; shape: string; grain: boolean; fmt: string; qr: string; }
+  const state: Cfg = { word: 'Stay curious.', kicker: 'Issue 01 · Ideas', sub: 'Mr Salih · 2026', foot: 'mrsalih.top', tpl: 'headline', font: 'anton', align: 'left', ink: '#c2401f', bg: 'paper', shape: 'sun', grain: true, fmt: 'square', qr: '' };
   let blob: Blob | null = null;
+  let qrCache: { url: string; canvas: HTMLCanvasElement } | null = null;
 
-  const RANDOM_LINES = ['Stay curious.', 'Ship it.', 'Read more.', 'Slow down.', 'Make it simple.', 'Start today.', 'Think clearly.', 'Keep going.', 'Less, but better.', 'Write it down.'];
-
-  function wrap(text: string, maxWidth: number): string[] {
-    const words = text.split(/\s+/);
-    const lines: string[] = [];
-    let line = '';
-    for (const w of words) {
-      const test = line ? line + ' ' + w : w;
-      if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = w; } else line = test;
-    }
-    if (line) lines.push(line);
-    return lines;
+  function hexMix(a: string, b: string, t: number): string {
+    const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+    const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+    const c = pa.map((v, i) => Math.round(v + (pb[i] - v) * t));
+    return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
   }
 
-  function draw() {
-    const W = 1080;
-    const H = ($('pmFmt') as HTMLSelectElement).value === 'story' ? 1350 : 1080;
-    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
-    ctx.fillStyle = PAPER;
-    ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = 'rgba(23,20,14,0.035)';
-    let seed = 11;
-    const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
-    for (let i = 0; i < 900; i++) ctx.fillRect(Math.floor(rnd() * W), Math.floor(rnd() * H), 2, 2);
+  function fontFor(font: string, size: number): string {
+    if (font === 'anton') return `400 ${size}px Anton, Impact, sans-serif`;
+    if (font === 'serif') return `italic 500 ${size}px "Newsreader", Georgia, serif`;
+    return `800 ${size}px "Space Grotesk", sans-serif`;
+  }
 
-    const M = 70;
-    // top masthead
-    ctx.fillStyle = '#17140e';
-    ctx.font = '700 30px "Space Grotesk", sans-serif';
+  function grain(W: number, H: number, alpha: number) {
     ctx.save();
-    ctx.letterSpacing = '6px';
-    ctx.fillText('POSTER', M, M + 40);
+    ctx.fillStyle = `rgba(0,0,0,${alpha})`;
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+    const n = Math.round((W * H) / (1080 * 1080) * 900);
+    const s = Math.max(1.5, W / 600);
+    for (let i = 0; i < n; i++) ctx.fillRect(Math.floor(rnd() * W), Math.floor(rnd() * H), s, s);
     ctx.restore();
-    const brand = 'mrsalih';
-    ctx.fillText(brand, W - M - ctx.measureText(brand).width, M + 40);
-    ctx.strokeStyle = '#17140e';
-    ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(M, M + 66); ctx.lineTo(W - M, M + 66); ctx.stroke();
+  }
 
-    // big word
-    const word = ($('pmWord') as HTMLTextAreaElement).value.trim() || 'Stay curious.';
-    const sub = ($('pmSub') as HTMLTextAreaElement).value.trim();
-    const upper = word === word.toUpperCase() ? word : word;
-    const bandH = 140;
-    const areaTop = M + 110;
-    const areaBottom = H - bandH - 60 - (sub ? 90 : 0);
-    const maxW = W - M * 2;
-    let size = 240;
+  function drawShape(W: number, H: number, S: number, cfg: Cfg, accent: string, dark: boolean) {
+    if (cfg.shape === 'none') return;
+    ctx.save();
+    ctx.globalAlpha = dark ? 0.9 : 0.9;
+    if (cfg.shape === 'sun') {
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.arc(W * 0.76, H * 0.28, Math.min(W, H) * 0.24, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (cfg.shape === 'ticks') {
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 5 * S;
+      const baseY = H - Math.max(150 * S, H * 0.14);
+      const count = 34;
+      for (let i = 0; i < count; i++) {
+        const x = (W - 150 * S) * (i / (count - 1)) + 75 * S;
+        const h = (i % 4 === 0 ? 60 : 28) * S;
+        ctx.beginPath(); ctx.moveTo(x, baseY); ctx.lineTo(x, baseY - h); ctx.stroke();
+      }
+    } else if (cfg.shape === 'bars') {
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = 0.22;
+      for (let i = 0; i < 5; i++) {
+        ctx.save();
+        ctx.translate(W * 0.08 + i * 120 * S, H * 0.2);
+        ctx.rotate(-0.45);
+        ctx.fillRect(0, 0, 46 * S, H * 0.9);
+        ctx.restore();
+      }
+    } else if (cfg.shape === 'halftone') {
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = 0.75;
+      const step = 46 * S;
+      for (let y = 90 * S; y < H * 0.48; y += step) {
+        for (let x = W * 0.62; x < W - 70 * S; x += step) {
+          ctx.beginPath(); ctx.arc(x, y, 7 * S, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    } else if (cfg.shape === 'ring') {
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 28 * S;
+      ctx.beginPath();
+      ctx.arc(W * 0.8, H * 0.32, Math.min(W, H) * 0.26, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  interface Fit { size: number; lines: string[] }
+  function fitText(text: string, maxW: number, areaH: number, font: string, start: number, min: number, lineFactor: number, maxLines = 6): Fit {
+    let size = start;
     let lines: string[] = [];
     for (;;) {
-      ctx.font = `400 ${size}px Anton, Impact, sans-serif`;
-      lines = wrap(upper, maxW);
-      if (lines.length * size * 0.98 <= areaBottom - areaTop || size <= 48) break;
-      size -= 8;
+      ctx.font = fontFor(font, size);
+      const words = text.split(/\s+/).filter(Boolean);
+      lines = [];
+      let line = '';
+      for (const w of words) {
+        const test = line ? line + ' ' + w : w;
+        if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test;
+      }
+      if (line) lines.push(line);
+      if ((lines.length * size * lineFactor <= areaH && lines.length <= maxLines) || size <= min) break;
+      size -= Math.max(4, Math.round(size * 0.06));
     }
-    ctx.fillStyle = ink;
-    ctx.textBaseline = 'alphabetic';
-    const blockH = lines.length * size * 0.95;
-    let y = areaTop + Math.max(0, (areaBottom - areaTop - blockH) / 2);
-    for (const ln of lines) { y += size * 0.86; ctx.fillText(ln, M, y); y += size * 0.09; }
-    if (sub) {
-      ctx.fillStyle = '#17140e';
-      ctx.font = 'italic 400 44px "Newsreader", Georgia, serif';
-      ctx.fillText(sub, M, y + 74);
+    return { size, lines };
+  }
+  function drawLines(fit: Fit, x: number, top: number, W: number, align: string, lineFactor: number, fill: string | null, stroke: string | null, strokeW: number) {
+    let y = top;
+    for (const ln of fit.lines) {
+      y += fit.size * 0.84;
+      const lw = ctx.measureText(ln).width;
+      const dx = align === 'center' ? x + (W - lw) / 2 : x;
+      if (fill) { ctx.fillStyle = fill; ctx.fillText(ln, dx, y); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = strokeW; ctx.strokeText(ln, dx, y); }
+      y += fit.size * (lineFactor - 0.84);
     }
-    // accent band
-    ctx.fillStyle = ink;
-    ctx.fillRect(0, H - bandH, W, bandH);
-    ctx.fillStyle = PAPER;
-    ctx.font = '700 44px "Space Grotesk", sans-serif';
+    return y;
+  }
+  function kickerText(cfg: Cfg, color: string, S: number, x: number, y: number, align: 'left' | 'center' | 'right', W: number) {
+    if (!cfg.kicker) return;
     ctx.save();
-    ctx.letterSpacing = '8px';
-    ctx.fillText('MRSALIH.TOP', M, H - bandH / 2 + 16);
+    ctx.fillStyle = color;
+    ctx.font = `700 ${Math.round(30 * S)}px "Space Grotesk", sans-serif`;
+    if ('letterSpacing' in ctx) (ctx as unknown as { letterSpacing: string }).letterSpacing = `${Math.round(5 * S)}px`;
+    const t = cfg.kicker.toUpperCase();
+    const lw = ctx.measureText(t).width;
+    const dx = align === 'center' ? x + (W - lw) / 2 : align === 'right' ? x + W - lw : x;
+    ctx.fillText(t, dx, y);
     ctx.restore();
-    ctx.font = '400 34px "Anton", Impact, sans-serif';
-    const tag = `${W} × ${H}`;
-    ctx.fillText(tag, W - M - ctx.measureText(tag).width, H - bandH / 2 + 14);
-    // refresh blob lazily
+  }
+
+  function band(W: number, H: number, S: number, cfg: Cfg, bg: string, fg: string, h: number, qr: HTMLCanvasElement | null) {
+    const bh = h;
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, H - bh, W, bh);
+    ctx.fillStyle = fg;
+    ctx.font = `700 ${Math.round(44 * S)}px "Space Grotesk", sans-serif`;
+    ctx.textBaseline = 'alphabetic';
+    ctx.save();
+    if ('letterSpacing' in ctx) (ctx as unknown as { letterSpacing: string }).letterSpacing = `${Math.round(6 * S)}px`;
+    const foot = (cfg.foot || 'mrsalih.top').toUpperCase();
+    ctx.fillText(foot, 70 * S, H - bh / 2 + 16 * S);
+    ctx.restore();
+    if (qr) {
+      const qs = bh * 0.78;
+      ctx.fillStyle = PAPER;
+      ctx.fillRect(W - 70 * S - qs - 10 * S, H - bh / 2 - qs / 2 - 6 * S, qs + 20 * S, qs + 12 * S);
+      ctx.drawImage(qr, W - 70 * S - qs - 0, H - bh / 2 - qs / 2, qs, qs);
+      ctx.fillStyle = fg;
+      ctx.font = `700 ${Math.round(26 * S)}px "Space Grotesk", sans-serif`;
+      const tag = FORMATS[cfg.fmt].label;
+      const lw = ctx.measureText(tag).width;
+      ctx.fillText(tag, W - 70 * S - qs - 26 * S - lw, H - bh / 2 + 10 * S);
+    } else {
+      ctx.font = `700 ${Math.round(26 * S)}px "Space Grotesk", sans-serif`;
+      const tag = FORMATS[cfg.fmt].label;
+      ctx.fillText(tag, W - 70 * S - ctx.measureText(tag).width, H - bh / 2 + 10 * S);
+    }
+  }
+
+  function render(cfg: Cfg, qr: HTMLCanvasElement | null) {
+    const f = FORMATS[cfg.fmt];
+    const W = f.w, H = f.h;
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    const S = W / 1080;
+    const accent = cfg.ink;
+    const dark = cfg.bg === 'ink';
+    const ground = dark ? INK : cfg.bg === 'tint' ? hexMix(PAPER, accent, 0.16) : PAPER;
+    const fg = dark ? PAPER : INK;
+    const bandBg = dark ? PAPER : accent;
+    const bandFg = dark ? INK : PAPER;
+    const M = 70 * S;
+
+    ctx.fillStyle = ground;
+    ctx.fillRect(0, 0, W, H);
+    if (cfg.grain) grain(W, H, dark ? 0.05 : 0.035);
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+
+    const shapeAccent = dark ? accent : accent;
+
+    if (cfg.tpl === 'headline') {
+      drawShape(W, H, S, cfg, shapeAccent, dark);
+      kickerText(cfg, fg, S, M, M + 40 * S, 'left', W);
+      const bw = (cfg.foot || 'mrsalih.top').length;
+      ctx.fillStyle = fg;
+      ctx.font = `600 ${Math.round(28 * S)}px "Space Grotesk", sans-serif`;
+      ctx.fillText('mrsalih.top', W - M - ctx.measureText('mrsalih.top').width, M + 38 * S);
+      ctx.strokeStyle = fg;
+      ctx.lineWidth = 5 * S;
+      ctx.beginPath(); ctx.moveTo(M, M + 66 * S); ctx.lineTo(W - M, M + 66 * S); ctx.stroke();
+      const bh = Math.max(120 * S, H * 0.145);
+      const subH = cfg.sub ? 96 * S : 0;
+      const areaTop = M + 130 * S;
+      const areaBottom = H - bh - 60 * S - subH;
+      const fit = fitText(cfg.word.toUpperCase() || 'POSTER', W - M * 2, areaBottom - areaTop, cfg.font, 235 * S, 54 * S, 0.96);
+      ctx.font = fontFor(cfg.font, fit.size);
+      const blockH = fit.lines.length * fit.size * 0.96;
+      const top = areaTop + Math.max(0, (areaBottom - areaTop - blockH) / 2);
+      const yEnd = drawLines(fit, M, top, W - M * 2, cfg.align, 0.96, fg, null, 0);
+      if (cfg.sub) {
+        ctx.font = 'italic 500 ' + Math.round(44 * S) + 'px "Newsreader", Georgia, serif';
+        ctx.fillStyle = fg;
+        const sw = ctx.measureText(cfg.sub).width;
+        ctx.fillText(cfg.sub, cfg.align === 'center' ? (W - sw) / 2 : M, Math.min(areaBottom + 42 * S, yEnd + 54 * S));
+      }
+      band(W, H, S, cfg, bandBg, bandFg, bh, qr);
+    } else if (cfg.tpl === 'quote') {
+      drawShape(W, H, S, cfg, shapeAccent, dark);
+      ctx.fillStyle = accent;
+      ctx.font = `700 ${Math.round(280 * S)}px "Newsreader", Georgia, serif`;
+      ctx.fillText('\u201C', M - 14 * S, M + 250 * S);
+      const subH = cfg.sub ? 120 * S : 0;
+      const areaTop = M + 280 * S;
+      const areaBottom = H - 190 * S - subH;
+      const fit = fitText(cfg.word || 'Quote', W - M * 2, areaBottom - areaTop, 'serif', 150 * S, 50 * S, 1.02);
+      ctx.font = fontFor('serif', fit.size);
+      const blockH = fit.lines.length * fit.size * 1.02;
+      const top = areaTop + Math.max(0, (areaBottom - areaTop - blockH) / 2);
+      drawLines(fit, M, top, W - M * 2, cfg.align, 1.02, fg, null, 0);
+      if (cfg.sub) {
+        ctx.font = `600 ${Math.round(34 * S)}px "Space Grotesk", sans-serif`;
+        ctx.fillStyle = fg;
+        const t = '— ' + cfg.sub;
+        const sw = ctx.measureText(t).width;
+        ctx.fillText(t, cfg.align === 'center' ? (W - sw) / 2 : M, areaBottom + 80 * S);
+      }
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 6 * S;
+      ctx.beginPath(); ctx.moveTo(M, M * 0.55); ctx.lineTo(W - M, M * 0.55); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(M, H - M * 0.55); ctx.lineTo(W - M, H - M * 0.55); ctx.stroke();
+      ctx.fillStyle = fg;
+      ctx.font = `700 ${Math.round(26 * S)}px "Space Grotesk", sans-serif`;
+      const brand = (cfg.foot || 'mrsalih.top').toUpperCase();
+      ctx.fillText(brand, M, H - M * 0.55 - 18 * S);
+    } else if (cfg.tpl === 'split') {
+      drawShape(W, H, S, cfg, shapeAccent, dark);
+      const pw = W * 0.34;
+      ctx.fillStyle = dark ? accent : accent;
+      ctx.fillRect(0, 0, pw, H);
+      ctx.save();
+      ctx.translate(pw / 2 + 12 * S, H / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = PAPER;
+      ctx.font = `700 ${Math.round(34 * S)}px "Space Grotesk", sans-serif`;
+      if ('letterSpacing' in ctx) (ctx as unknown as { letterSpacing: string }).letterSpacing = `${Math.round(8 * S)}px`;
+      const kt = (cfg.kicker || 'POSTER').toUpperCase();
+      ctx.fillText(kt, -ctx.measureText(kt).width / 2, 0);
+      ctx.restore();
+      const x0 = pw + 46 * S;
+      const subH = cfg.sub ? 110 * S : 0;
+      const areaTop = M + 40 * S;
+      const areaBottom = H - 170 * S - subH;
+      const fit = fitText(cfg.word.toUpperCase() || 'POSTER', W - x0 - M, areaBottom - areaTop, cfg.font, 190 * S, 46 * S, 0.96);
+      ctx.font = fontFor(cfg.font, fit.size);
+      const blockH = fit.lines.length * fit.size * 0.96;
+      const top = areaTop + Math.max(0, (areaBottom - areaTop - blockH) / 2);
+      drawLines(fit, x0, top, W - x0 - M, cfg.align === 'center' ? 'left' : cfg.align, 0.96, fg, null, 0);
+      if (cfg.sub) {
+        ctx.fillStyle = fg;
+        ctx.font = 'italic 500 ' + Math.round(40 * S) + 'px "Newsreader", Georgia, serif';
+        ctx.fillText(cfg.sub, x0, areaBottom + 60 * S);
+      }
+      ctx.fillStyle = fg;
+      ctx.font = `700 ${Math.round(26 * S)}px "Space Grotesk", sans-serif`;
+      ctx.fillText((cfg.foot || 'mrsalih.top').toUpperCase(), x0, H - M * 0.8);
+      if (qr) {
+        const qs = 150 * S;
+        ctx.fillStyle = PAPER; ctx.fillRect(W - M - qs - 8 * S, H - M * 0.8 - qs + 6 * S, qs + 12 * S, qs + 8 * S);
+        ctx.drawImage(qr, W - M - qs, H - M * 0.8 - qs, qs, qs);
+      }
+    } else if (cfg.tpl === 'frame') {
+      drawShape(W, H, S, cfg, shapeAccent, dark);
+      const inset = 34 * S;
+      ctx.strokeStyle = fg;
+      ctx.lineWidth = 10 * S;
+      ctx.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
+      ctx.lineWidth = 2.5 * S;
+      ctx.strokeRect(inset + 18 * S, inset + 18 * S, W - (inset + 18 * S) * 2, H - (inset + 18 * S) * 2);
+      const inner = inset + 60 * S;
+      kickerText(cfg, fg, S, inner, inner + 50 * S, 'center', W - inner * 2);
+      const subH = cfg.sub ? 100 * S : 0;
+      const areaTop = inner + 110 * S;
+      const areaBottom = H - inner - 120 * S - subH;
+      const fit = fitText(cfg.word.toUpperCase() || 'POSTER', W - inner * 2, areaBottom - areaTop, cfg.font, 200 * S, 48 * S, 0.96);
+      ctx.font = fontFor(cfg.font, fit.size);
+      const blockH = fit.lines.length * fit.size * 0.96;
+      const top = areaTop + Math.max(0, (areaBottom - areaTop - blockH) / 2);
+      drawLines(fit, inner, top, W - inner * 2, 'center', 0.96, fg, null, 0);
+      if (cfg.sub) {
+        ctx.fillStyle = fg;
+        ctx.font = 'italic 500 ' + Math.round(42 * S) + 'px "Newsreader", Georgia, serif';
+        const sw = ctx.measureText(cfg.sub).width;
+        ctx.fillText(cfg.sub, (W - sw) / 2, areaBottom + 66 * S);
+      }
+      ctx.fillStyle = fg;
+      ctx.font = `700 ${Math.round(26 * S)}px "Space Grotesk", sans-serif`;
+      const b = (cfg.foot || 'mrsalih.top').toUpperCase();
+      ctx.fillText(b, (W - ctx.measureText(b).width) / 2, H - inner - 6 * S);
+    } else if (cfg.tpl === 'event') {
+      drawShape(W, H, S, cfg, shapeAccent, dark);
+      const bh = Math.max(120 * S, H * 0.145);
+      ctx.fillStyle = fg;
+      ctx.font = `700 ${Math.round(32 * S)}px "Space Grotesk", sans-serif`;
+      if ('letterSpacing' in ctx) (ctx as unknown as { letterSpacing: string }).letterSpacing = `${Math.round(5 * S)}px`;
+      const k = (cfg.kicker || 'EVENT').toUpperCase();
+      ctx.fillText(k, M, M + 40 * S);
+      if ('letterSpacing' in ctx) (ctx as unknown as { letterSpacing: string }).letterSpacing = '0px';
+      ctx.font = `700 ${Math.round(28 * S)}px "Space Grotesk", sans-serif`;
+      ctx.fillText('mrsalih.top', W - M - ctx.measureText('mrsalih.top').width, M + 38 * S);
+      const areaTop = M + 100 * S;
+      const areaBottom = H - bh - 60 * S;
+      const fit = fitText(cfg.word.toUpperCase() || 'EVENT', W - M * 2, (areaBottom - areaTop) * 0.72, cfg.font, 230 * S, 60 * S, 0.96);
+      ctx.font = fontFor(cfg.font, fit.size);
+      const blockH = fit.lines.length * fit.size * 0.96;
+      let top = areaTop + Math.max(0, (areaBottom - areaTop - blockH - 100 * S) / 2);
+      const yEnd = drawLines(fit, M, top, W - M * 2, cfg.align, 0.96, fg, null, 0);
+      ctx.save();
+      ctx.fillStyle = accent;
+      ctx.fillRect(M, yEnd + 18 * S, 200 * S, 16 * S);
+      ctx.restore();
+      if (cfg.sub) {
+        ctx.fillStyle = fg;
+        ctx.font = `800 ${Math.round(60 * S)}px "Space Grotesk", sans-serif`;
+        ctx.fillText(cfg.sub, M, Math.min(areaBottom - 10 * S, yEnd + 118 * S));
+      }
+      band(W, H, S, cfg, bandBg, bandFg, bh, qr);
+    } else if (cfg.tpl === 'stack') {
+      drawShape(W, H, S, cfg, shapeAccent, dark);
+      const bh = Math.max(110 * S, H * 0.13);
+      const word = (cfg.word.toUpperCase() || 'POSTER').split(/\s+/)[0];
+      let size = 260 * S;
+      ctx.font = fontFor(cfg.font, size);
+      while (ctx.measureText(word).width > W - M * 2 && size > 40 * S) { size -= 8 * S; ctx.font = fontFor(cfg.font, size); }
+      const rowH = size * 0.92;
+      const rows = Math.max(2, Math.floor((H - bh - M) / rowH));
+      const total = rows * rowH;
+      let y = M + Math.max(0, (H - bh - M - total) / 2);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, W, H - bh - 10 * S);
+      ctx.clip();
+      for (let i = 0; i < rows; i++) {
+        const lw = ctx.measureText(word).width;
+        const x = cfg.align === 'center' ? (W - lw) / 2 : i % 2 === 0 ? M : W - M - lw;
+        ctx.font = fontFor(cfg.font, size);
+        if (i % 2 === 0) { ctx.fillStyle = fg; ctx.fillText(word, x, y + size * 0.78); }
+        else { ctx.strokeStyle = accent; ctx.lineWidth = 6 * S; ctx.strokeText(word, x, y + size * 0.78); }
+        y += rowH;
+      }
+      ctx.restore();
+      band(W, H, S, cfg, bandBg, bandFg, bh, qr);
+    }
     blob = null;
+  }
+
+  async function renderAll() {
+    const cfg: Cfg = {
+      word: ($('pmWord') as HTMLTextAreaElement).value,
+      kicker: ($('pmKicker') as HTMLInputElement).value,
+      sub: ($('pmSub') as HTMLInputElement).value,
+      foot: ($('pmFoot') as HTMLInputElement).value,
+      tpl: state.tpl, font: state.font, align: state.align, ink: state.ink, bg: state.bg, shape: state.shape,
+      grain: ($('pmGrain') as HTMLInputElement).checked,
+      fmt: ($('pmFmt') as HTMLSelectElement).value,
+      qr: ($('pmQrOn') as HTMLInputElement).checked ? ($('pmQrUrl') as HTMLInputElement).value.trim() : '',
+    };
+    let qr: HTMLCanvasElement | null = null;
+    if (cfg.qr) {
+      if (!qrCache || qrCache.url !== cfg.qr) {
+        try {
+          const c = document.createElement('canvas');
+          await QRCode.toCanvas(c, cfg.qr, { width: 300, margin: 1, errorCorrectionLevel: 'M' });
+          qrCache = { url: cfg.qr, canvas: c };
+        } catch { qrCache = null; }
+      }
+      qr = qrCache ? qrCache.canvas : null;
+    }
+    if (!cfg.word.trim()) cfg.word = 'Poster';
+    render(cfg, qr);
+    $('pmMeta').textContent = `${FORMATS[cfg.fmt].label} · ${state.tpl} · ${state.ink}`;
   }
 
   async function getBlob(): Promise<Blob> {
@@ -211,31 +573,78 @@ const steps = [
     return blob;
   }
 
-  const redraw = () => { draw(); };
-  ($('pmWord') as HTMLTextAreaElement).addEventListener('input', redraw);
-  ($('pmSub') as HTMLInputElement).addEventListener('input', redraw);
-  ($('pmFmt') as HTMLSelectElement).addEventListener('change', redraw);
-  $('pmSwatches').querySelectorAll<HTMLButtonElement>('.pm-swatch').forEach((b) => {
+  // wire controls
+  ['pmWord', 'pmKicker', 'pmSub', 'pmFoot', 'pmQrUrl'].forEach((id) => $(id).addEventListener('input', () => renderAll()));
+  ['pmGrain', 'pmQrOn'].forEach((id) => $(id).addEventListener('change', () => renderAll()));
+  ($('pmFmt') as HTMLSelectElement).addEventListener('change', () => renderAll());
+  function groupWire(id: string, key: keyof Cfg, attr: string) {
+    $(id).querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
+      b.addEventListener('click', () => {
+        (state as unknown as Record<string, string>)[key as string] = b.dataset[attr] || '';
+        $(id).querySelectorAll<HTMLButtonElement>('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        renderAll();
+      });
+    });
+  }
+  groupWire('pmTpl', 'tpl', 't');
+  groupWire('pmFont', 'font', 'f');
+  groupWire('pmAlign', 'align', 'a');
+  groupWire('pmGround', 'bg', 'b');
+  groupWire('pmShape', 'shape', 's');
+  $('pmSwatches').querySelectorAll<HTMLButtonElement>('.pm2-swatch').forEach((b) => {
     b.addEventListener('click', () => {
-      ink = b.dataset.ink || ink;
-      $('pmSwatches').querySelectorAll<HTMLButtonElement>('.pm-swatch').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      redraw();
+      state.ink = b.dataset.ink || state.ink;
+      $('pmSwatches').querySelectorAll<HTMLButtonElement>('.pm2-swatch').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      renderAll();
     });
   });
+
+  const LINES = ['Stay curious.', 'Ship it.', 'Read more.', 'Slow down.', 'Make it simple.', 'Start today.', 'Think clearly.', 'Keep going.', 'Less, but better.', 'Write it down.'];
   $('pmRand').addEventListener('click', () => {
-    ($('pmWord') as HTMLTextAreaElement).value = RANDOM_LINES[Math.floor(Math.random() * RANDOM_LINES.length)];
-    redraw();
+    const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+    state.tpl = pick(['headline', 'quote', 'split', 'frame', 'event', 'stack']);
+    state.font = pick(['anton', 'grotesk', 'serif']);
+    state.align = pick(['left', 'center']);
+    state.ink = pick(['#c2401f', '#1e49b8', '#8a2b5f', '#5f6a1f', '#17140e']);
+    state.bg = pick(['paper', 'paper', 'ink', 'tint']);
+    state.shape = pick(['none', 'sun', 'ticks', 'bars', 'halftone', 'ring']);
+    if (!$('pmKicker').textContent && !($('pmKicker') as HTMLInputElement).value) ($('pmKicker') as HTMLInputElement).value = 'mrsalih';
+    if (state.tpl === 'quote') {
+      ($('pmWord') as HTMLTextAreaElement).value = pick(['The medium is the message.', 'Attention is the rarest form of generosity.', 'What we make, makes us.', 'Simple is harder than complex.']);
+      state.font = 'serif';
+    } else if (Math.random() < 0.4) {
+      ($('pmWord') as HTMLTextAreaElement).value = pick(LINES);
+    }
+    // reflect state in UI chips
+    const reflect = (id: string, attr: string, val: string) => {
+      $(id).querySelectorAll<HTMLButtonElement>('button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset[attr] === val)));
+    };
+    reflect('pmTpl', 't', state.tpl); reflect('pmFont', 'f', state.font); reflect('pmAlign', 'a', state.align);
+    reflect('pmGround', 'b', state.bg); reflect('pmShape', 's', state.shape);
+    $('pmSwatches').querySelectorAll<HTMLButtonElement>('.pm2-swatch').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.ink === state.ink)));
+    renderAll();
   });
   $('pmDown').addEventListener('click', async () => {
     const b = await getBlob();
-    downloadBlob(b, 'mrsalih-poster.png');
+    downloadBlob(b, `mrsalih-poster-${state.tpl}.png`);
     $('pmMeta').textContent = 'Poster downloaded as PNG.';
   });
   $('pmShare').addEventListener('click', async () => {
     const b = await getBlob();
-    const r = await shareBlob(b, 'mrsalih-poster.png', 'Made with the mrsalih poster maker: mrsalih.top/play/poster-maker/');
-    $('pmMeta').textContent = r === 'downloaded' ? 'Poster downloaded as PNG.' : r === 'cancelled' ? '' : 'Shared.';
+    const r = await shareBlob(b, `mrsalih-poster-${state.tpl}.png`, 'Made with the mrsalih poster maker: mrsalih.top/play/poster-maker/');
+    if (r === 'downloaded') $('pmMeta').textContent = 'Poster downloaded as PNG.';
   });
-  waitFonts().then(redraw);
-  draw();
+  $('pmCopy').addEventListener('click', async () => {
+    try {
+      const b = await getBlob();
+      const AnyWin = window as unknown as { ClipboardItem?: new (data: Record<string, Blob>) => ClipboardItem };
+      if (!AnyWin.ClipboardItem) throw new Error('no ClipboardItem');
+      await navigator.clipboard.write([new AnyWin.ClipboardItem({ 'image/png': b })]);
+      $('pmMeta').textContent = 'Image copied to clipboard.';
+    } catch {
+      $('pmMeta').textContent = 'Clipboard copy is not supported in this browser — use Download.';
+    }
+  });
+  waitFonts().then(() => renderAll());
+  renderAll();
 </script>
