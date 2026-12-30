@@ -1,0 +1,274 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+const faqs = [
+  { q: 'How do I convert CSV to JSON?', a: 'Paste CSV text (or drop a .csv file) and press Convert. The first row is used as the JSON keys and each following row becomes one object. Turn off “First row is a header” if your file is headerless and you want arrays of values instead. Commas, semicolons, tabs and pipes are detected automatically from the first line, or you can pick one.' },
+  { q: 'How do I convert JSON back to CSV?', a: 'Switch the mode to JSON to CSV, paste an array of objects (an API response, an export) and press Convert. The tool collects every key across all objects in order, fills missing fields with an empty cell, quotes any value containing a comma, quote or newline, and shows a preview table.' },
+  { q: 'Are numbers and booleans kept as numbers and booleans?', a: 'With “Guess types” on, yes: cells that look like numbers become JSON numbers, true and false become booleans, and empty cells become null. Leading zeros and values like 007 or 1,50 stay as text. Turn it off to keep everything as strings, which is safer for phone numbers, postcodes and IDs.' },
+  { q: 'Is my file uploaded?', a: 'No. Parsing and conversion run in this browser tab with plain JavaScript. Customer lists, price exports and API dumps never leave your device, and the tool keeps working offline once the page has loaded.' },
+];
+const steps = [
+  { name: 'Pick a direction', text: 'CSV to JSON for exports and spreadsheets, JSON to CSV for opening API data in Excel or Sheets.' },
+  { name: 'Paste or load the text', text: 'Drop a file into the box or paste straight from the clipboard. Delimiter and header options sit underneath.' },
+  { name: 'Convert, then copy or download', text: 'The preview table shows what was understood; copy the result or download it as .json or .csv.' },
+];
+---
+<ToolPage
+  title="CSV to JSON and JSON to CSV converter — in your browser, no upload"
+  description="Convert CSV to JSON and JSON to CSV instantly in your browser: auto delimiter detection (comma, semicolon, tab), header row, type guessing, preview table, copy and download. Free, offline."
+  h1="CSV ↔ JSON Converter"
+  lede="Turn CSV files into JSON arrays, or flatten a JSON array of objects back into spreadsheet rows. Auto-detects commas, semicolons and tabs, and runs entirely on your device."
+  appName="CSV to JSON Converter"
+  {faqs}
+  {steps}
+  featureList={['CSV to JSON with header row or plain arrays', 'JSON to CSV with the union of all keys', 'Automatic delimiter detection (comma, semicolon, tab, pipe)', 'Optional type guessing: numbers, booleans, null', 'Preview table, copy and download', 'No upload, works offline']}
+  others={[
+    { href: '/tools/json-formatter/', label: 'JSON Formatter' },
+    { href: '/tools/text-diff/', label: 'Text Diff Checker' },
+    { href: '/tools/', label: 'All tools' },
+  ]}
+>
+  <div class="tool-card">
+    <div class="switches">
+      <label class="switch">Direction
+        <select id="cjMode">
+          <option value="c2j" selected>CSV → JSON</option>
+          <option value="j2c">JSON → CSV</option>
+        </select>
+      </label>
+      <label class="switch" id="cjDelimWrap">Delimiter
+        <select id="cjDelim">
+          <option value="auto" selected>Detect</option>
+          <option value=",">Comma ,</option>
+          <option value=";">Semicolon ;</option>
+          <option value="	">Tab</option>
+          <option value="|">Pipe |</option>
+        </select>
+      </label>
+      <label class="switch"><input type="checkbox" id="cjHeader" checked /> First row is a header</label>
+      <label class="switch"><input type="checkbox" id="cjTypes" checked /> Guess types</label>
+    </div>
+    <div class="js2-grid">
+      <div class="field">
+        <label for="cjIn" id="cjInLabel">CSV input</label>
+        <textarea id="cjIn" class="tin" spellcheck="false" placeholder="name,role,city&#10;Salih,Editor,Rabat&#10;Mina,Designer,Paris"></textarea>
+      </div>
+      <div class="field">
+        <label for="cjOut">Output</label>
+        <textarea id="cjOut" class="tin" spellcheck="false" readonly></textarea>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="cjGo" type="button">Convert</button>
+      <button class="btn btn-ghost" id="cjCopy" type="button">Copy output</button>
+      <button class="btn btn-ghost" id="cjDl" type="button">Download</button>
+      <button class="btn btn-ghost" id="cjClear" type="button">Clear</button>
+      <span class="row-meta" id="cjMeta" aria-live="polite"></span>
+    </div>
+    <div class="cj-table hide" id="cjTable"></div>
+    <p class="note">Everything is parsed locally. <span id="cjErr" class="err"></span></p>
+  </div>
+  <div slot="prose">
+    <h2>Why CSV and JSON need a translator</h2>
+    <p>
+      Spreadsheets speak CSV: rows of cells separated by commas or, in much of Europe, by semicolons.
+      APIs and databases speak JSON: arrays of objects with named keys. The two formats carry the same
+      table but disagree on everything else — headers, quoting, missing values, types. Converting by hand
+      is a matter of time before a comma inside a name breaks the columns or a leading zero disappears
+      from a postcode.
+    </p>
+    <h2>What the converter handles for you</h2>
+    <ul>
+      <li><strong>Quoted fields and escapes:</strong> <code>"Name, full"</code> stays one value, and doubled quotes become a literal quote, following RFC 4180.</li>
+      <li><strong>Delimiter detection:</strong> the first line is scanned outside quotes for commas, semicolons, tabs and pipes; whichever appears most often wins. You can override it.</li>
+      <li><strong>Newlines inside cells:</strong> a quoted cell may span several lines and stays one value, which is the case most naive splitters get wrong.</li>
+      <li><strong>JSON to CSV keys:</strong> the tool walks every object and takes the union of keys in the order discovered, so a missing field becomes an empty cell instead of shifting columns.</li>
+      <li><strong>Type guessing:</strong> plain integers and decimals become numbers, true/false become booleans, empty cells become null — while strings with leading zeros, spaces or other characters stay text. Switch it off for phone lists and IDs.</li>
+    </ul>
+    <h2>About semicolons and Arabic or French locales</h2>
+    <p>
+      Excel in French and many other locales writes CSV with semicolons, because the comma is the decimal
+      separator there. If you open a comma-separated file in such a locale everything lands in one column —
+      which is exactly why the converter detects the delimiter instead of assuming commas, and why the
+      download uses the delimiter you picked.
+    </p>
+    <h2>Privacy: the data stays on your machine</h2>
+    <p>
+      Exports usually contain real names, emails, order IDs and prices. Uploading them to a random website
+      to convert is a data protection question, not just an inconvenience. This page parses with a few
+      hundred lines of JavaScript in your tab; there is no server call, no storage, and it keeps working
+      without a connection after the first load.
+    </p>
+    <ol>{steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}</ol>
+  </div>
+</ToolPage>
+
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const inp = $('cjIn') as HTMLTextAreaElement;
+  const out = $('cjOut') as HTMLTextAreaElement;
+  const meta = $('cjMeta'); const err = $('cjErr'); const table = $('cjTable');
+  const modeSel = $('cjMode') as HTMLSelectElement;
+  const delimSel = $('cjDelim') as HTMLSelectElement;
+  const headerCb = $('cjHeader') as HTMLInputElement;
+  const typesCb = $('cjTypes') as HTMLInputElement;
+
+  function detectDelim(text: string): string {
+    const head = text.slice(0, 2000).split(/\r?\n/)[0] || '';
+    const cands = [',', ';', '\t', '|'];
+    let best = ',', bestN = 0, inQ = false;
+    const counts: Record<string, number> = { ',': 0, ';': 0, '\t': 0, '|': 0 };
+    for (let i = 0; i < head.length; i++) {
+      const c = head[i];
+      if (c === '"') inQ = !inQ;
+      else if (!inQ && c in counts) counts[c]++;
+    }
+    for (const c of cands) if (counts[c] > bestN) { bestN = counts[c]; best = c; }
+    return best;
+  }
+  function parseCSV(text: string, delim: string): string[][] {
+    const rows: string[][] = []; let row: string[] = []; let cur = ''; let inQ = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (inQ) {
+        if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else inQ = false; }
+        else cur += c;
+      } else if (c === '"') inQ = true;
+      else if (c === delim) { row.push(cur); cur = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(cur); cur = ''; rows.push(row); row = [];
+      } else cur += c;
+    }
+    if (cur.length || row.length) { row.push(cur); rows.push(row); }
+    return rows.filter((r) => !(r.length === 1 && r[0].trim() === ''));
+  }
+  function guess(v: string): unknown {
+    if (!typesCb.checked) return v;
+    const t = v.trim();
+    if (t === '') return null;
+    if (/^-?(0|[1-9]\d*)(\.\d+)?$/.test(t)) return Number(t);
+    if (/^(true|false)$/i.test(t)) return t.toLowerCase() === 'true';
+    return v;
+  }
+  function csvCell(v: unknown, delim: string): string {
+    if (v === null || v === undefined) return '';
+    let s: string;
+    if (typeof v === 'object') s = JSON.stringify(v); else s = String(v);
+    if (s.includes('"') || s.includes('\n') || s.includes('\r') || s.includes(delim)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function renderTable(rows: unknown[][]): void {
+    table.textContent = '';
+    if (!rows.length) { table.classList.add('hide'); return; }
+    table.classList.remove('hide');
+    const el = document.createElement('table');
+    const limit = rows.slice(0, 12);
+    const cap = document.createElement('caption');
+    cap.textContent = `Preview: first ${limit.length} of ${rows.length} row${rows.length === 1 ? '' : 's'}`;
+    el.appendChild(cap);
+    limit.forEach((r, ri) => {
+      const tr = document.createElement('tr');
+      const max = Math.min(r.length, 14);
+      for (let ci = 0; ci < max; ci++) {
+        const cell = document.createElement(ri === 0 && ((modeSel.value === 'c2j' && headerCb.checked) || modeSel.value === 'j2c') ? 'th' : 'td');
+        const val = r[ci];
+        cell.textContent = val === null || val === undefined ? '' : typeof val === 'object' ? JSON.stringify(val) : String(val);
+        tr.appendChild(cell);
+      }
+      el.appendChild(tr);
+    });
+    table.appendChild(el);
+  }
+  let lastOut = '', lastExt = 'json';
+
+  function convertCsvToJson(): void {
+    const text = inp.value;
+    if (!text.trim()) { err.textContent = ''; out.value = ''; meta.textContent = ''; table.classList.add('hide'); return; }
+    const delim = delimSel.value === 'auto' ? detectDelim(text) : delimSel.value;
+    const rows = parseCSV(text, delim);
+    if (!rows.length) { err.textContent = 'No rows found'; return; }
+    const useHeader = headerCb.checked;
+    const header = useHeader ? rows[0] : rows[0].map((_, i) => `col${i + 1}`);
+    const body = useHeader ? rows.slice(1) : rows;
+    const data = body.map((r) => {
+      if (useHeader) {
+        const o: Record<string, unknown> = {};
+        header.forEach((h, i) => { o[h] = guess(r[i] !== undefined ? r[i] : ''); });
+        return o;
+      }
+      return r.map(guess);
+    });
+    out.value = JSON.stringify(data, null, 2);
+    lastOut = out.value; lastExt = 'json';
+    meta.textContent = `${body.length} row${body.length === 1 ? '' : 's'} × ${header.length} column${header.length === 1 ? '' : 's'} · delimiter “${delim === '\t' ? 'tab' : delim}”`;
+    renderTable([header, ...body.slice(0, 11)]);
+  }
+  function convertJsonToCsv(): void {
+    const text = inp.value;
+    if (!text.trim()) { err.textContent = ''; out.value = ''; meta.textContent = ''; table.classList.add('hide'); return; }
+    let data: unknown;
+    try { data = JSON.parse(text); } catch (e) { err.textContent = 'JSON error: ' + (e as Error).message; return; }
+    const delim = delimSel.value === 'auto' ? ',' : delimSel.value;
+    let rows: unknown[][] = [];
+    if (Array.isArray(data)) {
+      if (!data.length) { err.textContent = 'The JSON array is empty'; return; }
+      if (data.every((x) => Array.isArray(x))) {
+        rows = data as unknown[][];
+      } else if (data.every((x) => x !== null && typeof x === 'object' && !Array.isArray(x))) {
+        const keys: string[] = [];
+        for (const o of data as Record<string, unknown>[]) for (const k of Object.keys(o)) if (!keys.includes(k)) keys.push(k);
+        rows = [keys, ...(data as Record<string, unknown>[]).map((o) => keys.map((k) => (o[k] === undefined ? '' : o[k])))];
+      } else {
+        rows = [['value'], ...(data as unknown[]).map((v) => [v])];
+      }
+    } else if (data && typeof data === 'object') {
+      const obj = data as Record<string, unknown>;
+      const keys = Object.keys(obj);
+      if (keys.length && keys.every((k) => Array.isArray(obj[k])) && new Set(keys.map((k) => (obj[k] as unknown[]).length)).size === 1) {
+        const n = (obj[keys[0]] as unknown[]).length;
+        rows = [keys, ...Array.from({ length: n }, (_, i) => keys.map((k) => (obj[k] as unknown[])[i]))];
+      } else {
+        rows = [keys, keys.map((k) => obj[k])];
+      }
+    } else {
+      err.textContent = 'JSON must be an array of objects or arrays';
+      return;
+    }
+    out.value = rows.map((r) => r.map((v) => csvCell(v, delim)).join(delim)).join('\n');
+    lastOut = out.value; lastExt = 'csv';
+    meta.textContent = `${rows.length - 1} data row${rows.length - 1 === 1 ? '' : 's'} × ${rows[0] ? rows[0].length : 0} columns`;
+    renderTable(rows);
+  }
+  function run(): void {
+    err.textContent = '';
+    if (modeSel.value === 'c2j') convertCsvToJson(); else convertJsonToCsv();
+  }
+  function syncLabels(): void {
+    $('cjInLabel').textContent = modeSel.value === 'c2j' ? 'CSV input' : 'JSON input';
+    ($('cjDelimWrap') as HTMLElement).style.display = '';
+    headerCb.disabled = modeSel.value === 'j2c';
+    inp.placeholder = modeSel.value === 'c2j' ? 'name,role,city\nSalih,Editor,Rabat\nMina,Designer,Paris' : '[{"name":"Salih","role":"Editor"},{"name":"Mina","role":"Designer"}]';
+  }
+  modeSel.addEventListener('change', () => { syncLabels(); run(); });
+  [delimSel, headerCb, typesCb].forEach((el) => el.addEventListener('change', run));
+  $('cjGo').addEventListener('click', run);
+  $('cjClear').addEventListener('click', () => { inp.value = ''; out.value = ''; meta.textContent = ''; err.textContent = ''; table.classList.add('hide'); });
+  $('cjCopy').addEventListener('click', async () => {
+    if (!out.value) return;
+    try { await navigator.clipboard.writeText(out.value); meta.textContent = 'Output copied to clipboard'; } catch { meta.textContent = 'Copy blocked — select the output manually'; }
+  });
+  $('cjDl').addEventListener('click', () => {
+    if (!out.value) return;
+    const blob = new Blob([out.value], { type: lastExt === 'json' ? 'application/json' : 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = lastExt === 'json' ? 'converted.json' : 'converted.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+  let typing: number | undefined;
+  inp.addEventListener('input', () => { window.clearTimeout(typing); typing = window.setTimeout(run, 400); });
+  inp.addEventListener('change', run);
+  syncLabels();
+  run();
+</script>

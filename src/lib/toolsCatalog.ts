@@ -144,6 +144,30 @@ export const TOOLS: ToolMeta[] = [
   "blurb": "Exact age in years, months and days from a birth date, age on any date and next birthday.",
   "cat": "everyday",
   "icon": "calendar"
+ },
+ {
+  "slug": "text-diff",
+  "href": "/tools/text-diff/",
+  "name": "Text Diff Checker",
+  "blurb": "Compare two texts line by line: additions, removals, both line numbers, ignore whitespace or case.",
+  "cat": "text",
+  "icon": "diff"
+ },
+ {
+  "slug": "csv-json",
+  "href": "/tools/csv-json/",
+  "name": "CSV to JSON",
+  "blurb": "Convert CSV to JSON and JSON to CSV: delimiter detection, header row, type guessing, preview table.",
+  "cat": "web",
+  "icon": "table"
+ },
+ {
+  "slug": "qr-scanner",
+  "href": "/tools/qr-scanner/",
+  "name": "QR Code Scanner",
+  "blurb": "Read a QR code from an image or screenshot — drop, pick or paste it. Shown as text before you open anything.",
+  "cat": "web",
+  "icon": "scan"
  }
 ];
 

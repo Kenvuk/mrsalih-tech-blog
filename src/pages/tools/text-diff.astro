@@ -1,0 +1,206 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+const faqs = [
+  { q: 'How does the diff work?', a: 'Both texts are split into lines, then compared with a longest-common-subsequence table so you see which lines were added and which were removed, in order. It is the same idea as git diff, just on plain text: unchanged lines in grey, additions in green, removals in red, with line numbers on both sides.' },
+  { q: 'Can I ignore whitespace or letter case?', a: 'Yes. Turn on “Ignore whitespace” to compare lines after collapsing runs of spaces and tabs (so re-indenting does not show as a change), or “Ignore case” to treat Hello and hello as equal. The option only affects comparison — the output still shows the original lines as you typed them.' },
+  { q: 'What is the size limit?', a: 'The exact comparison builds a table of lines × lines, so it runs instantly up to about two thousand lines per side. Above that the page falls back to a position-by-position comparison and says so in the status line; for huge files use a terminal diff tool or git.' },
+  { q: 'Is my text uploaded anywhere?', a: 'No. The comparison runs in your browser tab on the text you pasted, and nothing is sent over the network after the page loads. Contracts, code, configs and notes stay on your device — you can even use it offline.' },
+];
+const steps = [
+  { name: 'Paste both versions', text: 'Old text on the left, new text on the right. Anything goes: code, an article, a contract, a list.' },
+  { name: 'Press Compare', text: 'The tool marks each line as unchanged, added or removed, with line numbers for both sides.' },
+  { name: 'Copy the result', text: 'Copy a plain-text (+ / -) report for a message or ticket, or turn on “Changes only” to hide unchanged lines.' },
+];
+---
+<ToolPage
+  title="Text Diff Checker — compare two texts line by line in your browser"
+  description="Compare two texts or code files line by line: see what was added, removed or unchanged, with line numbers. Ignore whitespace or case, copy a +/- report. Free, offline, nothing uploaded."
+  h1="Text Diff Checker"
+  lede="Paste two versions of a text and see exactly which lines were added, removed or left alone. Runs entirely in your browser — nothing is uploaded."
+  appName="Text Diff Checker"
+  {faqs}
+  {steps}
+  featureList={['Line-by-line comparison with old and new line numbers', 'Added, removed and unchanged lines colour-coded', 'Ignore whitespace and ignore case options', 'Changes-only view', 'Plain-text +/- report to copy', 'No upload, works offline']}
+  others={[
+    { href: '/tools/word-counter/', label: 'Word Counter' },
+    { href: '/tools/json-formatter/', label: 'JSON Formatter' },
+    { href: '/tools/', label: 'All tools' },
+  ]}
+>
+  <div class="tool-card">
+    <div class="js2-grid">
+      <div class="field">
+        <label for="dfA">Original text</label>
+        <textarea id="dfA" class="tin" spellcheck="false" placeholder="Paste the older version here…"></textarea>
+      </div>
+      <div class="field">
+        <label for="dfB">New text</label>
+        <textarea id="dfB" class="tin" spellcheck="false" placeholder="Paste the newer version here…"></textarea>
+      </div>
+    </div>
+    <div class="switches">
+      <label class="switch"><input type="checkbox" id="dfWs" /> Ignore whitespace</label>
+      <label class="switch"><input type="checkbox" id="dfCase" /> Ignore case</label>
+      <label class="switch"><input type="checkbox" id="dfOnly" /> Changes only</label>
+    </div>
+    <div class="actions">
+      <button class="btn" id="dfGo" type="button">Compare</button>
+      <button class="btn btn-ghost" id="dfSwap" type="button">Swap sides</button>
+      <button class="btn btn-ghost" id="dfCopy" type="button">Copy report</button>
+      <button class="btn btn-ghost" id="dfClear" type="button">Clear</button>
+      <span class="row-meta" id="dfMeta" aria-live="polite"></span>
+    </div>
+    <div class="df-out" id="dfOut" aria-live="polite"></div>
+    <p class="note">Comparing runs on your device. <span id="dfErr" class="err"></span></p>
+  </div>
+  <div slot="prose">
+    <h2>What a line diff is for</h2>
+    <p>
+      Two versions of a document rarely differ everywhere; they differ in a handful of lines, and finding
+      those lines by eye is slow and unreliable. A diff lines the two texts up and marks what changed: this
+      line is new, that one was deleted, the rest is the same. Writers use it to see what an editor changed
+      in a draft, developers use it to review code, and anyone comparing a contract revision or a policy
+      update needs the same thing without installing anything.
+    </p>
+    <h2>How the comparison works</h2>
+    <p>
+      The tool splits both texts on line breaks and builds a table of longest common subsequences: for every
+      pair of lines it records how many identical lines follow if you match them. Walking that table from the
+      start produces the edit script — a run of unchanged lines, then a block of removals, then additions,
+      and so on. That is why insertions do not make the whole rest of the file look different: a single new
+      paragraph shows up as one green block, not as everything below it shifting. Whitespace and case options
+      apply a normalisation before the comparison only, so the output still displays your original text.
+    </p>
+    <h2>Reading the colours</h2>
+    <ul>
+      <li><strong style="color:#2e6b3f">Green (+)</strong> — a line that exists only in the new text.</li>
+      <li><strong style="color:#a8371a">Red (−)</strong> — a line that was in the old text and is gone.</li>
+      <li><strong>Plain</strong> — a line present in both, shown with its old and new line numbers.</li>
+    </ul>
+    <p>
+      A changed line appears as a red line immediately followed by a green one: removals come first inside a
+      block, then additions, which is the convention git and patch use. The status line counts added,
+      removed and unchanged lines so you can quote a number instead of describing it.
+    </p>
+    <h2>Why local comparison matters</h2>
+    <p>
+      Texts people diff are frequently private: a signed contract, a draft of a statement, a config file
+      with tokens, source code under NDA. Every online diff service receives the full text of both sides.
+      This one cannot: the page is static, the algorithm runs in the tab, and no request is made after the
+      page loads. It also keeps working on a plane, in an air-gapped lab or when the internet is down.
+    </p>
+    <ol>{steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}</ol>
+  </div>
+</ToolPage>
+
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const aEl = $('dfA') as HTMLTextAreaElement;
+  const bEl = $('dfB') as HTMLTextAreaElement;
+  const out = $('dfOut');
+  const meta = $('dfMeta');
+  const err = $('dfErr');
+  type Row = { t: '=' | '+' | '-'; v: string; an: number; bn: number };
+
+  function splitLines(s: string): string[] {
+    if (s === '') return [];
+    return s.replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n');
+  }
+  function norm(line: string): string {
+    let x = line;
+    if (($('dfWs') as HTMLInputElement).checked) x = x.replace(/[ \t]+/g, ' ').trim();
+    if (($('dfCase') as HTMLInputElement).checked) x = x.toLowerCase();
+    return x;
+  }
+  function diff(a: string[], b: string[]): Row[] {
+    const A = a.map(norm), B = b.map(norm);
+    const N = A.length, M = B.length;
+    const rows: Row[] = [];
+    if (N * M > 4_000_000) {
+      // fallback: position-by-position comparison for very large inputs
+      for (let i = 0; i < Math.max(N, M); i++) {
+        if (i < N && i < M && A[i] === B[i]) rows.push({ t: '=', v: a[i], an: i + 1, bn: i + 1 });
+        else {
+          if (i < N) rows.push({ t: '-', v: a[i], an: i + 1, bn: 0 });
+          if (i < M) rows.push({ t: '+', v: b[i], an: 0, bn: i + 1 });
+        }
+      }
+      err.textContent = 'Large input: fell back to a position-by-position comparison (exact up to ~2,000 lines per side).';
+      return rows;
+    }
+    const W = M + 1;
+    const dp = new Uint16Array((N + 1) * W);
+    for (let i = N - 1; i >= 0; i--) {
+      for (let j = M - 1; j >= 0; j--) {
+        dp[i * W + j] = A[i] === B[j] ? dp[(i + 1) * W + j + 1] + 1 : Math.max(dp[(i + 1) * W + j], dp[i * W + j + 1]);
+      }
+    }
+    let i = 0, j = 0;
+    const del: Row[] = [];
+    while (i < N || j < M) {
+      if (i < N && j < M && A[i] === B[j]) {
+        rows.push({ t: '=', v: a[i], an: i + 1, bn: j + 1 });
+        i++; j++;
+      } else if (i < N && (j >= M || dp[(i + 1) * W + j] >= dp[i * W + j + 1])) {
+        del.push({ t: '-', v: a[i], an: i + 1, bn: 0 });
+        i++;
+      } else {
+        rows.push(...del); del.length = 0;
+        rows.push({ t: '+', v: b[j], an: 0, bn: j + 1 });
+        j++;
+      }
+    }
+    rows.push(...del);
+    return rows;
+  }
+  let lastRows: Row[] = [];
+
+  function run() {
+    err.textContent = '';
+    if (!aEl.value && !bEl.value) { out.innerHTML = ''; meta.textContent = ''; lastRows = []; return; }
+    const t0 = performance.now();
+    const rows = diff(splitLines(aEl.value), splitLines(bEl.value));
+    lastRows = rows;
+    const add = rows.filter((r) => r.t === '+').length;
+    const del = rows.filter((r) => r.t === '-').length;
+    const same = rows.filter((r) => r.t === '=').length;
+    meta.textContent = `+${add} added · −${del} removed · ${same} unchanged · ${Math.round(performance.now() - t0)} ms`;
+    const only = ($('dfOnly') as HTMLInputElement).checked;
+    out.textContent = '';
+    let hidden = 0;
+    const frag = document.createDocumentFragment();
+    for (const r of rows) {
+      if (only && r.t === '=') { hidden++; continue; }
+      const row = document.createElement('div');
+      row.className = 'df-row ' + (r.t === '+' ? 'df-add' : r.t === '-' ? 'df-del' : 'df-same');
+      const na = document.createElement('span'); na.className = 'df-no'; na.textContent = r.an ? String(r.an) : '';
+      const nb = document.createElement('span'); nb.className = 'df-no'; nb.textContent = r.bn ? String(r.bn) : '';
+      const sg = document.createElement('span'); sg.className = 'df-sg'; sg.textContent = r.t === '=' ? ' ' : r.t;
+      const tx = document.createElement('span'); tx.className = 'df-tx'; tx.textContent = r.v || ' ';
+      row.append(na, nb, sg, tx);
+      frag.appendChild(row);
+    }
+    out.appendChild(frag);
+    if (only && hidden) {
+      const p = document.createElement('div'); p.className = 'df-row df-same df-more'; p.textContent = `… ${hidden} unchanged line${hidden === 1 ? '' : 's'} hidden`;
+      out.appendChild(p);
+    }
+    if (!rows.length) {
+      const p = document.createElement('div'); p.className = 'df-row df-same'; p.textContent = 'Both texts are empty.';
+      out.appendChild(p);
+    }
+  }
+  $('dfGo').addEventListener('click', run);
+  $('dfSwap').addEventListener('click', () => { const t = aEl.value; aEl.value = bEl.value; bEl.value = t; run(); });
+  $('dfClear').addEventListener('click', () => { aEl.value = ''; bEl.value = ''; out.textContent = ''; meta.textContent = ''; err.textContent = ''; lastRows = []; });
+  $('dfOnly').addEventListener('change', run);
+  $('dfWs').addEventListener('change', run);
+  $('dfCase').addEventListener('change', run);
+  $('dfCopy').addEventListener('click', async () => {
+    const text = lastRows.map((r) => (r.t === ' ' ? '  ' : r.t + ' ') + r.v).join('\n');
+    try { await navigator.clipboard.writeText(text); meta.textContent = 'Report copied to clipboard'; }
+    catch { meta.textContent = 'Copy blocked — select the text manually'; }
+  });
+  let typing: number | undefined;
+  [aEl, bEl].forEach((el) => el.addEventListener('input', () => { window.clearTimeout(typing); typing = window.setTimeout(run, 350); }));
+</script>

@@ -1,0 +1,185 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+const faqs = [
+  { q: 'How do I scan a QR code from an image?', a: 'Take a screenshot or photo of the code, then drop it on the box, click it to choose a file, or just press Ctrl+V (Cmd+V on Mac) to paste an image from the clipboard. The decoder runs in your browser and prints the text or link under the preview within a second or two.' },
+  { q: 'Which images work best?', a: 'Sharp, well-lit images where the whole code is visible, including the three square finder corners, with a quiet margin around it. Screenshots of QR codes are usually perfect. Blurred, skewed or tiny codes may need a better photo; the decoder also tries inverted (light-on-dark) codes automatically.' },
+  { q: 'Can I scan with my phone camera?', a: 'This tool is image-based, not a live camera scanner. On a phone the quickest route is to use the built-in camera app, or screenshot the code and open that screenshot here. No camera permission is requested by this page, which is why it can work offline and asks for nothing.' },
+  { q: 'Is my image uploaded?', a: 'No. The picture is decoded in your tab by the bundled jsQR library — no network request, no storage. A QR code on a ticket, invoice or poster can contain sensitive links, and they never leave your device.' },
+  { q: 'Is a scanned link safe to open?', a: 'Not automatically. A QR code can point anywhere, and stickers over real codes are a known scam. The result box shows the full destination before you click it; if it is a link, the Open button appears only next to the exact URL that was decoded, so you can read it first.' },
+];
+const steps = [
+  { name: 'Drop or paste an image', text: 'Drag a file, click to browse, or paste a screenshot straight from the clipboard.' },
+  { name: 'The text appears', text: 'The code is located and decoded on your device; a preview shows where it was found.' },
+  { name: 'Copy or open', text: 'Copy the contents, or open it if it is a link — after reading the address.' },
+];
+---
+<ToolPage
+  title="QR Code Scanner from an image — free, works in your browser, no upload"
+  description="Read any QR code from an image or screenshot: drop a file or paste from the clipboard. The text or URL appears instantly, runs entirely on your device, no camera needed, nothing uploaded."
+  h1="QR Code Scanner"
+  lede="Decode a QR code from a screenshot or photo without uploading it anywhere. Drop an image, paste it, or pick a file — the contents appear in your browser."
+  appName="QR Code Scanner"
+  {faqs}
+  {steps}
+  featureList={['Reads QR codes from PNG, JPG, WebP and screenshots', 'Drag-and-drop, file picker and Ctrl+V clipboard paste', 'Shows the decoded text and the exact destination URL', 'Copy result, or open it after reading', 'Handles inverted (light on dark) codes', 'No upload, no camera permission, works offline']}
+  others={[
+    { href: '/tools/qr-code-generator/', label: 'QR Code Generator' },
+    { href: '/tools/base64/', label: 'Base64 Encoder' },
+    { href: '/tools/', label: 'All tools' },
+  ]}
+>
+  <div class="tool-card">
+    <label class="drop" id="qrDrop" for="qrFile">
+      <h2>Drop a QR code image here</h2>
+      <p>or click to choose a file · PNG, JPG, WebP · or paste a screenshot with Ctrl+V</p>
+      <input type="file" id="qrFile" accept="image/*" />
+    </label>
+    <div class="qr-stage hide" id="qrStage">
+      <canvas id="qrCanvas" class="qr-canvas" aria-label="Decoded image preview"></canvas>
+      <div class="qr-res" id="qrRes" aria-live="polite"></div>
+    </div>
+    <div class="actions hide" id="qrActions">
+      <button class="btn" id="qrCopy" type="button">Copy contents</button>
+      <a class="btn btn-ghost hide" id="qrOpen" target="_blank" rel="noopener nofollow">Open link</a>
+      <button class="btn btn-ghost" id="qrReset" type="button">Scan another</button>
+      <span class="row-meta" id="qrMeta" aria-live="polite"></span>
+    </div>
+    <p class="note">Decoding happens on your device. <span class="err" id="qrErr"></span></p>
+  </div>
+  <div slot="prose">
+    <h2>Why a browser QR reader is still useful</h2>
+    <p>
+      QR codes are everywhere — on invoices, packaging, posters, bus stops, tickets — and the phone camera
+      handles them well, except when the code is already a file. A screenshot of a code a friend sent you, a
+      PDF you cannot open on the phone, a code printed on your own screen: none of those can be pointed at
+      a camera. An image-based scanner reads them in place, on the device you already have open, without
+      installing an app that asks for camera and clipboard permissions it does not need.
+    </p>
+    <h2>How the decoding works</h2>
+    <p>
+      The image is drawn to a canvas, converted to raw pixel data and handed to jsQR, a small pure
+      JavaScript decoder bundled in this page. It locates the three finder patterns (the big squares in
+      the corners), works out the perspective transform to flatten the code into a square grid, reads the
+      module pattern and error-corrects the payload using the Reed–Solomon data stored inside. It also
+      retries on the inverted image, which covers dark-mode screenshots. Everything runs as plain script,
+      so the page needs no server, no WASM download and no camera permission.
+    </p>
+    <h2>Reading the result safely</h2>
+    <ul>
+      <li><strong>The exact contents are shown first.</strong> A QR code can carry a URL, plain text, Wi-Fi credentials, a phone number or contact card data. This tool never opens anything automatically.</li>
+      <li><strong>Links show the full address.</strong> If the payload is a URL, an Open button appears — read the domain before clicking. Fake stickers over real codes on payment terminals and parking meters are a known scam.</li>
+      <li><strong>Weird content is just text.</strong> Text payloads, Wi-Fi strings and vCard data are displayed as they are, so you can copy them into the right place.</li>
+    </ul>
+    <h2>Privacy: nothing leaves the tab</h2>
+    <p>
+      The code you are scanning may be personal: a ticket with your name, an e-invoice, a one-time login link.
+      That is exactly the kind of thing that should not be uploaded to a website to be decoded. Here the
+      image never leaves the browser: there is no upload endpoint, no analytics event and no storage. Once
+      the page is loaded it works with the network cut, which also makes it usable on a locked-down machine.
+    </p>
+    <ol>{steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}</ol>
+  </div>
+</ToolPage>
+
+<script>
+  import jsQR from 'jsqr';
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const drop = $('qrDrop');
+  const fileInput = $('qrFile') as HTMLInputElement;
+  const stage = $('qrStage');
+  const canvas = $('qrCanvas') as HTMLCanvasElement;
+  const res = $('qrRes');
+  const actions = $('qrActions');
+  const meta = $('qrMeta');
+  const errEl = $('qrErr');
+  const openBtn = $('qrOpen') as HTMLAnchorElement;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+  let lastText = '';
+
+  function showError(msg: string): void {
+    errEl.textContent = msg;
+  }
+  function reset(): void {
+    stage.classList.add('hide'); actions.classList.add('hide');
+    res.textContent = ''; meta.textContent = ''; errEl.textContent = '';
+    lastText = ''; fileInput.value = '';
+  }
+  function render(text: string, width: number, height: number): void {
+    lastText = text;
+    errEl.textContent = '';
+    stage.classList.remove('hide');
+    actions.classList.remove('hide');
+    res.textContent = '';
+    const kind = document.createElement('p'); kind.className = 'qr-kind';
+    const isUrl = /^(https?:\/\/|www\.)/i.test(text.trim());
+    kind.textContent = isUrl ? 'Link found' : 'Contents';
+    const body = document.createElement('pre'); body.className = 'qr-text'; body.textContent = text;
+    res.append(kind, body);
+    meta.textContent = `${width} × ${height} px image · ${text.length} characters`;
+    if (isUrl) {
+      const href = /^https?:\/\//i.test(text.trim()) ? text.trim() : 'https://' + text.trim();
+      openBtn.href = href; openBtn.classList.remove('hide');
+    } else {
+      openBtn.classList.add('hide'); openBtn.removeAttribute('href');
+    }
+  }
+  async function decodeFile(file: File): Promise<void> {
+    errEl.textContent = '';
+    if (!file.type.startsWith('image/')) { showError('That file is not an image.'); return; }
+    try {
+      const bmp = await createImageBitmap(file);
+      // cap very large photos so decoding stays quick while keeping code modules readable
+      const MAX = 2400;
+      const scale = Math.min(1, MAX / Math.max(bmp.width, bmp.height));
+      const w = Math.max(1, Math.round(bmp.width * scale));
+      const h = Math.max(1, Math.round(bmp.height * scale));
+      canvas.width = w; canvas.height = h;
+      ctx.drawImage(bmp, 0, 0, w, h);
+      bmp.close();
+      const img = ctx.getImageData(0, 0, w, h);
+      const code = jsQR(img.data, w, h, { inversionAttempts: 'attemptBoth' });
+      if (code && code.data) {
+        render(code.data, w, h);
+        // mark the code location on the preview
+        const loc = code.location;
+        if (loc) {
+          ctx.lineWidth = Math.max(3, Math.round(w / 300));
+          ctx.strokeStyle = '#e2483a';
+          ctx.beginPath();
+          ctx.moveTo(loc.topLeftCorner.x, loc.topLeftCorner.y);
+          ctx.lineTo(loc.topRightCorner.x, loc.topRightCorner.y);
+          ctx.lineTo(loc.bottomRightCorner.x, loc.bottomRightCorner.y);
+          ctx.lineTo(loc.bottomLeftCorner.x, loc.bottomLeftCorner.y);
+          ctx.closePath(); ctx.stroke();
+        }
+      } else {
+        stage.classList.add('hide'); actions.classList.add('hide');
+        showError('No QR code found in that image. Try a sharper crop with the whole code and a margin around it.');
+      }
+    } catch (e) {
+      showError('Could not read that image: ' + (e as Error).message);
+    }
+  }
+  fileInput.addEventListener('change', () => { const f = fileInput.files && fileInput.files[0]; if (f) void decodeFile(f); });
+  ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', (e) => {
+    const dt = (e as DragEvent).dataTransfer;
+    if (dt && dt.files && dt.files[0]) void decodeFile(dt.files[0]);
+  });
+  document.addEventListener('paste', (e) => {
+    const items = (e as ClipboardEvent).clipboardData;
+    if (!items) return;
+    for (const it of Array.from(items.items)) {
+      if (it.type.startsWith('image/')) {
+        const f = it.getAsFile();
+        if (f) { e.preventDefault(); void decodeFile(f); return; }
+      }
+    }
+  });
+  $('qrCopy').addEventListener('click', async () => {
+    if (!lastText) return;
+    try { await navigator.clipboard.writeText(lastText); meta.textContent = 'Copied to clipboard'; } catch { meta.textContent = 'Copy blocked — select the text manually'; }
+  });
+  $('qrReset').addEventListener('click', reset);
+</script>
