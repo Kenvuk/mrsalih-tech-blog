@@ -1,0 +1,421 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+const faqs = [
+  { q: 'What is Snake Arena?', a: 'A light multiplayer snake game in the browser: steer a snake around a round arena, eat the dots to grow, hold click to boost, and avoid running your head into anyone. It keeps the core of slither-style games and drops the rest: no skins shop, no ads, no account.' },
+  { q: 'How many players can join?', a: 'Sixteen per arena. Everyone shares one round world on the server, so you see the same snakes as the person next to you. When the arena is full the page tells you and offers practice against bots instead.' },
+  { q: 'How do I play?', a: 'Move the mouse or drag your finger on the arena to steer; the snake follows the direction from the centre of the board to your pointer. Hold the mouse button, the finger or Space to boost — boosting burns length, so you cannot do it forever.' },
+  { q: 'What happens when I crash?', a: 'Your snake drops its length as food and you can respawn straight away: press the button that appears. Crashing into the border of the circle also ends the run.' },
+  { q: 'Can I play alone?', a: 'Yes. “Practice vs bots” runs the same simulation entirely in your browser with five computer snakes, so it works offline and without the server. Nothing is sent anywhere in that mode.' },
+  { q: 'Is anything stored or tracked?', a: 'Your chosen name is kept in localStorage so you do not retype it. The server keeps only the live world in memory: no accounts, no database, no history and no IP logging beyond what the OS needs to keep the socket open.' },
+];
+const steps = [
+  { name: 'Type a name and press Play', text: 'You join the shared arena as a small snake (length 12) at a random spot.' },
+  { name: 'Eat dots and steer', text: 'The snake follows your pointer. Each dot adds length; bigger dots add more.' },
+  { name: 'Boost, cut off, survive', text: 'Hold click or Space to sprint at double speed and burn length. Make others run into you, and do not hit the wall.' },
+];
+---
+<ToolPage
+  title="Snake Arena — a light multiplayer snake game in your browser"
+  description="Play a fast, light multiplayer snake game online: steer with the mouse, eat dots, boost, and cut off other players in a shared arena. Free, no account, no ads, or practise against bots offline."
+  h1="Snake Arena"
+  lede="A light multiplayer snake game: one round arena, live opponents, dots to eat, a boost that costs length, and a leaderboard. Press Play to join — or practise against five bots offline in your browser."
+  appName="Snake Arena"
+  {faqs}
+  {steps}
+  featureList={['Live multiplayer, one shared round arena', 'Steer with mouse, finger or pointer; hold to boost', 'Grow by eating dots, leave food when you crash', 'Live leaderboard for the top five', 'Practice mode vs five bots, works offline', 'No account, no ads, no shop — just the game']}
+  others={[
+    { href: '/play/', label: 'All games' },
+    { href: '/play/word-game/', label: 'Daily Word Game' },
+    { href: '/play/familiar/', label: 'Pixel Familiar' },
+  ]}
+  alternates={[{ hreflang: 'en', href: 'https://mrsalih.top/play/snake-arena/' }, { hreflang: 'x-default', href: 'https://mrsalih.top/play/snake-arena/' }]}
+  toolsHref="/play/" toolsLabel="Play"
+>
+  <div class="tool-card" id="app">
+    <div class="sa-hud">
+      <span class="play-pill" id="saStatus">offline · press Play</span>
+      <span class="play-pill" id="saScore">length 0</span>
+      <span class="play-pill" id="saPlayers">0 players</span>
+      <span class="play-pill" id="saPing">— ms</span>
+    </div>
+    <div class="sa-stage">
+      <canvas id="saCanvas" width="960" height="620" aria-label="Snake Arena game board"></canvas>
+      <div class="sa-overlay" id="saOverlay">
+        <h3>SNAKE ARENA</h3>
+        <p id="saOverlayText">Eat dots, grow, boost with click — and don't let anyone make you crash. Single shared arena, up to 16 players.</p>
+        <div class="sa-join">
+          <input id="saName" maxlength="14" placeholder="your name" aria-label="Your name" autocomplete="off" />
+          <button class="btn" id="saPlay" type="button">Play online</button>
+          <button class="btn btn-ghost" id="saSolo" type="button">Practice vs bots</button>
+        </div>
+      </div>
+    </div>
+    <ol class="sa-leader" id="saLeader" aria-label="Leaderboard"></ol>
+    <p class="note">Move with the mouse or finger, hold to boost (burns length). Practice mode runs completely in your browser. Online play sends only your angle, boost and name to the arena server.</p>
+  </div>
+  <div slot="prose">
+    <h2>Slither, minus the noise</h2>
+    <p>
+      The browser snake genre got huge because the core loop is simple: eat, grow, turn, don't crash. It also
+      got heavy — skins, shops, spin wheels, five kinds of currency. Snake Arena keeps the loop and leaves the
+      rest behind. One circular arena, dots to eat, a boost that costs length, and whoever is online right
+      now. No account, nothing to buy, one button to join.
+    </p>
+    <h2>The rules, in three lines</h2>
+    <ul>
+      <li><strong>Eat:</strong> small dots add one unit of length; the rare big ones add two.</li>
+      <li><strong>Turn:</strong> your head follows the pointer; it cannot turn instantly, so wide curves at speed matter.</li>
+      <li><strong>Boost:</strong> holding the mouse, finger or Space sprints at about twice the speed and burns length while it lasts — a burst to escape or to cut someone off, not a permanent state.</li>
+    </ul>
+    <p>
+      Run your head into another snake's body and you die, dropping your length as food for whoever is
+      nearby. Hit the arena wall and the same happens. That is the whole ruleset, and it is enough for a
+      tense two-minute round.
+    </p>
+    <h2>How the multiplayer part works</h2>
+    <p>
+      The page is static HTML on mrsalih.top. A small separate arena server runs the shared world: it steps
+      the simulation sixty times a second, and twenty times a second sends every client a compact snapshot —
+      each snake's head, a sampled trail, scores and the dots. Your browser only tells the server two things:
+      the angle you are aiming at and whether boost is held. Your client draws the world itself, predicts
+      your own head a few milliseconds ahead to hide latency, and interpolates the rest. Because the rules
+      are a few dozen lines, the server is tiny — no database, no accounts, no game engine.
+    </p>
+    <h2>Fair play and limits</h2>
+    <p>
+      Sixteen players share one arena; the server refuses a seventeenth and tells the page, which offers
+      practice mode instead. Messages per socket are rate-limited, names are stripped of markup and cut to
+      fourteen characters, and clients never send positions — only inputs — so a modified page cannot teleport
+      its snake. Nothing is persisted: scores and the arena exist in memory until the process restarts.
+    </p>
+    <h2>Practice vs bots and offline</h2>
+    <p>
+      The “Practice vs bots” button loads the same simulation file the server uses and runs it inside your
+      tab with five computer snakes that chase food and avoid collisions. It is a good way to learn how the
+      boost feels before meeting people, and it works with no connection at all. Nothing you do in practice
+      is sent anywhere.
+    </p>
+    <ol>{steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}</ol>
+  </div>
+</ToolPage>
+
+<script is:inline src="/snake-arena/engine.js"></script>
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const canvas = $('saCanvas') as HTMLCanvasElement;
+  const c2d = canvas.getContext('2d')!;
+  const W = canvas.width, H = canvas.height;
+  const params = new URLSearchParams(location.search);
+  const WS_URL = params.get('ws') || (location.hostname.endsWith('mrsalih.top') ? 'wss://snake.mrsalih.top/ws' : 'ws://127.0.0.1:8100/ws');
+
+  const COLORS: Record<string, string> = { cobalt: '#1e49b8', vermilion: '#c2401f', plum: '#8a2b5f', olive: '#5f6a1f', teal: '#2b7a78' };
+  const COLOR_KEYS = Object.keys(COLORS);
+  const PAPER = '#f1ebdd', INK = '#17140e';
+  const VIEW_R = 335;
+
+  interface Snake { i: number; n: string; c: string; sc: number; a: number; x: number; y: number; ang: number; p: number[] }
+  interface Snap { ts: number; st: Snake[]; fd: number[][]; k: number }
+
+  let mode: 'online' | 'solo' | null = null;
+  let myId = -1;
+  let ws: WebSocket | null = null;
+  let snap: Snap | null = null;
+  let snapAt = 0;
+  let prevSnap: Snap | null = null;
+  let prevSnapAt = 0;
+  let pingMs: number | null = null;
+  let pingTimer = 0;
+  let name = (localStorage.getItem('sa_name') || '').slice(0, 14);
+  let targetAngle = 0;
+  let boosting = false;
+  let sendTimer = 0;
+  let leaderTimer = 0;
+  const cam = { x: 0, y: 0, init: false };
+  let solo: any = null;
+  let soloBots: any[] = [];
+  let soloMe: any = null;
+  const namedInput = $('saName') as HTMLInputElement;
+  namedInput.value = name;
+
+  function setStatus(text: string) { $('saStatus').textContent = text; }
+  function overlay(show: boolean, text?: string, join = true) {
+    const o = $('saOverlay');
+    o.classList.toggle('hide', !show);
+    if (text) $('saOverlayText').textContent = text;
+    $('saPlay').classList.toggle('hide', !join);
+    $('saSolo').classList.toggle('hide', !join);
+    namedInput.classList.toggle('hide', !join || !!(mode === 'online' && myId >= 0));
+  }
+
+  function pickColor() { return COLOR_KEYS[Math.floor(Math.random() * COLOR_KEYS.length)]; }
+
+  /* ---------- input ---------- */
+  function angleFromEvent(e: PointerEvent) {
+    const r = canvas.getBoundingClientRect();
+    const x = (e.clientX - r.left) * (W / r.width);
+    const y = (e.clientY - r.top) * (H / r.height);
+    return Math.atan2(y - H / 2, x - W / 2);
+  }
+  canvas.addEventListener('pointermove', (e) => { targetAngle = angleFromEvent(e); });
+  canvas.addEventListener('pointerdown', (e) => {
+    targetAngle = angleFromEvent(e);
+    boosting = true;
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+  });
+  canvas.addEventListener('pointerup', () => { boosting = false; });
+  canvas.addEventListener('pointercancel', () => { boosting = false; });
+  window.addEventListener('keydown', (e) => { if (e.code === 'Space') { boosting = true; e.preventDefault(); } });
+  window.addEventListener('keyup', (e) => { if (e.code === 'Space') boosting = false; });
+
+  /* ---------- online ---------- */
+  function connectOnline() {
+    const n = (namedInput.value || '').trim().slice(0, 14) || 'guest';
+    name = n;
+    try { localStorage.setItem('sa_name', n); } catch { /* ignore */ }
+    if (ws) { try { ws.close(); } catch { /* ignore */ } }
+    mode = 'online';
+    myId = -1;
+    snap = null;
+    $('saOverlayText').textContent = 'Connecting to the arena…';
+    $('saPlay').disabled = true;
+    setStatus('connecting…');
+    ws = new WebSocket(WS_URL);
+    ws.onopen = () => {
+      $('saPlay').disabled = false;
+      ws!.send(JSON.stringify({ t: 'join', name, color: pickColor() }));
+      setStatus('arena online');
+    };
+    ws.onmessage = (ev) => {
+      let m: any;
+      try { m = JSON.parse(ev.data); } catch { return; }
+      if (m.t === 'welcome') {
+        myId = m.id;
+        overlay(false);
+      } else if (m.t === 's') {
+        prevSnap = snap; prevSnapAt = snapAt;
+        snap = m as Snap; snapAt = performance.now();
+        if (myId < 0 && snap) { /* welcome arrives first */ }
+      } else if (m.t === 'pong') {
+        pingMs = Date.now() - m.c;
+      } else if (m.t === 'full') {
+        setStatus('arena full');
+        mode = null;
+        overlay(true, 'The arena is full right now (16 players). Try again in a minute, or practise against bots.', true);
+      }
+    };
+    ws.onclose = () => {
+      if (mode !== 'online') return;
+      setStatus('server offline');
+      myId = -1;
+      mode = null;
+      overlay(true, 'The arena server is not reachable right now. You can still practise against bots offline.', true);
+      ws = null;
+    };
+    ws.onerror = () => { /* onclose handles it */ };
+  }
+
+  /* ---------- solo ---------- */
+  function startSolo() {
+    const E = (window as any).SnakeEngine;
+    if (!E) return;
+    mode = 'solo';
+    myId = 1;
+    solo = E.createWorld();
+    soloMe = E.addSnake(solo, 1, (namedInput.value || '').trim().slice(0, 14) || 'you', 'cobalt');
+    soloBots = [];
+    const BOT_NAMES = ['bramble', 'nib', 'tangle', 'moss', 'quill'];
+    for (let i = 0; i < 5; i++) {
+      const b = E.addSnake(solo, 10 + i, BOT_NAMES[i], COLOR_KEYS[(i + 1) % COLOR_KEYS.length]);
+      if (b) { b.bot = true; soloBots.push(b); }
+    }
+    setStatus('practice vs bots');
+    overlay(false);
+  }
+
+  /* ---------- simulate solo -> snapshot ---------- */
+  function soloSnapshot(): Snap {
+    const st: Snake[] = solo.snakes.map((s: any) => ({
+      i: s.id, n: s.name, c: s.color, sc: Math.round(s.score), a: s.alive ? 1 : 0,
+      x: Math.round(s.x), y: Math.round(s.y), ang: s.angle,
+      p: s.alive ? s.pts.filter((_: any, k: number) => k % 2 === 0).flatMap((p: any) => [Math.round(p.x), Math.round(p.y)]) : [],
+    }));
+    const fd = solo.food.map((f: any) => [Math.round(f.x), Math.round(f.y), f.v]);
+    return { ts: Date.now(), st, fd, k: solo.snakes.length };
+  }
+
+  /* ---------- rendering ---------- */
+  function drawWorld(data: Snap, me: Snake | null, myPos: { x: number; y: number }, myAng: number, now: number) {
+    const scale = Math.min(W, H) / (2 * VIEW_R);
+    const cx = myPos.x, cy = myPos.y;
+    c2d.fillStyle = PAPER;
+    c2d.fillRect(0, 0, W, H);
+    c2d.save();
+    c2d.translate(W / 2, H / 2);
+    c2d.scale(scale, scale);
+    c2d.translate(-cx, -cy);
+    // dot grid
+    c2d.fillStyle = 'rgba(23,20,14,0.10)';
+    const gridStep = 80;
+    const gx0 = Math.floor((cx - VIEW_R) / gridStep) * gridStep;
+    const gy0 = Math.floor((cy - VIEW_R) / gridStep) * gridStep;
+    for (let gx = gx0; gx < cx + VIEW_R + gridStep; gx += gridStep)
+      for (let gy = gy0; gy < cy + VIEW_R + gridStep; gy += gridStep) c2d.fillRect(gx - 1.5, gy - 1.5, 3, 3);
+    // arena border
+    c2d.strokeStyle = 'rgba(23,20,14,0.55)';
+    c2d.lineWidth = 5 / scale;
+    c2d.beginPath();
+    c2d.arc(0, 0, 780, 0, Math.PI * 2);
+    c2d.stroke();
+    // food
+    for (const f of data.fd) {
+      const big = f[2] >= 2;
+      c2d.fillStyle = big ? '#c2401f' : INK;
+      c2d.beginPath();
+      c2d.arc(f[0], f[1], big ? 7.5 : 4.4, 0, Math.PI * 2);
+      c2d.fill();
+    }
+    // snakes
+    const ordered = data.st.slice().sort((a, b) => (a.i === (me && me.i) ? 1 : 0) - (b.i === (me && me.i) ? 1 : 0));
+    for (const s of ordered) {
+      if (!s.a) continue;
+      const col = COLORS[s.c] || INK;
+      const isMe = me && s.i === me.i;
+      const pts = s.p;
+      if (pts.length >= 4) {
+        c2d.lineJoin = 'round';
+        c2d.lineCap = 'round';
+        c2d.beginPath();
+        c2d.moveTo(pts[0], pts[1]);
+        for (let k = 2; k < pts.length; k += 2) c2d.lineTo(pts[k], pts[k + 1]);
+        c2d.strokeStyle = INK;
+        c2d.lineWidth = 17;
+        c2d.stroke();
+        c2d.strokeStyle = col;
+        c2d.lineWidth = 11.5;
+        c2d.stroke();
+      }
+      const hx = isMe ? myPos.x : s.x;
+      const hy = isMe ? myPos.y : s.y;
+      const ang = isMe ? myAng : s.ang;
+      // head
+      c2d.fillStyle = INK;
+      c2d.beginPath(); c2d.arc(hx, hy, 12, 0, Math.PI * 2); c2d.fill();
+      c2d.fillStyle = col;
+      c2d.beginPath(); c2d.arc(hx, hy, 9.3, 0, Math.PI * 2); c2d.fill();
+      // eyes
+      const ex = Math.cos(ang), ey = Math.sin(ang);
+      const px = -ey, py = ex;
+      for (const side of [-1, 1]) {
+        const x0 = hx + ex * 4 + px * side * 3.6, y0 = hy + ey * 4 + py * side * 3.6;
+        c2d.fillStyle = '#fff';
+        c2d.beginPath(); c2d.arc(x0, y0, 3.4, 0, Math.PI * 2); c2d.fill();
+        c2d.fillStyle = INK;
+        c2d.beginPath(); c2d.arc(x0 + ex * 1.1, y0 + ey * 1.1, 1.7, 0, Math.PI * 2); c2d.fill();
+      }
+      // name
+      c2d.font = `700 ${isMe ? 19 : 17}px "Space Grotesk", sans-serif`;
+      c2d.textAlign = 'center';
+      c2d.fillStyle = 'rgba(247,243,234,0.85)';
+      const tw = c2d.measureText(s.n).width;
+      c2d.fillRect(hx - tw / 2 - 6, hy - 44, tw + 12, 23);
+      c2d.fillStyle = INK;
+      c2d.fillText(s.n, hx, hy - 28);
+      c2d.textAlign = 'left';
+    }
+    c2d.restore();
+  }
+
+  function updateHud(data: Snap, me: Snake | null) {
+    const t = performance.now();
+    if (t - leaderTimer > 400) {
+      leaderTimer = t;
+      const sorted = data.st.slice().sort((a, b) => b.sc - a.sc).slice(0, 5);
+      const ol = $('saLeader');
+      ol.innerHTML = sorted.map((s) => `<li class="${me && s.i === me.i ? 'me' : ''}"><i style="background:${COLORS[s.c] || INK}"></i><span>${s.n}</span><b>${s.sc}</b></li>`).join('');
+      const alive = data.st.filter((s) => s.a).length;
+      $('saPlayers').textContent = `${alive} player${alive === 1 ? '' : 's'}`;
+      if (me) $('saScore').textContent = `length ${me.sc}`;
+      $('saPing').textContent = pingMs == null ? '— ms' : `${pingMs} ms`;
+    }
+  }
+
+  let lastFrame = performance.now();
+  function frame(now: number) {
+    const dt = Math.min(0.05, (now - lastFrame) / 1000);
+    lastFrame = now;
+    if (mode === 'online') {
+      if (ws && ws.readyState === WebSocket.OPEN && myId >= 0) {
+        if (now - sendTimer > 50) {
+          sendTimer = now;
+          ws.send(JSON.stringify({ t: 'i', a: targetAngle, b: boosting }));
+        }
+        if (now - pingTimer > 3000) {
+          pingTimer = now;
+          ws.send(JSON.stringify({ t: 'ping', c: Date.now() }));
+        }
+      }
+      if (snap) {
+        updateHud(snap, snap.st.find((s) => s.i === myId) || null);
+        const me = snap.st.find((s) => s.i === myId) || null;
+        if (!me) {
+          requestAnimationFrame(frame);
+          return;
+        }
+        if (!me.a) {
+          setStatus('you crashed');
+          overlay(true, 'You crashed. Press Play to rejoin the arena.', true);
+          $('saOverlayText').textContent = 'You crashed. Press Play to rejoin the arena.';
+          // keep rendering your last position
+        } else {
+          overlay(false);
+        }
+        // own head extrapolation
+        const since = Math.min(0.2, (now - snapAt) / 1000);
+        const speed = boosting ? 285 : 168;
+        const px = me.x + Math.cos(me.ang) * speed * since;
+        const py = me.y + Math.sin(me.ang) * speed * since;
+        if (!cam.init) { cam.x = px; cam.y = py; cam.init = true; }
+        cam.x += (px - cam.x) * 0.25; cam.y += (py - cam.y) * 0.25;
+        drawWorld(snap, me, { x: cam.x, y: cam.y }, me.ang, now);
+        return requestAnimationFrame(frame);
+      }
+      // no snapshot yet
+      c2d.fillStyle = PAPER; c2d.fillRect(0, 0, W, H);
+      requestAnimationFrame(frame);
+      return;
+    }
+    if (mode === 'solo' && solo) {
+      const E = (window as any).SnakeEngine;
+      soloMe.target = targetAngle;
+      soloMe.boost = boosting;
+      if (!soloMe.alive) {
+        setStatus('you crashed');
+        overlay(true, 'You crashed. Press “Practice vs bots” to start a new run.', true);
+      } else overlay(false);
+      for (const b of soloBots) {
+        if (b.alive) { E.botThink(solo, b); b.boost = b.score > 40 && Math.random() < 0.01; }
+      }
+      E.step(solo, dt);
+      const data = soloSnapshot();
+      const me = data.st.find((s: Snake) => s.i === 1) || null;
+      updateHud(data, me);
+      const px = soloMe.x, py = soloMe.y;
+      if (!cam.init) { cam.x = px; cam.y = py; cam.init = true; }
+      cam.x += (px - cam.x) * 0.25; cam.y += (py - cam.y) * 0.25;
+      drawWorld(data, me, { x: cam.x, y: cam.y }, soloMe.angle, now);
+      requestAnimationFrame(frame);
+      return;
+    }
+    // idle: draw empty board
+    c2d.fillStyle = PAPER; c2d.fillRect(0, 0, W, H);
+    c2d.strokeStyle = 'rgba(23,20,14,0.35)';
+    c2d.lineWidth = 3;
+    c2d.beginPath(); c2d.arc(W / 2, H / 2, Math.min(W, H) / 2 - 30, 0, Math.PI * 2); c2d.stroke();
+    requestAnimationFrame(frame);
+  }
+
+  $('saPlay').addEventListener('click', () => { cam.init = false; connectOnline(); });
+  $('saSolo').addEventListener('click', () => { cam.init = false; startSolo(); });
+  namedInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') connectOnline(); });
+  requestAnimationFrame(frame);
+</script>

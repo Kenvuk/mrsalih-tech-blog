@@ -9,12 +9,13 @@ const games = [
   { href: '/play/memory-grid/', k: 'Memory', name: 'Memory Grid', text: 'Watch the tiles light, reproduce the pattern, one tile more each level. Visual memory span.' },
   { href: '/play/poster-maker/', k: 'Design', name: 'Poster Maker', text: 'A name or a quote becomes a bold print-style poster, square or story, PNG at 1080 px.' },
   { href: '/play/familiar/', k: 'Pet', name: 'Pixel Familiar', text: 'Adopt a pixel creature that lives in your browser: it hatches, grows on the days you visit and makes a portrait card to share.' },
+  { href: '/play/snake-arena/', k: 'Live', name: 'Snake Arena', text: 'A light multiplayer snake game: one round arena, live opponents, boost, leaderboard. Or practise against bots offline.' },
 ];
 
 const ld = {
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
-  name: 'Play: daily quiz, daily word game, reaction test, typing test, memory grid, poster maker, pixel familiar',
+  name: 'Play: daily quiz, daily word game, reaction test, typing test, memory grid, poster maker, pixel familiar, snake arena',
   url: 'https://mrsalih.top/play/',
   hasPart: games.map((g) => ({ '@type': 'WebApplication', name: g.name, url: 'https://mrsalih.top' + g.href, applicationCategory: 'GameApplication', operatingSystem: 'Any modern browser' })),
 };

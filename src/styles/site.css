@@ -950,3 +950,18 @@ code.snippet { display: block; white-space: pre-wrap; word-break: break-word; fo
 .tool-feats ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
 .tool-feats li { border: 1px solid #17140e26; border-radius: 99px; padding: .28rem .75rem .28rem 1.9rem; font-size: .82rem; background: #fffdf8; position: relative; }
 .tool-feats li::before { content: ""; position: absolute; left: .7rem; top: 50%; width: .55rem; height: .3rem; border-left: 2px solid #2e7d32; border-bottom: 2px solid #2e7d32; transform: translateY(-65%) rotate(-45deg); }
+
+/* snake arena */
+.sa-hud { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .5rem; }
+.sa-stage { position: relative; border: 1px solid #17140e33; border-radius: 12px; overflow: hidden; background: #f1ebdd; box-shadow: 0 10px 30px rgba(23,20,14,.08); }
+.sa-stage canvas { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; }
+.sa-overlay { position: absolute; inset: 0; background: rgba(247,243,234,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; text-align: center; padding: 1rem; }
+.sa-overlay h3 { margin: 0; font-family: 'Anton', Impact, sans-serif; font-size: clamp(1.8rem, 5vw, 2.6rem); letter-spacing: .01em; }
+.sa-overlay p { margin: 0; max-width: 44ch; color: var(--muted); font-family: var(--font-serif); }
+.sa-join { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; margin-top: .3rem; }
+.sa-join input { font: inherit; padding: .5rem .6rem; border: 1px solid #17140e33; border-radius: 8px; background: #fffdf8; color: inherit; width: 11rem; }
+.sa-leader { list-style: none; padding: 0; margin: .7rem 0 0; display: grid; gap: .3rem; }
+.sa-leader li { display: flex; align-items: center; gap: .5rem; font-size: .88rem; border: 1px solid #17140e1f; border-radius: 8px; padding: .28rem .6rem; background: #fffdf8; }
+.sa-leader li b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.sa-leader li i { width: .7rem; height: .7rem; border-radius: 50%; display: block; border: 1px solid #17140e; }
+.sa-leader li.me { border-color: #17140e; }
