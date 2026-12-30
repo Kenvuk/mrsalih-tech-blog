@@ -23,7 +23,9 @@ const steps = [
   appName="Snake Arena"
   {faqs}
   {steps}
-  featureList={['Live multiplayer in one shared round arena', 'Textured jungle map: ground tile, ponds, trees, bushes, rocks, flowers', '20 snake skins with textured bodies you pick before or during play', 'Steer with mouse, finger or pointer; hold to boost', 'Mini-map, live leaderboard and ping', 'Practice mode vs five bots, works offline', 'No account, no ads, no shop']}
+  featureList={['Live multiplayer in one shared round arena', 'Textured jungle map: ground tile, ponds, trees, bushes, rocks, flowers', '20 snake skins with textured bodies you pick before or during play', 'Steer with mouse, finger or pointer; hold to boost',
+  'Arc-based steering: the snake turns on true circles (eased angular acceleration, exact arc integration)',
+  '30 Hz state with client-side prediction and interpolation, so it feels instant', 'Mini-map, live leaderboard and ping', 'Practice mode vs five bots, works offline', 'No account, no ads, no shop']}
   others={[
     { href: '/play/', label: 'All games' },
     { href: '/play/word-game/', label: 'Daily Word Game' },
@@ -93,6 +95,17 @@ const steps = [
       fourteen characters, and clients never send positions — only inputs — so a modified page cannot teleport
       its snake. Nothing is persisted: scores and the arena exist in memory until the process restarts.
     </p>
+    <h2>Circular steering, by the numbers</h2>
+    <p>
+      Turning is not a snap to your pointer — the snake has an angular velocity and a bounded angular
+      acceleration, so holding a turn traces a real circle of radius <em>r</em> = speed / ω (about 35 px at
+      cruise, a little wider while boosting). Each tick integrates the arc exactly
+      (<em>x</em>' = <em>x</em> + (v/ω)(sin θ₁ − sin θ₀), <em>y</em>' = <em>y</em> − (v/ω)(cos θ₁ − cos θ₀)), so a full loop
+      closes on itself instead of drifting. Body collisions use the distance from your head to each body segment,
+      not just sample points. Over the wire you get 30 updates a second; your own head is extrapolated along the
+      same arc between updates and other snakes are drawn 90 ms behind the newest state and interpolated, so
+      everything moves on smooth curves at 60 fps.
+    </p>
     <h2>Jungle map and 20 textured skins</h2>
     <p>
       The board is not a blank canvas. A seamlessly tiling jungle floor texture sits under the whole arena,
@@ -127,7 +140,7 @@ const steps = [
   const SKIN_NAMES = ['Jungle Boa', 'Emerald Stripes', 'Bengal Tiger', 'Coral Reef', 'Night Panther', 'Royal Python', 'Blue Krait', 'Fire Viper', 'Spotted Leopard', 'Snow Cobra', 'Copperhead', 'Moss Python', 'Amethyst', 'Desert Dune', 'Candy Stripe', 'Lime Dart', 'Honeycomb', 'Obsidian Gold', 'Water Python', 'Rainbow Boa'];
   const VIEW_R = 400;
 
-  interface Snake { i: number; n: string; sk: number; sc: number; a: number; x: number; y: number; ang: number; p: number[] }
+  interface Snake { i: number; n: string; sk: number; sc: number; a: number; x: number; y: number; ang: number; om?: number; p: number[] }
   interface Snap { ts: number; st: Snake[]; fd: number[][]; k: number }
 
   let mode: 'online' | 'solo' | null = null;
@@ -135,6 +148,7 @@ const steps = [
   let ws: WebSocket | null = null;
   let snap: Snap | null = null;
   let snapAt = 0;
+  const snaps: { t: number; d: Snap }[] = [];
   let pingMs: number | null = null;
   let pingTimer = 0;
   let name = (localStorage.getItem('sa_name') || '').slice(0, 14);
@@ -294,7 +308,7 @@ const steps = [
     if (ws) { try { ws.close(); } catch { /* ignore */ } }
     mode = 'online';
     myId = -1;
-    snap = null;
+    snap = null; snaps.length = 0;
     $('saOverlayText').textContent = 'Connecting to the arena…';
     ($('saPlay') as HTMLButtonElement).disabled = true;
     setStatus('connecting…');
@@ -308,7 +322,7 @@ const steps = [
       let m: any;
       try { m = JSON.parse(ev.data); } catch { return; }
       if (m.t === 'welcome') { myId = m.id; overlay(false); }
-      else if (m.t === 's') { snap = m as Snap; snapAt = performance.now(); }
+      else if (m.t === 's') { snap = m as Snap; snapAt = performance.now(); snaps.push({ t: snapAt, d: snap }); if (snaps.length > 8) snaps.shift(); }
       else if (m.t === 'pong') { pingMs = Date.now() - m.c; }
       else if (m.t === 'full') {
         setStatus('arena full'); mode = null;
@@ -345,11 +359,48 @@ const steps = [
   function soloSnapshot(): Snap {
     const st: Snake[] = solo.snakes.map((s: any) => ({
       i: s.id, n: s.name, sk: s.skin, sc: Math.round(s.score), a: s.alive ? 1 : 0,
-      x: Math.round(s.x), y: Math.round(s.y), ang: s.angle,
+      x: Math.round(s.x), y: Math.round(s.y), ang: s.angle, om: s.om,
       p: s.alive ? s.pts.flatMap((pt: any) => [Math.round(pt.x), Math.round(pt.y)]) : [],
     }));
     const fd = solo.food.map((f: any) => [Math.round(f.x), Math.round(f.y), f.v]);
     return { ts: Date.now(), st, fd, k: solo.snakes.length };
+  }
+
+
+  /* ---------- interpolation (others) + arc prediction (self) ---------- */
+  function wrapAngle(x: number) { return x - Math.PI * 2 * Math.round(x / (Math.PI * 2)); }
+  function interpSnap(nowT: number): Snap | null {
+    if (!snaps.length) return null;
+    if (snaps.length === 1) return snaps[0].d;
+    const target = nowT - 90;
+    let a = snaps[0], b = snaps[snaps.length - 1];
+    if (target <= snaps[0].t) a = b = snaps[0];
+    else if (target < snaps[snaps.length - 1].t) {
+      for (let i = 0; i < snaps.length - 1; i++) {
+        if (snaps[i].t <= target && snaps[i + 1].t >= target) { a = snaps[i]; b = snaps[i + 1]; break; }
+      }
+    }
+    const span = b.t - a.t || 1;
+    const f = Math.max(0, Math.min(1, (target - a.t) / span));
+    const byId: Record<number, Snake> = {};
+    for (const s of a.d.st) byId[s.i] = s;
+    const st = b.d.st.map((s) => {
+      const prev = byId[s.i];
+      if (!prev) return s;
+      return { ...s, x: prev.x + (s.x - prev.x) * f, y: prev.y + (s.y - prev.y) * f, ang: prev.ang + wrapAngle(s.ang - prev.ang) * f };
+    });
+    return { ts: b.d.ts, st, fd: b.d.fd, k: b.d.k };
+  }
+  /** exact circular-arc extrapolation of the local snake from snapshot (x, y, ang, om) */
+  function predictArc(me: Snake, since: number, boostingNow: boolean) {
+    const om = me.om || 0;
+    const speed = boostingNow && me.sc > 12 ? 285 : 168;
+    const a0 = me.ang, a1 = a0 + om * since;
+    if (Math.abs(om) > 1e-4) {
+      const r = speed / om;
+      return { x: me.x + r * (Math.sin(a1) - Math.sin(a0)), y: me.y - r * (Math.cos(a1) - Math.cos(a0)), ang: a1 };
+    }
+    return { x: me.x + Math.cos(a0) * speed * since, y: me.y + Math.sin(a0) * speed * since, ang: a1 };
   }
 
   /* ---------- rendering ---------- */
@@ -409,7 +460,16 @@ const steps = [
       const headX = isMe ? myPos.x : s.x, headY = isMe ? myPos.y : s.y, ang = isMe ? myAng : s.ang;
       if (pts.length >= 4) {
         c2d.lineJoin = 'round'; c2d.lineCap = 'round';
-        const path = () => { c2d.beginPath(); c2d.moveTo(pts[0], pts[1]); for (let k = 2; k < pts.length; k += 2) c2d.lineTo(pts[k], pts[k + 1]); };
+        const path = () => {
+          c2d.beginPath(); c2d.moveTo(pts[0], pts[1]);
+          const n = pts.length;
+          if (n >= 6) {
+            for (let k = 2; k < n - 2; k += 2) c2d.quadraticCurveTo(pts[k], pts[k + 1], (pts[k] + pts[k + 2]) / 2, (pts[k + 1] + pts[k + 3]) / 2);
+            c2d.lineTo(pts[n - 2], pts[n - 1]);
+          } else {
+            for (let k = 2; k < n; k += 2) c2d.lineTo(pts[k], pts[k + 1]);
+          }
+        };
         // drop shadow
         c2d.save(); c2d.translate(3, 5); path();
         c2d.strokeStyle = 'rgba(8,18,12,0.30)'; c2d.lineWidth = 21; c2d.stroke(); c2d.restore();
@@ -508,7 +568,7 @@ const steps = [
     lastFrame = now;
     if (mode === 'online') {
       if (ws && ws.readyState === WebSocket.OPEN && myId >= 0) {
-        if (now - sendTimer > 50) { sendTimer = now; ws.send(JSON.stringify({ t: 'i', a: targetAngle, b: boosting })); }
+        if (now - sendTimer > 33) { sendTimer = now; ws.send(JSON.stringify({ t: 'i', a: targetAngle, b: boosting })); }
         if (now - pingTimer > 3000) { pingTimer = now; ws.send(JSON.stringify({ t: 'ping', c: Date.now() })); }
       }
       if (snap) {
@@ -518,13 +578,13 @@ const steps = [
         if (!me.a) overlay(true, 'You crashed. Press Play to rejoin the arena.', true);
         else overlay(false);
         const since = Math.min(0.2, (now - snapAt) / 1000);
-        const speed = boosting ? 285 : 168;
-        const px = me.x + Math.cos(me.ang) * speed * since * (me.a ? 1 : 0);
-        const py = me.y + Math.sin(me.ang) * speed * since * (me.a ? 1 : 0);
+        const pred = predictArc(me, me.a ? since : 0, boosting);
+        const px = pred.x, py = pred.y;
         if (!cam.init) { cam.x = px; cam.y = py; cam.init = true; }
-        cam.x += (px - cam.x) * 0.25; cam.y += (py - cam.y) * 0.25;
-        drawWorld(snap, me, { x: cam.x, y: cam.y }, me.ang);
-        if (++miniTick % 6 === 0) drawMini(snap, me, { x: cam.x, y: cam.y });
+        cam.x += (px - cam.x) * 0.35; cam.y += (py - cam.y) * 0.35;
+        const view = interpSnap(now) || snap;
+        drawWorld(view, me, { x: cam.x, y: cam.y }, pred.ang);
+        if (++miniTick % 6 === 0) drawMini(view, me, { x: cam.x, y: cam.y });
         requestAnimationFrame(frame);
         return;
       }

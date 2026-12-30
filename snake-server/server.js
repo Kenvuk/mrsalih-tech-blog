@@ -8,7 +8,7 @@ const Engine = require('./engine.js');
 const PORT = Number(process.env.PORT || 8100);
 const HOST = process.env.HOST || '127.0.0.1';
 const TICK = 1 / 60;
-const SEND_EVERY = 3;
+const SEND_EVERY = 2;
 const MAX_BUFFER = 8192;
 const MAX_PLAYERS = 16;
 
@@ -118,7 +118,7 @@ function handleUpgrade(req, socket) {
       if (f.opcode !== 1) continue;
       const now = Date.now();
       if (now - conn.msgWindow > 1000) { conn.msgWindow = now; conn.msgs = 0; }
-      if (++conn.msgs > 45) continue;
+      if (++conn.msgs > 75) continue;
       let msg;
       try { msg = JSON.parse(f.data.toString('utf8')); } catch (e) { continue; }
       if (msg && typeof msg === 'object') onMessage(conn, msg);
@@ -133,7 +133,7 @@ function broadcast() {
   if (!clients.size) return;
   const snakes = world.snakes.map((s) => ({
     i: s.id, n: s.name, sk: s.skin, sc: Math.round(s.score), a: s.alive ? 1 : 0,
-    x: Math.round(s.x), y: Math.round(s.y), ang: Math.round(s.angle * 100) / 100,
+    x: Math.round(s.x), y: Math.round(s.y), ang: Math.round(s.angle * 100) / 100, om: Math.round(s.om * 1000) / 1000,
     p: s.alive ? s.pts.filter((_, k) => k % 2 === 0).flatMap((p) => [Math.round(p.x), Math.round(p.y)]) : []
   }));
   const food = world.food.map((f) => [Math.round(f.x), Math.round(f.y), f.v]);
