@@ -32,14 +32,14 @@
     return w;
   }
 
-  function addSnake(world, id, name, color) {
+  function addSnake(world, id, name, skin) {
     if (world.snakes.length >= world.maxSnakes) return null;
     var a = Math.random() * Math.PI * 2;
     var d = Math.sqrt(Math.random()) * (world.r * 0.55);
     var s = {
       id: id,
       name: String(name || 'guest').slice(0, 14),
-      color: color || COLORS[Math.floor(Math.random() * COLORS.length)],
+      skin: ((Number(skin) || 0) % 20 + 20) % 20,
       x: Math.cos(a) * d,
       y: Math.sin(a) * d,
       angle: Math.random() * Math.PI * 2,

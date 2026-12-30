@@ -965,3 +965,14 @@ code.snippet { display: block; white-space: pre-wrap; word-break: break-word; fo
 .sa-leader li b { margin-left: auto; font-variant-numeric: tabular-nums; }
 .sa-leader li i { width: .7rem; height: .7rem; border-radius: 50%; display: block; border: 1px solid #17140e; }
 .sa-leader li.me { border-color: #17140e; }
+
+/* snake arena v2: skins + minimap */
+.sa-stage canvas.sa-mini { position: absolute; z-index: 3; top: .6rem; right: .6rem; width: 112px; height: 112px; border-radius: 50%; box-shadow: 0 4px 14px rgba(0,0,0,.28); pointer-events: none; }
+.sa-skins-title { font-family: var(--font-display); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; margin: .8rem 0 .4rem; display: flex; gap: .5rem; align-items: baseline; }
+.sa-skins { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: .4rem; max-height: 232px; overflow: auto; padding: .15rem; border: 1px solid #17140e1f; border-radius: 10px; background: #fffdf8; }
+.sa-skin { font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .3rem .2rem; border: 1px solid transparent; border-radius: 8px; background: transparent; color: inherit; }
+.sa-skin canvas { width: 54px; height: 54px; border-radius: 8px; display: block; }
+.sa-skin span { font-size: .62rem; letter-spacing: .02em; opacity: .75; line-height: 1.15; text-align: center; }
+.sa-skin:hover { border-color: #17140e44; }
+.sa-skin.sel { border-color: #17140e; background: #f1ebdd; }
+.sa-leader li i { background-size: cover; background-position: center; }

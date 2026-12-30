@@ -72,7 +72,8 @@ function onMessage(conn, msg) {
       if (clients.size >= MAX_PLAYERS) { safeSend(conn, { t: 'full' }); return; }
       const id = nextId++;
       const name = String(msg.name || 'guest').replace(/[<>&"']/g, '').trim().slice(0, 14) || 'guest';
-      const s = Engine.addSnake(world, id, name, msg.color);
+      const sk = Number.isFinite(Number(msg.skin)) ? Math.floor(Number(msg.skin)) : 0;
+      const s = Engine.addSnake(world, id, name, sk);
       if (!s) { safeSend(conn, { t: 'full' }); return; }
       conn.snake = s;
       clients.set(id, conn);
@@ -80,6 +81,10 @@ function onMessage(conn, msg) {
     } else if (!conn.snake.alive) {
       Engine.respawn(world, conn.snake);
     }
+    return;
+  }
+  if (msg.t === 'skin' && conn.snake) {
+    conn.snake.skin = ((Math.floor(Number(msg.sk)) || 0) % 20 + 20) % 20;
     return;
   }
   if (msg.t === 'i' && conn.snake) {
@@ -127,7 +132,7 @@ function handleUpgrade(req, socket) {
 function broadcast() {
   if (!clients.size) return;
   const snakes = world.snakes.map((s) => ({
-    i: s.id, n: s.name, c: s.color, sc: Math.round(s.score), a: s.alive ? 1 : 0,
+    i: s.id, n: s.name, sk: s.skin, sc: Math.round(s.score), a: s.alive ? 1 : 0,
     x: Math.round(s.x), y: Math.round(s.y), ang: Math.round(s.angle * 100) / 100,
     p: s.alive ? s.pts.filter((_, k) => k % 2 === 0).flatMap((p) => [Math.round(p.x), Math.round(p.y)]) : []
   }));

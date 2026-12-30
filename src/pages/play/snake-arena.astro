@@ -1,7 +1,8 @@
 ---
 import ToolPage from '../../components/ToolPage.astro';
 const faqs = [
-  { q: 'What is Snake Arena?', a: 'A light multiplayer snake game in the browser: steer a snake around a round arena, eat the dots to grow, hold click to boost, and avoid running your head into anyone. It keeps the core of slither-style games and drops the rest: no skins shop, no ads, no account.' },
+  { q: 'How do the skins work?', a: 'Pick any of the twenty skins from the grid under the board — scales, stripes, rosettes, honeycomb, snow, obsidian gold and more. Your choice is saved in your browser and sent to the arena, so other players see your pattern; you can change it mid-game and it updates instantly.' },
+  { q: 'What is Snake Arena?', a: 'A light multiplayer snake game in the browser: steer a snake around a textured jungle arena, eat fruit to grow, hold click to boost, and avoid running your head into anyone. You have twenty skins to choose from, a mini-map and a live leaderboard — but no account, no shop and no ads.' },
   { q: 'How many players can join?', a: 'Sixteen per arena. Everyone shares one round world on the server, so you see the same snakes as the person next to you. When the arena is full the page tells you and offers practice against bots instead.' },
   { q: 'How do I play?', a: 'Move the mouse or drag your finger on the arena to steer; the snake follows the direction from the centre of the board to your pointer. Hold the mouse button, the finger or Space to boost — boosting burns length, so you cannot do it forever.' },
   { q: 'What happens when I crash?', a: 'Your snake drops its length as food and you can respawn straight away: press the button that appears. Crashing into the border of the circle also ends the run.' },
@@ -22,7 +23,7 @@ const steps = [
   appName="Snake Arena"
   {faqs}
   {steps}
-  featureList={['Live multiplayer, one shared round arena', 'Steer with mouse, finger or pointer; hold to boost', 'Grow by eating dots, leave food when you crash', 'Live leaderboard for the top five', 'Practice mode vs five bots, works offline', 'No account, no ads, no shop — just the game']}
+  featureList={['Live multiplayer in one shared round arena', 'Textured jungle map: ground tile, ponds, trees, bushes, rocks, flowers', '20 snake skins with textured bodies you pick before or during play', 'Steer with mouse, finger or pointer; hold to boost', 'Mini-map, live leaderboard and ping', 'Practice mode vs five bots, works offline', 'No account, no ads, no shop']}
   others={[
     { href: '/play/', label: 'All games' },
     { href: '/play/word-game/', label: 'Daily Word Game' },
@@ -39,7 +40,8 @@ const steps = [
       <span class="play-pill" id="saPing">— ms</span>
     </div>
     <div class="sa-stage">
-      <canvas id="saCanvas" width="960" height="620" aria-label="Snake Arena game board"></canvas>
+      <canvas id="saCanvas" width="1120" height="720" aria-label="Snake Arena game board"></canvas>
+      <canvas id="saMini" class="sa-mini" width="150" height="150" aria-label="Arena mini-map"></canvas>
       <div class="sa-overlay" id="saOverlay">
         <h3>SNAKE ARENA</h3>
         <p id="saOverlayText">Eat dots, grow, boost with click — and don't let anyone make you crash. Single shared arena, up to 16 players.</p>
@@ -50,6 +52,8 @@ const steps = [
         </div>
       </div>
     </div>
+    <p class="sa-skins-title">Pick a skin <span class="row-meta" id="saSkinName"></span></p>
+    <div class="sa-skins" id="saSkins" role="group" aria-label="Snake skins"></div>
     <ol class="sa-leader" id="saLeader" aria-label="Leaderboard"></ol>
     <p class="note">Move with the mouse or finger, hold to boost (burns length). Practice mode runs completely in your browser. Online play sends only your angle, boost and name to the arena server.</p>
   </div>
@@ -66,6 +70,7 @@ const steps = [
       <li><strong>Eat:</strong> small dots add one unit of length; the rare big ones add two.</li>
       <li><strong>Turn:</strong> your head follows the pointer; it cannot turn instantly, so wide curves at speed matter.</li>
       <li><strong>Boost:</strong> holding the mouse, finger or Space sprints at about twice the speed and burns length while it lasts — a burst to escape or to cut someone off, not a permanent state.</li>
+      <li><strong>Style:</strong> twenty textured skins — scales, stripes, rosettes, honeycomb, ripples — chosen from the picker and sent to everyone in the arena.</li>
     </ul>
     <p>
       Run your head into another snake's body and you die, dropping your length as food for whoever is
@@ -88,6 +93,15 @@ const steps = [
       fourteen characters, and clients never send positions — only inputs — so a modified page cannot teleport
       its snake. Nothing is persisted: scores and the arena exist in memory until the process restarts.
     </p>
+    <h2>Jungle map and 20 textured skins</h2>
+    <p>
+      The board is not a blank canvas. A seamlessly tiling jungle floor texture sits under the whole arena,
+      with ponds, tree canopies, bushes, mossy rocks and flower clusters placed around it on a fixed map so
+      every player sees the same island. Each snake body is drawn with a repeating skin texture instead of a
+      flat colour: there are twenty — from Jungle Boa scales and Bengal stripes to Panda snow scales, honeycomb,
+      rosettes and rainbow bands — and you can switch skin before joining or mid-game from the picker under
+      the board. A small mini-map in the corner shows the arena and where everyone is.
+    </p>
     <h2>Practice vs bots and offline</h2>
     <p>
       The “Practice vs bots” button loads the same simulation file the server uses and runs it inside your
@@ -105,15 +119,15 @@ const steps = [
   const canvas = $('saCanvas') as HTMLCanvasElement;
   const c2d = canvas.getContext('2d')!;
   const W = canvas.width, H = canvas.height;
+  const mini = $('saMini') as HTMLCanvasElement;
+  const m2d = mini.getContext('2d')!;
   const params = new URLSearchParams(location.search);
   const WS_URL = params.get('ws') || (location.hostname.endsWith('mrsalih.top') ? 'wss://snake.mrsalih.top/ws' : 'ws://127.0.0.1:8100/ws');
+  const ASSET = '/snake-arena/';
+  const SKIN_NAMES = ['Jungle Boa', 'Emerald Stripes', 'Bengal Tiger', 'Coral Reef', 'Night Panther', 'Royal Python', 'Blue Krait', 'Fire Viper', 'Spotted Leopard', 'Snow Cobra', 'Copperhead', 'Moss Python', 'Amethyst', 'Desert Dune', 'Candy Stripe', 'Lime Dart', 'Honeycomb', 'Obsidian Gold', 'Water Python', 'Rainbow Boa'];
+  const VIEW_R = 400;
 
-  const COLORS: Record<string, string> = { cobalt: '#1e49b8', vermilion: '#c2401f', plum: '#8a2b5f', olive: '#5f6a1f', teal: '#2b7a78' };
-  const COLOR_KEYS = Object.keys(COLORS);
-  const PAPER = '#f1ebdd', INK = '#17140e';
-  const VIEW_R = 335;
-
-  interface Snake { i: number; n: string; c: string; sc: number; a: number; x: number; y: number; ang: number; p: number[] }
+  interface Snake { i: number; n: string; sk: number; sc: number; a: number; x: number; y: number; ang: number; p: number[] }
   interface Snap { ts: number; st: Snake[]; fd: number[][]; k: number }
 
   let mode: 'online' | 'solo' | null = null;
@@ -121,11 +135,10 @@ const steps = [
   let ws: WebSocket | null = null;
   let snap: Snap | null = null;
   let snapAt = 0;
-  let prevSnap: Snap | null = null;
-  let prevSnapAt = 0;
   let pingMs: number | null = null;
   let pingTimer = 0;
   let name = (localStorage.getItem('sa_name') || '').slice(0, 14);
+  let mySkin = Math.min(19, Math.max(0, Number(localStorage.getItem('sa_skin') || 0) || 0));
   let targetAngle = 0;
   let boosting = false;
   let sendTimer = 0;
@@ -137,6 +150,57 @@ const steps = [
   const namedInput = $('saName') as HTMLInputElement;
   namedInput.value = name;
 
+  /* ---------- assets ---------- */
+  const skinImgs: (HTMLImageElement | null)[] = [];
+  const skinPats: (CanvasPattern | string)[] = [];
+  let groundPat: CanvasPattern | null = null;
+  let propImgs: Record<string, HTMLImageElement | null> = {};
+  let assetsReady = false;
+
+  function loadImg(src: string): Promise<HTMLImageElement | null> {
+    return new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+  }
+  async function loadAssets() {
+    const [g, tree, bush, rock, flower, pond] = await Promise.all([
+      loadImg(ASSET + 'ground.webp'), loadImg(ASSET + 'props/tree.webp'), loadImg(ASSET + 'props/bush.webp'),
+      loadImg(ASSET + 'props/rock.webp'), loadImg(ASSET + 'props/flower.webp'), loadImg(ASSET + 'props/pond.webp'),
+    ]);
+    propImgs = { tree, bush, rock, flower, pond };
+    groundPat = g ? c2d.createPattern(g, 'repeat') : null;
+    const imgs = await Promise.all(SKIN_NAMES.map((_, i) => loadImg(ASSET + 'skins/s' + String(i + 1).padStart(2, '0') + '.webp')));
+    imgs.forEach((im, i) => { skinImgs[i] = im; skinPats[i] = im ? c2d.createPattern(im, 'repeat') as CanvasPattern : '#3f7d4f'; });
+    assetsReady = true;
+    buildSkinPicker();
+  }
+
+  /* ---------- static jungle map (same for everyone) ---------- */
+  function mulberry32(a: number) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  interface Prop { k: string; x: number; y: number; w: number; h: number }
+  const MAP: Prop[] = (() => {
+    const rnd = mulberry32(20261230);
+    const items: Prop[] = [];
+    const place = (k: string, count: number, minR: number, maxR: number, size: [number, number], aspect = 1, avoidCentre = 0) => {
+      for (let i = 0; i < count; i++) {
+        let x = 0, y = 0, tries = 0;
+        do {
+          const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * maxR;
+          x = Math.cos(a) * d; y = Math.sin(a) * d; tries++;
+        } while (tries < 30 && Math.hypot(x, y) < avoidCentre);
+        const s = size[0] + rnd() * (size[1] - size[0]);
+        items.push({ k, x, y, w: s, h: s * aspect });
+      }
+    };
+    // ponds first (under everything)
+    items.push({ k: 'pond', x: -360, y: -250, w: 340, h: 250 });
+    items.push({ k: 'pond', x: 420, y: 320, w: 260, h: 190 });
+    place('rock', 10, 120, 700, [52, 78], 1);
+    place('flower', 30, 80, 720, [34, 52], 1);
+    place('bush', 26, 100, 730, [70, 110], 1);
+    place('tree', 18, 160, 700, [150, 230], 1);
+    items.sort((a, b) => (['pond', 'rock', 'flower', 'bush', 'tree'].indexOf(a.k) - ['pond', 'rock', 'flower', 'bush', 'tree'].indexOf(b.k)));
+    return items;
+  })();
+
   function setStatus(text: string) { $('saStatus').textContent = text; }
   function overlay(show: boolean, text?: string, join = true) {
     const o = $('saOverlay');
@@ -147,7 +211,61 @@ const steps = [
     namedInput.classList.toggle('hide', !join || !!(mode === 'online' && myId >= 0));
   }
 
-  function pickColor() { return COLOR_KEYS[Math.floor(Math.random() * COLOR_KEYS.length)]; }
+  /* ---------- skins picker ---------- */
+  function drawSkinThumb(cv: HTMLCanvasElement, idx: number) {
+    const x = cv.getContext('2d')!;
+    x.clearRect(0, 0, cv.width, cv.height);
+    x.fillStyle = '#1b3a2c'; x.fillRect(0, 0, cv.width, cv.height);
+    const pat = skinImgs[idx] ? x.createPattern(skinImgs[idx]!, 'repeat') : null;
+    if (!pat) { x.fillStyle = '#3f7d4f'; x.fillRect(0, 0, cv.width, cv.height); }
+    x.save();
+    x.lineCap = 'round'; x.lineJoin = 'round';
+    const w = cv.width, h = cv.height;
+    // S-shaped snake body
+    x.beginPath();
+    x.moveTo(w * 0.2, h * 0.74);
+    x.bezierCurveTo(w * 0.44, h * 0.74, w * 0.4, h * 0.34, w * 0.62, h * 0.34);
+    x.strokeStyle = '#0c120d'; x.lineWidth = h * 0.27; x.stroke();
+    if (pat) { x.strokeStyle = pat; } else x.strokeStyle = '#3f7d4f';
+    x.lineWidth = h * 0.18; x.stroke();
+    // head
+    x.beginPath(); x.arc(w * 0.7, h * 0.34, h * 0.14, 0, Math.PI * 2);
+    x.fillStyle = '#0c120d'; x.fill();
+    x.beginPath(); x.arc(w * 0.7, h * 0.34, h * 0.11, 0, Math.PI * 2);
+    if (pat) x.fillStyle = pat; else x.fillStyle = '#3f7d4f';
+    x.fill();
+    x.fillStyle = '#fff'; x.beginPath(); x.arc(w * 0.73, h * 0.31, h * 0.035, 0, Math.PI * 2); x.fill();
+    x.restore();
+  }
+  function buildSkinPicker() {
+    const wrap = $('saSkins');
+    wrap.innerHTML = '';
+    SKIN_NAMES.forEach((nm, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sa-skin' + (i === mySkin ? ' sel' : '');
+      b.title = nm;
+      b.setAttribute('aria-label', nm);
+      b.setAttribute('aria-pressed', String(i === mySkin));
+      const cv = document.createElement('canvas');
+      cv.width = 76; cv.height = 76;
+      drawSkinThumb(cv, i);
+      const sp = document.createElement('span');
+      sp.textContent = nm;
+      b.append(cv, sp);
+      b.addEventListener('click', () => chooseSkin(i));
+      wrap.appendChild(b);
+    });
+    $('saSkinName').textContent = SKIN_NAMES[mySkin];
+  }
+  function chooseSkin(i: number) {
+    mySkin = i;
+    try { localStorage.setItem('sa_skin', String(i)); } catch { /* ignore */ }
+    $('saSkins').querySelectorAll<HTMLButtonElement>('.sa-skin').forEach((b, k) => { b.classList.toggle('sel', k === i); b.setAttribute('aria-pressed', String(k === i)); });
+    $('saSkinName').textContent = SKIN_NAMES[i];
+    if (soloMe) soloMe.skin = i;
+    if (mode === 'online' && ws && ws.readyState === WebSocket.OPEN && myId >= 0) ws.send(JSON.stringify({ t: 'skin', sk: i }));
+  }
 
   /* ---------- input ---------- */
   function angleFromEvent(e: PointerEvent) {
@@ -169,6 +287,7 @@ const steps = [
 
   /* ---------- online ---------- */
   function connectOnline() {
+    if (!assetsReady) { $('saOverlayText').textContent = 'Loading textures…'; return; }
     const n = (namedInput.value || '').trim().slice(0, 14) || 'guest';
     name = n;
     try { localStorage.setItem('sa_name', n); } catch { /* ignore */ }
@@ -177,37 +296,28 @@ const steps = [
     myId = -1;
     snap = null;
     $('saOverlayText').textContent = 'Connecting to the arena…';
-    $('saPlay').disabled = true;
+    ($('saPlay') as HTMLButtonElement).disabled = true;
     setStatus('connecting…');
     ws = new WebSocket(WS_URL);
     ws.onopen = () => {
-      $('saPlay').disabled = false;
-      ws!.send(JSON.stringify({ t: 'join', name, color: pickColor() }));
+      ($('saPlay') as HTMLButtonElement).disabled = false;
+      ws!.send(JSON.stringify({ t: 'join', name, skin: mySkin }));
       setStatus('arena online');
     };
     ws.onmessage = (ev) => {
       let m: any;
       try { m = JSON.parse(ev.data); } catch { return; }
-      if (m.t === 'welcome') {
-        myId = m.id;
-        overlay(false);
-      } else if (m.t === 's') {
-        prevSnap = snap; prevSnapAt = snapAt;
-        snap = m as Snap; snapAt = performance.now();
-        if (myId < 0 && snap) { /* welcome arrives first */ }
-      } else if (m.t === 'pong') {
-        pingMs = Date.now() - m.c;
-      } else if (m.t === 'full') {
-        setStatus('arena full');
-        mode = null;
+      if (m.t === 'welcome') { myId = m.id; overlay(false); }
+      else if (m.t === 's') { snap = m as Snap; snapAt = performance.now(); }
+      else if (m.t === 'pong') { pingMs = Date.now() - m.c; }
+      else if (m.t === 'full') {
+        setStatus('arena full'); mode = null;
         overlay(true, 'The arena is full right now (16 players). Try again in a minute, or practise against bots.', true);
       }
     };
     ws.onclose = () => {
       if (mode !== 'online') return;
-      setStatus('server offline');
-      myId = -1;
-      mode = null;
+      setStatus('server offline'); myId = -1; mode = null;
       overlay(true, 'The arena server is not reachable right now. You can still practise against bots offline.', true);
       ws = null;
     };
@@ -216,113 +326,166 @@ const steps = [
 
   /* ---------- solo ---------- */
   function startSolo() {
+    if (!assetsReady) { $('saOverlayText').textContent = 'Loading textures…'; return; }
     const E = (window as any).SnakeEngine;
     if (!E) return;
-    mode = 'solo';
-    myId = 1;
+    mode = 'solo'; myId = 1;
     solo = E.createWorld();
-    soloMe = E.addSnake(solo, 1, (namedInput.value || '').trim().slice(0, 14) || 'you', 'cobalt');
+    soloMe = E.addSnake(solo, 1, (namedInput.value || '').trim().slice(0, 14) || 'you', mySkin);
     soloBots = [];
     const BOT_NAMES = ['bramble', 'nib', 'tangle', 'moss', 'quill'];
     for (let i = 0; i < 5; i++) {
-      const b = E.addSnake(solo, 10 + i, BOT_NAMES[i], COLOR_KEYS[(i + 1) % COLOR_KEYS.length]);
+      const b = E.addSnake(solo, 10 + i, BOT_NAMES[i], (mySkin + 4 + i * 3) % 20);
       if (b) { b.bot = true; soloBots.push(b); }
     }
     setStatus('practice vs bots');
     overlay(false);
   }
 
-  /* ---------- simulate solo -> snapshot ---------- */
   function soloSnapshot(): Snap {
     const st: Snake[] = solo.snakes.map((s: any) => ({
-      i: s.id, n: s.name, c: s.color, sc: Math.round(s.score), a: s.alive ? 1 : 0,
+      i: s.id, n: s.name, sk: s.skin, sc: Math.round(s.score), a: s.alive ? 1 : 0,
       x: Math.round(s.x), y: Math.round(s.y), ang: s.angle,
-      p: s.alive ? s.pts.filter((_: any, k: number) => k % 2 === 0).flatMap((p: any) => [Math.round(p.x), Math.round(p.y)]) : [],
+      p: s.alive ? s.pts.flatMap((pt: any) => [Math.round(pt.x), Math.round(pt.y)]) : [],
     }));
     const fd = solo.food.map((f: any) => [Math.round(f.x), Math.round(f.y), f.v]);
     return { ts: Date.now(), st, fd, k: solo.snakes.length };
   }
 
   /* ---------- rendering ---------- */
-  function drawWorld(data: Snap, me: Snake | null, myPos: { x: number; y: number }, myAng: number, now: number) {
+  const FRUIT_COLORS = ['#e2483a', '#f2932f', '#f2cf4a'];
+  function drawWorld(data: Snap, me: Snake | null, myPos: { x: number; y: number }, myAng: number) {
     const scale = Math.min(W, H) / (2 * VIEW_R);
     const cx = myPos.x, cy = myPos.y;
-    c2d.fillStyle = PAPER;
+    c2d.setTransform(1, 0, 0, 1, 0, 0);
+    c2d.fillStyle = '#16301f';
     c2d.fillRect(0, 0, W, H);
     c2d.save();
     c2d.translate(W / 2, H / 2);
     c2d.scale(scale, scale);
     c2d.translate(-cx, -cy);
-    // dot grid
-    c2d.fillStyle = 'rgba(23,20,14,0.10)';
-    const gridStep = 80;
-    const gx0 = Math.floor((cx - VIEW_R) / gridStep) * gridStep;
-    const gy0 = Math.floor((cy - VIEW_R) / gridStep) * gridStep;
-    for (let gx = gx0; gx < cx + VIEW_R + gridStep; gx += gridStep)
-      for (let gy = gy0; gy < cy + VIEW_R + gridStep; gy += gridStep) c2d.fillRect(gx - 1.5, gy - 1.5, 3, 3);
-    // arena border
-    c2d.strokeStyle = 'rgba(23,20,14,0.55)';
-    c2d.lineWidth = 5 / scale;
-    c2d.beginPath();
-    c2d.arc(0, 0, 780, 0, Math.PI * 2);
-    c2d.stroke();
+    // textured ground (cover the whole visible canvas, not just VIEW_R)
+    const halfW = (W / 2) / scale + 40, halfH = (H / 2) / scale + 40;
+    c2d.fillStyle = groundPat || '#2f5a41';
+    c2d.fillRect(cx - halfW, cy - halfH, halfW * 2, halfH * 2);
+    // arena border (hidden beyond, but draw a leafy ring)
+    c2d.strokeStyle = 'rgba(6,18,12,0.65)';
+    c2d.lineWidth = 26;
+    c2d.beginPath(); c2d.arc(0, 0, 780 + 13, 0, Math.PI * 2); c2d.stroke();
+    c2d.strokeStyle = 'rgba(210,225,180,0.25)';
+    c2d.lineWidth = 4;
+    c2d.beginPath(); c2d.arc(0, 0, 780, 0, Math.PI * 2); c2d.stroke();
+    // props (only those near the camera)
+    const R = VIEW_R + 160;
+    for (const pr of MAP) {
+      if (Math.abs(pr.x - cx) > R + pr.w / 2 || Math.abs(pr.y - cy) > R + pr.w / 2) continue;
+      const im = propImgs[pr.k];
+      if (!im) continue;
+      c2d.drawImage(im, pr.x - pr.w / 2, pr.y - pr.h / 2, pr.w, pr.h);
+    }
     // food
     for (const f of data.fd) {
+      if (Math.abs(f[0] - cx) > R || Math.abs(f[1] - cy) > R) continue;
       const big = f[2] >= 2;
-      c2d.fillStyle = big ? '#c2401f' : INK;
-      c2d.beginPath();
-      c2d.arc(f[0], f[1], big ? 7.5 : 4.4, 0, Math.PI * 2);
-      c2d.fill();
+      const col = big ? '#f2b632' : FRUIT_COLORS[Math.abs(f[0] + f[1]) % 3];
+      const rr = big ? 11 : 6.4, ir = big ? 13.5 : 8.6;
+      c2d.fillStyle = 'rgba(10,22,14,0.35)';
+      c2d.beginPath(); c2d.arc(f[0] + 2.4, f[1] + 3.4, ir, 0, Math.PI * 2); c2d.fill();
+      c2d.fillStyle = '#0c120d';
+      c2d.beginPath(); c2d.arc(f[0], f[1], ir, 0, Math.PI * 2); c2d.fill();
+      c2d.fillStyle = col;
+      c2d.beginPath(); c2d.arc(f[0], f[1], rr, 0, Math.PI * 2); c2d.fill();
+      c2d.fillStyle = 'rgba(255,255,255,0.6)';
+      c2d.beginPath(); c2d.arc(f[0] - rr * 0.32, f[1] - rr * 0.34, rr * 0.28, 0, Math.PI * 2); c2d.fill();
+      if (big) { c2d.strokeStyle = 'rgba(255,238,170,0.85)'; c2d.lineWidth = 1.6; c2d.beginPath(); c2d.arc(f[0], f[1], 16, 0, Math.PI * 2); c2d.stroke(); }
     }
-    // snakes
+    // snakes: others first, me last
     const ordered = data.st.slice().sort((a, b) => (a.i === (me && me.i) ? 1 : 0) - (b.i === (me && me.i) ? 1 : 0));
     for (const s of ordered) {
       if (!s.a) continue;
-      const col = COLORS[s.c] || INK;
-      const isMe = me && s.i === me.i;
+      const isMe = !!me && s.i === me.i;
       const pts = s.p;
+      const pat = skinPats[s.sk] || '#3f7d4f';
+      const headX = isMe ? myPos.x : s.x, headY = isMe ? myPos.y : s.y, ang = isMe ? myAng : s.ang;
       if (pts.length >= 4) {
-        c2d.lineJoin = 'round';
-        c2d.lineCap = 'round';
-        c2d.beginPath();
-        c2d.moveTo(pts[0], pts[1]);
-        for (let k = 2; k < pts.length; k += 2) c2d.lineTo(pts[k], pts[k + 1]);
-        c2d.strokeStyle = INK;
-        c2d.lineWidth = 17;
-        c2d.stroke();
-        c2d.strokeStyle = col;
-        c2d.lineWidth = 11.5;
-        c2d.stroke();
+        c2d.lineJoin = 'round'; c2d.lineCap = 'round';
+        const path = () => { c2d.beginPath(); c2d.moveTo(pts[0], pts[1]); for (let k = 2; k < pts.length; k += 2) c2d.lineTo(pts[k], pts[k + 1]); };
+        // drop shadow
+        c2d.save(); c2d.translate(3, 5); path();
+        c2d.strokeStyle = 'rgba(8,18,12,0.30)'; c2d.lineWidth = 21; c2d.stroke(); c2d.restore();
+        // ink outline
+        path(); c2d.strokeStyle = '#0c120d'; c2d.lineWidth = 19; c2d.stroke();
+        // textured body
+        path(); c2d.strokeStyle = pat; c2d.lineWidth = 13.5; c2d.stroke();
+        // soft top highlight
+        path(); c2d.strokeStyle = 'rgba(255,255,255,0.16)'; c2d.lineWidth = 3.2; c2d.stroke();
       }
-      const hx = isMe ? myPos.x : s.x;
-      const hy = isMe ? myPos.y : s.y;
-      const ang = isMe ? myAng : s.ang;
       // head
-      c2d.fillStyle = INK;
-      c2d.beginPath(); c2d.arc(hx, hy, 12, 0, Math.PI * 2); c2d.fill();
-      c2d.fillStyle = col;
-      c2d.beginPath(); c2d.arc(hx, hy, 9.3, 0, Math.PI * 2); c2d.fill();
+      c2d.fillStyle = 'rgba(8,18,12,0.30)';
+      c2d.beginPath(); c2d.arc(headX + 3, headY + 5, 16, 0, Math.PI * 2); c2d.fill();
+      c2d.fillStyle = '#0c120d';
+      c2d.beginPath(); c2d.arc(headX, headY, 15.5, 0, Math.PI * 2); c2d.fill();
+      c2d.fillStyle = pat;
+      c2d.beginPath(); c2d.arc(headX, headY, 12, 0, Math.PI * 2); c2d.fill();
       // eyes
-      const ex = Math.cos(ang), ey = Math.sin(ang);
-      const px = -ey, py = ex;
+      const ex = Math.cos(ang), ey = Math.sin(ang), px = -ey, py = ex;
       for (const side of [-1, 1]) {
-        const x0 = hx + ex * 4 + px * side * 3.6, y0 = hy + ey * 4 + py * side * 3.6;
+        const x0 = headX + ex * 5 + px * side * 5, y0 = headY + ey * 5 + py * side * 5;
         c2d.fillStyle = '#fff';
-        c2d.beginPath(); c2d.arc(x0, y0, 3.4, 0, Math.PI * 2); c2d.fill();
-        c2d.fillStyle = INK;
-        c2d.beginPath(); c2d.arc(x0 + ex * 1.1, y0 + ey * 1.1, 1.7, 0, Math.PI * 2); c2d.fill();
+        c2d.beginPath(); c2d.arc(x0, y0, 4.2, 0, Math.PI * 2); c2d.fill();
+        c2d.fillStyle = '#0c120d';
+        c2d.beginPath(); c2d.arc(x0 + ex * 1.4, y0 + ey * 1.4, 2.1, 0, Math.PI * 2); c2d.fill();
+        c2d.fillStyle = 'rgba(255,255,255,0.85)';
+        c2d.beginPath(); c2d.arc(x0 - 1, y0 - 1, 0.9, 0, Math.PI * 2); c2d.fill();
       }
-      // name
+      // name pill
       c2d.font = `700 ${isMe ? 19 : 17}px "Space Grotesk", sans-serif`;
       c2d.textAlign = 'center';
-      c2d.fillStyle = 'rgba(247,243,234,0.85)';
       const tw = c2d.measureText(s.n).width;
-      c2d.fillRect(hx - tw / 2 - 6, hy - 44, tw + 12, 23);
-      c2d.fillStyle = INK;
-      c2d.fillText(s.n, hx, hy - 28);
+      const pw = tw + 16, ph = 25, pyTop = headY - 56;
+      c2d.fillStyle = 'rgba(12,18,13,0.82)';
+      c2d.beginPath();
+      const rr = 8, x0 = headX - pw / 2, y0 = pyTop;
+      c2d.moveTo(x0 + rr, y0); c2d.lineTo(x0 + pw - rr, y0); c2d.quadraticCurveTo(x0 + pw, y0, x0 + pw, y0 + rr);
+      c2d.lineTo(x0 + pw, y0 + ph - rr); c2d.quadraticCurveTo(x0 + pw, y0 + ph, x0 + pw - rr, y0 + ph);
+      c2d.lineTo(x0 + rr, y0 + ph); c2d.quadraticCurveTo(x0, y0 + ph, x0, y0 + ph - rr);
+      c2d.lineTo(x0, y0 + rr); c2d.quadraticCurveTo(x0, y0, x0 + rr, y0); c2d.fill();
+      c2d.fillStyle = '#f4eedd';
+      c2d.fillText(s.n, headX, pyTop + 18);
       c2d.textAlign = 'left';
     }
     c2d.restore();
+    // lighting: warm sun rays + vignette
+    const vg = c2d.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.25, W / 2, H / 2, Math.max(W, H) * 0.72);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(6,16,10,0.22)');
+    c2d.fillStyle = vg; c2d.fillRect(0, 0, W, H);
+    const sun = c2d.createLinearGradient(0, 0, W, H);
+    sun.addColorStop(0, 'rgba(255,228,160,0.16)');
+    sun.addColorStop(0.45, 'rgba(255,224,150,0)');
+    c2d.fillStyle = sun; c2d.fillRect(0, 0, W, H);
+    c2d.fillStyle = 'rgba(255,240,200,0.05)'; c2d.fillRect(0, 0, W, H);
+  }
+
+  function drawMini(data: Snap, me: Snake | null, pos: { x: number; y: number }) {
+    const S = mini.width;
+    m2d.clearRect(0, 0, S, S);
+    m2d.save();
+    m2d.beginPath(); m2d.arc(S / 2, S / 2, S / 2 - 4, 0, Math.PI * 2);
+    m2d.fillStyle = 'rgba(10,22,14,0.72)'; m2d.fill();
+    m2d.strokeStyle = 'rgba(196,214,160,0.8)'; m2d.lineWidth = 2; m2d.stroke();
+    m2d.clip();
+    const k = (S / 2 - 8) / 780;
+    for (const s of data.st) {
+      if (!s.a) continue;
+      const isMe = !!me && s.i === me.i;
+      const x = s.i === (me && me.i) ? pos.x : s.x, y = s.i === (me && me.i) ? pos.y : s.y;
+      m2d.beginPath(); m2d.arc(S / 2 + x * k, S / 2 + y * k, isMe ? 4 : 2.6, 0, Math.PI * 2);
+      m2d.fillStyle = isMe ? '#fff' : 'rgba(245,225,150,0.9)';
+      m2d.fill();
+      if (isMe) { m2d.strokeStyle = '#0c120d'; m2d.lineWidth = 1.5; m2d.stroke(); }
+    }
+    m2d.restore();
   }
 
   function updateHud(data: Snap, me: Snake | null) {
@@ -330,8 +493,7 @@ const steps = [
     if (t - leaderTimer > 400) {
       leaderTimer = t;
       const sorted = data.st.slice().sort((a, b) => b.sc - a.sc).slice(0, 5);
-      const ol = $('saLeader');
-      ol.innerHTML = sorted.map((s) => `<li class="${me && s.i === me.i ? 'me' : ''}"><i style="background:${COLORS[s.c] || INK}"></i><span>${s.n}</span><b>${s.sc}</b></li>`).join('');
+      $('saLeader').innerHTML = sorted.map((s) => `<li class="${me && s.i === me.i ? 'me' : ''}"><i style="background-image:url(${ASSET}skins/s${String((s.sk | 0) + 1).padStart(2, '0')}.webp)"></i><span>${s.n}</span><b>${s.sc}</b></li>`).join('');
       const alive = data.st.filter((s) => s.a).length;
       $('saPlayers').textContent = `${alive} player${alive === 1 ? '' : 's'}`;
       if (me) $('saScore').textContent = `length ${me.sc}`;
@@ -340,47 +502,33 @@ const steps = [
   }
 
   let lastFrame = performance.now();
+  let miniTick = 0;
   function frame(now: number) {
     const dt = Math.min(0.05, (now - lastFrame) / 1000);
     lastFrame = now;
     if (mode === 'online') {
       if (ws && ws.readyState === WebSocket.OPEN && myId >= 0) {
-        if (now - sendTimer > 50) {
-          sendTimer = now;
-          ws.send(JSON.stringify({ t: 'i', a: targetAngle, b: boosting }));
-        }
-        if (now - pingTimer > 3000) {
-          pingTimer = now;
-          ws.send(JSON.stringify({ t: 'ping', c: Date.now() }));
-        }
+        if (now - sendTimer > 50) { sendTimer = now; ws.send(JSON.stringify({ t: 'i', a: targetAngle, b: boosting })); }
+        if (now - pingTimer > 3000) { pingTimer = now; ws.send(JSON.stringify({ t: 'ping', c: Date.now() })); }
       }
       if (snap) {
-        updateHud(snap, snap.st.find((s) => s.i === myId) || null);
         const me = snap.st.find((s) => s.i === myId) || null;
-        if (!me) {
-          requestAnimationFrame(frame);
-          return;
-        }
-        if (!me.a) {
-          setStatus('you crashed');
-          overlay(true, 'You crashed. Press Play to rejoin the arena.', true);
-          $('saOverlayText').textContent = 'You crashed. Press Play to rejoin the arena.';
-          // keep rendering your last position
-        } else {
-          overlay(false);
-        }
-        // own head extrapolation
+        updateHud(snap, me);
+        if (!me) { requestAnimationFrame(frame); return; }
+        if (!me.a) overlay(true, 'You crashed. Press Play to rejoin the arena.', true);
+        else overlay(false);
         const since = Math.min(0.2, (now - snapAt) / 1000);
         const speed = boosting ? 285 : 168;
-        const px = me.x + Math.cos(me.ang) * speed * since;
-        const py = me.y + Math.sin(me.ang) * speed * since;
+        const px = me.x + Math.cos(me.ang) * speed * since * (me.a ? 1 : 0);
+        const py = me.y + Math.sin(me.ang) * speed * since * (me.a ? 1 : 0);
         if (!cam.init) { cam.x = px; cam.y = py; cam.init = true; }
         cam.x += (px - cam.x) * 0.25; cam.y += (py - cam.y) * 0.25;
-        drawWorld(snap, me, { x: cam.x, y: cam.y }, me.ang, now);
-        return requestAnimationFrame(frame);
+        drawWorld(snap, me, { x: cam.x, y: cam.y }, me.ang);
+        if (++miniTick % 6 === 0) drawMini(snap, me, { x: cam.x, y: cam.y });
+        requestAnimationFrame(frame);
+        return;
       }
-      // no snapshot yet
-      c2d.fillStyle = PAPER; c2d.fillRect(0, 0, W, H);
+      c2d.fillStyle = '#16301f'; c2d.fillRect(0, 0, W, H);
       requestAnimationFrame(frame);
       return;
     }
@@ -388,34 +536,31 @@ const steps = [
       const E = (window as any).SnakeEngine;
       soloMe.target = targetAngle;
       soloMe.boost = boosting;
-      if (!soloMe.alive) {
-        setStatus('you crashed');
-        overlay(true, 'You crashed. Press “Practice vs bots” to start a new run.', true);
-      } else overlay(false);
-      for (const b of soloBots) {
-        if (b.alive) { E.botThink(solo, b); b.boost = b.score > 40 && Math.random() < 0.01; }
-      }
+      if (!soloMe.alive) overlay(true, 'You crashed. Press “Practice vs bots” to start a new run.', true);
+      else overlay(false);
+      for (const b of soloBots) { if (b.alive) { E.botThink(solo, b); b.boost = b.score > 40 && Math.random() < 0.01; } }
       E.step(solo, dt);
       const data = soloSnapshot();
       const me = data.st.find((s: Snake) => s.i === 1) || null;
       updateHud(data, me);
-      const px = soloMe.x, py = soloMe.y;
-      if (!cam.init) { cam.x = px; cam.y = py; cam.init = true; }
-      cam.x += (px - cam.x) * 0.25; cam.y += (py - cam.y) * 0.25;
-      drawWorld(data, me, { x: cam.x, y: cam.y }, soloMe.angle, now);
+      if (!cam.init) { cam.x = soloMe.x; cam.y = soloMe.y; cam.init = true; }
+      cam.x += (soloMe.x - cam.x) * 0.25; cam.y += (soloMe.y - cam.y) * 0.25;
+      drawWorld(data, me, { x: cam.x, y: cam.y }, soloMe.angle);
+      if (++miniTick % 6 === 0) drawMini(data, me, { x: cam.x, y: cam.y });
       requestAnimationFrame(frame);
       return;
     }
-    // idle: draw empty board
-    c2d.fillStyle = PAPER; c2d.fillRect(0, 0, W, H);
-    c2d.strokeStyle = 'rgba(23,20,14,0.35)';
-    c2d.lineWidth = 3;
-    c2d.beginPath(); c2d.arc(W / 2, H / 2, Math.min(W, H) / 2 - 30, 0, Math.PI * 2); c2d.stroke();
+    c2d.fillStyle = '#16301f'; c2d.fillRect(0, 0, W, H);
     requestAnimationFrame(frame);
   }
 
+  (window as any).__sa = { get solo() { return solo; }, get snap() { return snap; }, get cam() { return cam; }, get mode() { return mode; }, W, H, VIEW_R };
   $('saPlay').addEventListener('click', () => { cam.init = false; connectOnline(); });
   $('saSolo').addEventListener('click', () => { cam.init = false; startSolo(); });
   namedInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') connectOnline(); });
-  requestAnimationFrame(frame);
+  overlay(true, 'Loading textures…');
+  loadAssets().then(() => {
+    overlay(true, 'Eat fruit, grow, boost with click — and don’t let anyone make you crash. Single shared arena, up to 16 players.');
+    requestAnimationFrame(frame);
+  });
 </script>
