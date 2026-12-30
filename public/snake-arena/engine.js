@@ -3,29 +3,34 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.SnakeEngine = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
-  var ARENA_R = 780;
-  var FOOD_COUNT = 300;
-  var SEG = 8;             // px between trail points
+  var ARENA_R = 3200;      // huge jungle island (world units)
+  var FOOD_COUNT = 3200;   // fruit kept alive on the whole island
+  var FOOD_MAX = 6000;     // hard cap (scattered mass included)
+  var SEG = 10;            // px between trail points
   var HEAD_R = 13;         // collision radius
-  var FOOD_R = 17;
+  var FOOD_R = 16;         // pickup radius
   var TURN = 4.8;          // rad/s max angular velocity (curvature bound)
   var TURN_ACC = 30;       // rad/s^2 angular acceleration (eased, circular-arc steering)
   var STEER_K = 6.0;       // proportional steering gain
   var BASE_SPEED = 168;
   var BOOST_SPEED = 285;
   var MIN_SCORE = 12;
-  var COLORS = ['cobalt', 'vermilion', 'plum', 'olive', 'teal'];
+  var GRID = 128;          // spatial hash cell for food lookups
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
 
   function makeFood(world, x, y, v) {
     if (x === undefined) {
       var a = Math.random() * Math.PI * 2;
-      var d = Math.sqrt(Math.random()) * (ARENA_R - 24);
+      var d = Math.sqrt(Math.random()) * (ARENA_R - 30);
       x = Math.cos(a) * d; y = Math.sin(a) * d;
     }
+    if (x * x + y * y > (ARENA_R - 12) * (ARENA_R - 12)) {
+      var k = (ARENA_R - 20) / Math.sqrt(x * x + y * y || 1);
+      x *= k; y *= k;
+    }
     world.foodSeq += 1;
-    return { id: world.foodSeq, x: x, y: y, v: v || (Math.random() < 0.14 ? 2 : 1) };
+    return { id: world.foodSeq, x: x, y: y, v: v || (Math.random() < 0.18 ? 3 : 1) };
   }
 
   function createWorld() {
@@ -34,10 +39,12 @@
     return w;
   }
 
+  function snakePxLen(score) { return Math.min(2800, 140 + score * 6.5); }
+
   function addSnake(world, id, name, skin) {
     if (world.snakes.length >= world.maxSnakes) return null;
     var a = Math.random() * Math.PI * 2;
-    var d = Math.sqrt(Math.random()) * (world.r * 0.55);
+    var d = Math.sqrt(Math.random()) * (world.r * 0.8);
     var s = {
       id: id,
       name: String(name || 'guest').slice(0, 14),
@@ -55,23 +62,31 @@
       kills: 0
     };
     s.target = s.angle;
-    for (var i = 0; i < 40; i++) s.pts.push({ x: s.x - Math.cos(s.angle) * i * SEG, y: s.y - Math.sin(s.angle) * i * SEG });
+    var n = Math.max(8, Math.ceil(snakePxLen(s.score) / SEG));
+    for (var i = 0; i < n; i++) s.pts.push({ x: s.x - Math.cos(s.angle) * i * SEG, y: s.y - Math.sin(s.angle) * i * SEG });
     world.snakes.push(s);
     return s;
   }
-
-  function snakePxLen(score) { return Math.min(1400, 90 + score * 7); }
 
   function trimTrail(s) {
     var maxPts = Math.max(10, Math.ceil(snakePxLen(s.score) / SEG));
     if (s.pts.length > maxPts) s.pts.length = maxPts;
   }
 
-  function dropFoodAlong(world, s) {
+  /** Scatter a dead snake's whole mass along its body as edible chunks (slither-style). */
+  function dropMass(world, s) {
     var pts = s.pts;
-    for (var i = 4; i < pts.length; i += 5) {
-      if (world.food.length > 900) break;
-      world.food.push(makeFood(world, pts[i].x + rnd(-4, 4), pts[i].y + rnd(-4, 4), 1));
+    var total = Math.max(2, s.score);
+    var n = Math.min(48, Math.max(6, Math.round(total / 8)));
+    var per = total / n;
+    for (var i = 0; i < n; i++) {
+      if (world.food.length >= FOOD_MAX) break;
+      var p = pts[Math.min(pts.length - 1, Math.floor(i * pts.length / n))] || s;
+      var ang = Math.random() * Math.PI * 2;
+      var dist = 8 + Math.random() * 34;
+      var cx = p.x + Math.cos(ang) * dist, cy = p.y + Math.sin(ang) * dist;
+      if (cx * cx + cy * cy > (world.r - 20) * (world.r - 20)) { cx = p.x; cy = p.y; }
+      world.food.push({ id: ++world.foodSeq, x: cx, y: cy, v: Math.max(1, Math.round(per * 10) / 10) });
     }
   }
 
@@ -79,14 +94,34 @@
     if (!s.alive) return;
     s.alive = false;
     s.respawnAt = world.time + 2.5;
-    dropFoodAlong(world, s);
+    dropMass(world, s);
     if (killer && killer.id !== s.id) killer.kills += 1;
+  }
+
+  var GRID_OFF = 4096;
+  function cellKey(gx, gy) { return ((gx + GRID_OFF) * 8192) + (gy + GRID_OFF); }
+  /** Food spatial hash, rebuilt into reusable arrays each tick (numeric keys, no per-tick Map churn). */
+  function buildFoodGrid(world) {
+    var g = world._grid;
+    if (!g) { g = world._grid = new Map(); }
+    var it = g.values();
+    for (var v = it.next(); !v.done; v = it.next()) v.value.length = 0;
+    var food = world.food;
+    for (var i = 0; i < food.length; i++) {
+      var f = food[i];
+      var k = cellKey(Math.floor(f.x / GRID), Math.floor(f.y / GRID));
+      var arr = g.get(k);
+      if (arr) arr.push(i); else g.set(k, [i]);
+    }
+    return g;
   }
 
   /** Advance the simulation by dt seconds (already capped by caller). */
   function step(world, dt) {
     world.time += dt;
     var i, j, s;
+    var grid = buildFoodGrid(world);
+    var eaten = null;
     for (i = 0; i < world.snakes.length; i++) {
       s = world.snakes[i];
       if (!s.alive) continue;
@@ -96,7 +131,10 @@
       if (boosting) {
         s.score -= 7 * dt;
         if (s.score < MIN_SCORE) s.score = MIN_SCORE;
-        if (Math.random() < dt * 9 && world.food.length < 1200) world.food.push(makeFood(world, s.x - Math.cos(s.angle) * 16 + rnd(-5, 5), s.y - Math.sin(s.angle) * 16 + rnd(-5, 5), 1));
+        if (Math.random() < dt * 9 && world.food.length < FOOD_MAX) {
+          var bx = s.x - Math.cos(s.angle) * 18 + rnd(-5, 5), by = s.y - Math.sin(s.angle) * 18 + rnd(-5, 5);
+          if (bx * bx + by * by < (world.r - 20) * (world.r - 20)) world.food.push({ id: ++world.foodSeq, x: bx, y: by, v: 1 });
+        }
       }
       // --- circular-arc steering (mathematical) ---
       // heading error to target, wrapped to [-pi, pi]
@@ -129,17 +167,34 @@
       trimTrail(s);
       // border
       if (Math.hypot(s.x, s.y) > world.r - HEAD_R) { killSnake(world, s, null); continue; }
-      // food
-      for (j = world.food.length - 1; j >= 0; j--) {
-        var f = world.food[j];
-        if (Math.hypot(f.x - s.x, f.y - s.y) < FOOD_R) {
-          s.score += f.v;
-          world.food.splice(j, 1);
-          if (world.food.length < FOOD_COUNT) world.food.push(makeFood(world));
+      // food (spatial hash: only the 3x3 cells around the head)
+      var cx = Math.floor(s.x / GRID), cy = Math.floor(s.y / GRID);
+      for (var gy = cy - 1; gy <= cy + 1; gy++) {
+        for (var gx = cx - 1; gx <= cx + 1; gx++) {
+          var cell = grid.get(cellKey(gx, gy));
+          if (!cell) continue;
+          for (var ci = 0; ci < cell.length; ci++) {
+            var fi = cell[ci];
+            var f = world.food[fi];
+            if (!f || f._eaten) continue;
+            var fx = f.x - s.x, fy = f.y - s.y;
+            if (fx * fx + fy * fy < FOOD_R * FOOD_R) {
+              s.score += f.v;
+              f._eaten = 1;
+              if (!eaten) eaten = [];
+              eaten.push(fi);
+            }
+          }
         }
       }
     }
-    // snake collisions
+    if (eaten) {
+      var out = [];
+      for (i = 0; i < world.food.length; i++) if (!world.food[i]._eaten) out.push(world.food[i]);
+      world.food = out;
+      while (world.food.length < FOOD_COUNT) world.food.push(makeFood(world));
+    }
+    // snake collisions (point-to-segment distance against other bodies)
     for (i = 0; i < world.snakes.length; i++) {
       s = world.snakes[i];
       if (!s.alive) continue;
@@ -171,38 +226,45 @@
 
   function respawn(world, s) {
     var a = Math.random() * Math.PI * 2;
-    var d = Math.sqrt(Math.random()) * (world.r * 0.5);
+    var d = Math.sqrt(Math.random()) * (world.r * 0.8);
     s.x = Math.cos(a) * d; s.y = Math.sin(a) * d;
     s.angle = Math.random() * Math.PI * 2; s.target = s.angle;
     s.score = MIN_SCORE; s.alive = true; s.boost = false; s.respawnAt = 0; s.om = 0;
     s.pts = [];
-    for (var i = 0; i < 40; i++) s.pts.push({ x: s.x - Math.cos(s.angle) * i * SEG, y: s.y - Math.sin(s.angle) * i * SEG });
+    var n = Math.max(8, Math.ceil(snakePxLen(s.score) / SEG));
+    for (var i = 0; i < n; i++) s.pts.push({ x: s.x - Math.cos(s.angle) * i * SEG, y: s.y - Math.sin(s.angle) * i * SEG });
   }
 
-  /** Simple bot brain for solo practice. */
+  /** Simple bot brain for solo practice (only looks at nearby fruit so it scales on the big map). */
   function botThink(world, s) {
     var best = null, bestD = Infinity;
     for (var i = 0; i < world.food.length; i++) {
       var f = world.food[i];
-      var d = Math.hypot(f.x - s.x, f.y - s.y) / (f.v || 1);
+      var dx = f.x - s.x, dy = f.y - s.y;
+      var d2 = dx * dx + dy * dy;
+      if (d2 > 620 * 620) continue;
+      var d = Math.sqrt(d2) / (1 + (f.v - 1) * 0.35);
       if (d < bestD) { bestD = d; best = f; }
     }
-    var tx = best ? best.x : 0, ty = best ? best.y : 0;
-    // stay inside the arena
+    var tx = best ? best.x : s.x + Math.cos(s.angle) * 300, ty = best ? best.y : s.y + Math.sin(s.angle) * 300;
+    // stay inside the arena: steer to the centre when near the rim
     var r = Math.hypot(s.x, s.y);
-    if (r > world.r - 90) { tx = -s.x; ty = -s.y; }
+    if (r > world.r - 280) { tx = 0; ty = 0; }
+    else if (r > world.r - 600 && best) { tx = s.x * 0.4 + best.x * 0.6; ty = s.y * 0.4 + best.y * 0.6; }
     var want = Math.atan2(ty - s.y, tx - s.x);
     var da = want - s.angle;
     while (da > Math.PI) da -= Math.PI * 2;
     while (da < -Math.PI) da += Math.PI * 2;
     s.target = s.angle + da;
     // avoid nearest danger: crude lookahead
-    var ax = s.x + Math.cos(s.angle) * 60, ay = s.y + Math.sin(s.angle) * 60;
+    var ax = s.x + Math.cos(s.angle) * 70, ay = s.y + Math.sin(s.angle) * 70;
     for (var j = 0; j < world.snakes.length; j++) {
       var o = world.snakes[j];
       if (o === s || !o.alive) continue;
+      if (Math.abs(o.x - s.x) > 600 || Math.abs(o.y - s.y) > 600) continue;
       for (var k = 0; k < o.pts.length; k += 3) {
-        if (Math.hypot(o.pts[k].x - ax, o.pts[k].y - ay) < 34) {
+        var pt = o.pts[k];
+        if (Math.hypot(pt.x - ax, pt.y - ay) < 44) {
           s.target = s.angle + (k % 2 ? 1.9 : -1.9);
           return;
         }
@@ -211,7 +273,9 @@
   }
 
   return {
-    ARENA_R: ARENA_R, SEG: SEG, HEAD_R: HEAD_R, FOOD_R: FOOD_R, COLORS: COLORS, MIN_SCORE: MIN_SCORE, TURN: TURN, BASE_SPEED: BASE_SPEED, BOOST_SPEED: BOOST_SPEED,
-    createWorld: createWorld, addSnake: addSnake, step: step, respawn: respawn, botThink: botThink, makeFood: makeFood
+    ARENA_R: ARENA_R, FOOD_COUNT: FOOD_COUNT, SEG: SEG, HEAD_R: HEAD_R, FOOD_R: FOOD_R, COLORS: [],
+    MIN_SCORE: MIN_SCORE, TURN: TURN, BASE_SPEED: BASE_SPEED, BOOST_SPEED: BOOST_SPEED, SKIN_COUNT: 20,
+    createWorld: createWorld, addSnake: addSnake, step: step, respawn: respawn, botThink: botThink, makeFood: makeFood,
+    snakePxLen: snakePxLen, dropMass: dropMass
   };
 });

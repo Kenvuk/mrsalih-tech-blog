@@ -91,6 +91,9 @@ function onMessage(conn, msg) {
     const a = Number(msg.a);
     if (Number.isFinite(a)) conn.snake.target = a;
     conn.snake.boost = !!msg.b;
+    const v = Number(msg.v);
+    if (Number.isFinite(v)) conn.viewR = Math.max(260, Math.min(900, v));
+    return;
   }
 }
 
@@ -106,7 +109,7 @@ function handleUpgrade(req, socket) {
   socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + accept + '\r\n\r\n');
   socket.setNoDelay(true);
   socket.setTimeout(0);
-  const conn = { socket, snake: null, buf: Buffer.alloc(0), msgs: 0, msgWindow: Date.now(), closed: false };
+  const conn = { socket, snake: null, viewR: 500, buf: Buffer.alloc(0), msgs: 0, msgWindow: Date.now(), closed: false };
   socket.on('data', (chunk) => {
     if (conn.closed) return;
     conn.buf = Buffer.concat([conn.buf, chunk]);
@@ -129,17 +132,43 @@ function handleUpgrade(req, socket) {
   socket.on('end', () => cleanup(conn));
 }
 
+function snakeState(s, cx, cy, R) {
+  const base = { i: s.id, n: s.name, sk: s.skin, sc: Math.round(s.score), a: s.alive ? 1 : 0, kl: s.kills, x: Math.round(s.x), y: Math.round(s.y), ang: Math.round(s.angle *100) / 100, om: Math.round(s.om * 1000) / 1000 };
+  if (!s.alive) { base.p = []; return base; }
+  const p = [];
+  // skip the whole trail only when the snake body is far outside this client's window
+  if (Math.abs(s.x - cx) < R + 300 && Math.abs(s.y - cy) < R + 300) {
+    const pts = s.pts;
+    const step = pts.length > 110 ? Math.ceil(pts.length / 110) : 1;
+    for (let k = 0; k < pts.length; k += step) {
+      const q = pts[k];
+      if (Math.abs(q.x - cx) < R && Math.abs(q.y - cy) < R) p.push(Math.round(q.x), Math.round(q.y));
+    }
+  }
+  base.p = p;
+  return base;
+}
+
 function broadcast() {
   if (!clients.size) return;
-  const snakes = world.snakes.map((s) => ({
-    i: s.id, n: s.name, sk: s.skin, sc: Math.round(s.score), a: s.alive ? 1 : 0,
-    x: Math.round(s.x), y: Math.round(s.y), ang: Math.round(s.angle * 100) / 100, om: Math.round(s.om * 1000) / 1000,
-    p: s.alive ? s.pts.filter((_, k) => k % 2 === 0).flatMap((p) => [Math.round(p.x), Math.round(p.y)]) : []
-  }));
-  const food = world.food.map((f) => [Math.round(f.x), Math.round(f.y), f.v]);
-  const payload = wsFrame(JSON.stringify({ t: 's', ts: Date.now(), st: snakes, fd: food, k: world.snakes.length }));
+  const now = Date.now();
   for (const [, conn] of clients) {
     if (conn.closed) continue;
+    const me = conn.snake;
+    // viewers without a snake (joined but not spawned yet) get a window around the arena centre
+    const cx = me ? me.x : 0, cy = me ? me.y : 0;
+    const R = (conn.viewR || 500) + 260;
+    const R2 = R * R;
+    const st = new Array(world.snakes.length);
+    for (let i = 0; i < world.snakes.length; i++) st[i] = snakeState(world.snakes[i], cx, cy, R);
+    const fd = [];
+    const food = world.food;
+    for (let i = 0; i < food.length; i++) {
+      const f = food[i];
+      const dx = f.x - cx, dy = f.y - cy;
+      if (dx * dx + dy * dy < R2) fd.push([Math.round(f.x), Math.round(f.y), Math.round(f.v * 10) / 10]);
+    }
+    const payload = wsFrame(JSON.stringify({ t: 's', ts: now, st, fd, k: world.snakes.length }));
     try { conn.socket.write(payload); } catch (e) { /* ignore */ }
   }
 }

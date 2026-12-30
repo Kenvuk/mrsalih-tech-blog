@@ -976,3 +976,8 @@ code.snippet { display: block; white-space: pre-wrap; word-break: break-word; fo
 .sa-skin:hover { border-color: #17140e44; }
 .sa-skin.sel { border-color: #17140e; background: #f1ebdd; }
 .sa-leader li i { background-size: cover; background-position: center; }
+
+/* snake arena v4: sound pill + kills chip */
+.sa-sound { cursor: pointer; font: inherit; border: 1px solid #17140e2e; background: transparent; color: inherit; }
+.sa-sound[aria-pressed="true"] { background: #17140e; color: #f4eedd; }
+.sa-k { font-style: normal; font-size: .64rem; opacity: .62; margin-left: auto; padding-left: .4rem; white-space: nowrap; }
