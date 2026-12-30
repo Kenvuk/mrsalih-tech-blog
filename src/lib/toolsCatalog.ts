@@ -168,6 +168,46 @@ export const TOOLS: ToolMeta[] = [
   "blurb": "Read a QR code from an image or screenshot — drop, pick or paste it. Shown as text before you open anything.",
   "cat": "web",
   "icon": "scan"
+ },
+ {
+  "slug": "invoice-generator",
+  "href": "/tools/invoice-generator/",
+  "name": "Invoice Generator",
+  "blurb": "Fill in your details, items, tax and discount; live totals, preview, print or save as PDF. No account, no watermark.",
+  "cat": "everyday",
+  "icon": "invoice"
+ },
+ {
+  "slug": "heic-to-jpg",
+  "href": "/tools/heic-to-jpg/",
+  "name": "HEIC to JPG",
+  "blurb": "Convert iPhone HEIC / HEIF photos to JPG in your browser: batch, quality slider, full resolution, no upload.",
+  "cat": "images",
+  "icon": "heic"
+ },
+ {
+  "slug": "pdf-to-images",
+  "href": "/tools/pdf-to-images/",
+  "name": "PDF to Images",
+  "blurb": "PDF pages to JPG or PNG at 72, 150 or 300 DPI, page ranges, download one or all as a ZIP.",
+  "cat": "docs",
+  "icon": "pdfimg"
+ },
+ {
+  "slug": "zip-files",
+  "href": "/tools/zip-files/",
+  "name": "ZIP Files",
+  "blurb": "Create a ZIP from several files or extract an archive and download the contents — nothing installed, nothing uploaded.",
+  "cat": "web",
+  "icon": "zip"
+ },
+ {
+  "slug": "text-to-speech",
+  "href": "/tools/text-to-speech/",
+  "name": "Text to Speech",
+  "blurb": "Let your browser read any text aloud with the voices on your device: language, speed, pitch, pause and resume.",
+  "cat": "text",
+  "icon": "speak"
  }
 ];
 

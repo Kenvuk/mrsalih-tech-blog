@@ -1,0 +1,196 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+const faqs = [
+  { q: 'How do I convert HEIC to JPG?', a: 'Drop one or more .heic or .heif photos into the box (or pick them with the button), set the quality slider and press Convert. Each photo is decoded on your device and a JPG of the same dimensions appears with a download button and before/after sizes.' },
+  { q: 'Why can’t Windows or older apps open HEIC photos?', a: 'HEIC is the HEIF image container using HEVC video compression — the format iPhones use for photos. Windows Photos needs an extra paid codec, Android and most web apps do not read it at all. A JPG is understood everywhere, so converting is the simplest fix for sharing, uploading to a form or editing in an old app.' },
+  { q: 'Does converting lose quality?', a: 'The HEIC is decoded losslessly to full-resolution pixels and then encoded as JPG at the quality you choose. At the default 0.92 the loss is practically invisible; at 0.7 files get smaller with some visible softening in fine detail. Dimensions stay identical — no resizing is done here.' },
+  { q: 'Can I convert a Live Photo or several photos at once?', a: 'Yes to batches: select or drop as many HEIC files as you like and they convert one after another (the first one loads the decoder, about a second; the rest are faster). A Live Photo is two files — the still is .HEIC and the video is .MOV; only the still is converted here.' },
+  { q: 'Are my photos uploaded?', a: 'No. The HEIC decoder is a WebAssembly build of libheif loaded in your browser tab; the file is read and converted locally and never sent anywhere. Faces, location metadata and the photo itself stay on your device — the page also works offline once loaded.' },
+];
+const steps = [
+  { name: 'Add HEIC photos', text: 'Drop .heic or .heif files, or choose them with the file picker. Several at once are fine.' },
+  { name: 'Press Convert', text: 'Each photo is decoded in your browser and encoded as JPEG at the quality you set.' },
+  { name: 'Download the JPGs', text: 'Preview each result and download it with one click; the new size in KB is shown next to the old one.' },
+];
+---
+<ToolPage
+  title="HEIC to JPG converter — turn iPhone photos into JPG in your browser, no upload"
+  description="Convert HEIC and HEIF photos from an iPhone to JPG in your browser. Batch queue, quality slider, full resolution, before/after size. Free, offline, photos never leave your device."
+  h1="HEIC to JPG Converter"
+  lede="Turn iPhone HEIC / HEIF photos into regular JPG files that open anywhere. Everything runs in your browser — the photos are never uploaded."
+  appName="HEIC to JPG Converter"
+  {faqs}
+  {steps}
+  featureList={['HEIC and HEIF to JPG', 'Batch: convert several photos in one go', 'Quality slider from 0.50 to 1.00', 'Full resolution kept, before/after sizes shown', 'Per-file download with instant preview', 'No upload, works offline after first load']}
+  others={[
+    { href: '/tools/image-converter/', label: 'Image Converter' },
+    { href: '/tools/image-compressor/', label: 'Image Compressor' },
+    { href: '/tools/image-resizer/', label: 'Image Resizer' },
+    { href: '/tools/', label: 'All tools' },
+  ]}
+>
+  <div class="tool-card">
+    <label class="drop" id="hcDrop" for="hcFile">
+      <h2>Drop HEIC photos here</h2>
+      <p>or click to choose · .heic / .heif · several files at once · they are converted on your device</p>
+      <input type="file" id="hcFile" accept=".heic,.heif,image/heic,image/heif" multiple />
+    </label>
+    <div class="switches">
+      <label class="switch">JPG quality <input type="range" id="hcQ" min="0.5" max="1" step="0.02" value="0.92" /> <output id="hcQOut">0.92</output></label>
+      <label class="switch"><input type="checkbox" id="hcAuto" checked /> Convert automatically on add</label>
+    </div>
+    <div class="actions">
+      <button class="btn" id="hcGo" type="button">Convert all</button>
+      <button class="btn btn-ghost" id="hcClear" type="button">Clear</button>
+      <span class="row-meta" id="hcMeta" aria-live="polite"></span>
+    </div>
+    <div class="hc-list" id="hcList"></div>
+    <p class="note">Decoding runs in this tab with libheif compiled to WebAssembly — nothing is uploaded. <span class="err" id="hcErr"></span></p>
+  </div>
+  <div slot="prose">
+    <h2>Why HEIC is everywhere and still a problem</h2>
+    <p>
+      Since iOS 11, iPhones save photos as HEIC — the HEIF container with HEVC compression, the same codec
+      used by 4K video. It roughly halves file size compared with JPEG at similar quality, which is why
+      Apple switched. The catch is support: Windows can open HEIC only with an extra codec package,
+      many Android builds cannot read it, and a long list of web forms, CMS uploads, print shops and older
+      editors simply refuse the file. The photo is fine; the container is the problem. Converting to JPG
+      solves it once and for all, because nothing refuses a JPEG.
+    </p>
+    <h2>How the conversion works</h2>
+    <p>
+      A HEIC file is not a picture in the usual sense; it is a set of grid-tiled HEVC still images plus
+      metadata. Decoding it needs a real HEVC decoder. This tool loads a WebAssembly build of libheif inside
+      your browser tab for that job — the same open-source library browsers, image editors and Android use
+      underneath. The decoded pixels are then drawn to a canvas at their original width and height and
+      encoded as JPEG with the quality you selected, the same operation a camera would do. Because HEIC can
+      carry transparency (rare in photos), anything transparent is filled white on the JPG, since JPEG has
+      no alpha channel.
+    </p>
+    <h2>Choosing the JPG quality</h2>
+    <ul>
+      <li><strong>0.92 (default):</strong> visually identical to the source for photographs, usually smaller than the original HEIC at phone sizes.</li>
+      <li><strong>0.80–0.85:</strong> the sweet spot for sharing on messaging apps, where the app recompresses anyway.</li>
+      <li><strong>0.70:</strong> noticeably smaller for photos of text or documents; fine detail softens a little.</li>
+    </ul>
+    <p>
+      Resolution is never changed. If you also need specific pixel sizes — a passport photo, an Instagram
+      square — convert here first and run the result through the <a href="/tools/image-resizer/">Image Resizer</a>,
+      then use the <a href="/tools/image-compressor/">compressor</a> if a form asks for a maximum in KB.
+    </p>
+    <h2>Privacy: faces and locations stay on your machine</h2>
+    <p>
+      Photos are among the most personal files people upload to the internet. Any online converter you drop
+      them on receives the full image. This page cannot send anything: it is static, the decoding and encoding
+      happen in your browser with no server involved, and it continues working after you disconnect.
+    </p>
+    <ol>{steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}</ol>
+  </div>
+</ToolPage>
+
+<style>
+  .hc-list { display: grid; gap: .6rem; margin-top: .9rem; }
+  .hc-card { display: flex; gap: .7rem; align-items: center; border: 1px solid #17140e1f; border-radius: 10px; background: #fffdf8; padding: .55rem .7rem; flex-wrap: wrap; }
+  .hc-card img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid #17140e33; background: #f1ebdd; flex: 0 0 auto; }
+  .hc-info { flex: 1 1 180px; min-width: 0; }
+  .hc-name { display: block; font-weight: 700; font-size: .82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hc-size { display: block; font-size: .72rem; color: var(--muted); }
+  .hc-state { font-size: .7rem; font-family: var(--font-display); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .hc-card .btn { padding: .35rem .7rem; font-size: .78rem; }
+  .hc-bad { border-color: #a8371a55; }
+  .hc-bad .hc-state { color: #a8371a; }
+</style>
+
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const drop = $('hcDrop');
+  const fileInput = $('hcFile') as HTMLInputElement;
+  const list = $('hcList');
+  const meta = $('hcMeta');
+  const errEl = $('hcErr');
+  const qEl = $('hcQ') as HTMLInputElement;
+  const qOut = $('hcQOut');
+  type Item = { file: File; el: HTMLElement; out?: Blob; url?: string };
+  let items: Item[] = [];
+  let decoder: any = null;
+  let busy = false;
+
+  function kb(n: number): string { return n >= 1048576 ? (n / 1048576).toFixed(2) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+  function addFiles(files: FileList | File[]): void {
+    errEl.textContent = '';
+    for (const f of Array.from(files)) {
+      const el = document.createElement('div');
+      el.className = 'hc-card';
+      el.innerHTML = '<img alt="" />';
+      const info = document.createElement('div'); info.className = 'hc-info';
+      const nm = document.createElement('span'); nm.className = 'hc-name'; nm.textContent = f.name;
+      const sz = document.createElement('span'); sz.className = 'hc-size'; sz.textContent = kb(f.size) + ' · HEIC';
+      info.append(nm, sz);
+      const st = document.createElement('span'); st.className = 'hc-state'; st.textContent = 'queued';
+      const btn = document.createElement('button'); btn.className = 'btn'; btn.type = 'button'; btn.textContent = 'Download'; btn.disabled = true;
+      el.append(info, st, btn);
+      list.appendChild(el);
+      const it: Item = { file: f, el };
+      btn.addEventListener('click', () => {
+        if (!it.url) return;
+        const a = document.createElement('a'); a.href = it.url; a.download = f.name.replace(/\.(heic|heif)$/i, '') + '.jpg'; a.click();
+      });
+      (it as any)._st = st; (it as any)._sz = sz; (it as any)._btn = btn; (it as any)._img = el.querySelector('img');
+      items.push(it);
+    }
+    meta.textContent = `${items.length} file${items.length === 1 ? '' : 's'} in queue`;
+    if (($('hcAuto') as HTMLInputElement).checked) void convertAll();
+  }
+  async function convertAll(): Promise<void> {
+    if (busy) return;
+    busy = true;
+    errEl.textContent = '';
+    try {
+      if (!decoder) {
+        meta.textContent = 'Loading HEIC decoder…';
+        // heic-to/csp is the same libheif build without any eval() — works under the site's tight CSP
+        decoder = await import('heic-to/csp');
+      }
+      let done = 0, failed = 0;
+      for (const it of items) {
+        const st = (it as any)._st as HTMLElement, sz = (it as any)._sz as HTMLElement, btn = (it as any)._btn as HTMLButtonElement, img = (it as any)._img as HTMLImageElement;
+        if (it.out) continue;
+        st.textContent = 'converting…';
+        try {
+          const q = Number(qEl.value);
+          if (decoder.isHeic && !(await decoder.isHeic(it.file))) throw new Error('not a HEIC file');
+          const blob: Blob = await decoder.heicTo({ blob: it.file, type: 'image/jpeg', quality: q });
+          if (!blob || blob.type !== 'image/jpeg') throw new Error('The file did not decode as HEIC');
+          it.out = blob;
+          it.url = URL.createObjectURL(blob);
+          img.src = it.url;
+          sz.textContent = `${kb(it.file.size)} → ${kb(blob.size)} JPG`;
+          st.textContent = 'ready';
+          btn.disabled = false;
+          done++;
+        } catch (e) {
+          st.textContent = 'failed';
+          it.el.classList.add('hc-bad');
+          sz.textContent = 'Not a readable HEIC file (' + (e as Error).message.slice(0, 60) + ')';
+          failed++;
+        }
+      }
+      meta.textContent = `${done} converted${failed ? `, ${failed} failed` : ''}`;
+    } catch (e) {
+      errEl.textContent = 'HEIC decoder could not load: ' + (e as Error).message;
+      meta.textContent = '';
+    }
+    busy = false;
+  }
+  fileInput.addEventListener('change', () => { if (fileInput.files && fileInput.files.length) addFiles(fileInput.files); fileInput.value = ''; });
+  ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', (e) => { const dt = (e as DragEvent).dataTransfer; if (dt && dt.files && dt.files.length) addFiles(dt.files); });
+  qEl.addEventListener('input', () => { qOut.textContent = Number(qEl.value).toFixed(2); });
+  $('hcGo').addEventListener('click', () => {
+    // quality change after a conversion means the old outputs are stale
+    for (const it of items) { if (it.url) URL.revokeObjectURL(it.url); it.out = undefined; it.url = undefined; const btn = (it as any)._btn as HTMLButtonElement; btn.disabled = true; (it as any)._st.textContent = 'queued'; }
+    void convertAll();
+  });
+  $('hcClear').addEventListener('click', () => { for (const it of items) if (it.url) URL.revokeObjectURL(it.url); items = []; list.textContent = ''; meta.textContent = ''; errEl.textContent = ''; fileInput.value = ''; });
+</script>

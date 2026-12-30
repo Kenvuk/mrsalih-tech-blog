@@ -1,0 +1,240 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+const faqs = [
+  { q: 'How do I turn a PDF into images?', a: 'Drop a PDF on the box or choose it with the button, pick JPG or PNG and a resolution (72, 150 or 300 DPI), then press Convert. Each page is rendered on your device and appears as a thumbnail with its own Download button; “Download all” packs them into one ZIP.' },
+  { q: 'Which resolution should I pick?', a: '72 DPI is screen size and matches the page points one-to-one — fine for previews and reading. 150 DPI doubles the pixel size and is the usual choice for slides or documents. 300 DPI triples it (an A4 page becomes about 2480 × 3508 px) and is what printing or archiving wants, at roughly four times the file size.' },
+  { q: 'Can I convert only some pages?', a: 'Yes. Put a range like 1-3,7 in the Pages field and only those pages are rendered. Leave it empty for all pages. Pages are numbered from 1 in the order they appear in the file, not by any printed page number.' },
+  { q: 'Is my PDF uploaded to a server?', a: 'No. Rendering uses pdf.js, the same open-source engine Firefox uses to display PDFs, bundled with this page and running in your tab. Contracts, invoices, medical letters and ID scans never leave your device, and the page keeps working offline.' },
+  { q: 'Why does a scanned PDF become a picture of a picture?', a: 'A scanned PDF already contains one image per page, not text. Converting it to images re-exports that picture at the resolution you choose — it does not add a text layer. For that you would need OCR, which is a different job.' },
+];
+const steps = [
+  { name: 'Add a PDF', text: 'Drop the file on the box or pick it with the button. The page count and title are shown.' },
+  { name: 'Choose format, DPI and pages', text: 'JPG or PNG, 72 / 150 / 300 DPI, and an optional range like 1-3,5.' },
+  { name: 'Convert and download', text: 'Thumbnails appear as pages render; download one by one or all as a ZIP.' },
+];
+---
+<ToolPage
+  title="PDF to JPG / PNG — convert PDF pages to images in your browser, no upload"
+  description="Convert PDF pages to JPG or PNG images in your browser: choose 72, 150 or 300 DPI, page ranges like 1-3,5, download each page or all as a ZIP. Free, offline, nothing uploaded."
+  h1="PDF to Images"
+  lede="Turn each page of a PDF into a JPG or PNG. Pick the resolution and page range, then download pages one by one or as a ZIP — rendered in your browser, never uploaded."
+  appName="PDF to Images"
+  {faqs}
+  {steps}
+  featureList={['PDF pages to JPG or PNG', '72, 150 or 300 DPI rendering', 'Page ranges like 1-3,5 or all pages', 'Thumbnail preview of each page', 'Download one page or all as a ZIP', 'No upload, works offline']}
+  others={[
+    { href: '/tools/image-to-pdf/', label: 'Images to PDF' },
+    { href: '/tools/pdf-merge-split/', label: 'Merge & Split PDF' },
+    { href: '/tools/', label: 'All tools' },
+  ]}
+>
+  <div class="tool-card">
+    <label class="drop" id="piDrop" for="piFile">
+      <h2>Drop a PDF here</h2>
+      <p>or click to choose a file · pages are rendered on your device, never uploaded</p>
+      <input type="file" id="piFile" accept="application/pdf,.pdf" />
+    </label>
+    <div class="switches">
+      <label class="switch">Format
+        <select id="piFmt"><option value="image/jpeg" selected>JPG</option><option value="image/png">PNG</option></select>
+      </label>
+      <label class="switch">Resolution
+        <select id="piDpi"><option value="72">72 DPI (screen)</option><option value="150" selected>150 DPI (good)</option><option value="300">300 DPI (print)</option></select>
+      </label>
+      <label class="switch">Pages <input type="text" id="piRange" placeholder="all, or 1-3,5" style="width:8rem" /></label>
+      <label class="switch">JPG quality <input type="range" id="piQ" min="0.5" max="1" step="0.05" value="0.9" /> <output id="piQOut">0.90</output></label>
+    </div>
+    <div class="actions">
+      <button class="btn" id="piGo" type="button" disabled>Convert</button>
+      <button class="btn btn-ghost" id="piZip" type="button" disabled>Download all as ZIP</button>
+      <button class="btn btn-ghost" id="piClear" type="button">Clear</button>
+      <span class="row-meta" id="piMeta" aria-live="polite"></span>
+    </div>
+    <div class="pi-grid" id="piOut"></div>
+    <p class="note">Rendering with pdf.js in your tab. <span class="err" id="piErr"></span></p>
+  </div>
+  <div slot="prose">
+    <h2>When a PDF needs to become a picture</h2>
+    <p>
+      PDF is a print format: one file, page boxes, fonts embedded. Sometimes that is the wrong shape. You need
+      one page as a picture in a slide deck, a screenshot of a page to paste in a chat, page images for a
+      website, a form that only accepts JPEG, or thumbnails for a document list. Printers and screenshot tools
+      can do one page at a time; a converter does the whole document at the resolution you want without
+      opening a design app.
+    </p>
+    <h2>What actually happens when a PDF is drawn</h2>
+    <p>
+      A PDF does not store a picture of the page. It stores drawing instructions — text runs with font
+      references, vector paths, images, transparency groups — written for a page measured in points (72 per
+      inch). A renderer reads those instructions and paints them onto a pixel canvas. The scale factor is
+      simply DPI ÷ 72: at 72 DPI one point is one pixel; at 300 DPI every point becomes about 4.17 pixels, so
+      an A4 page renders at 2480 × 3508 px. Higher DPI means sharper text edges, bigger files, and more time.
+      This page uses pdf.js, Mozilla's open-source PDF engine — the one inside Firefox — compiled for the
+      browser, so the rendering quality is the same as in a desktop viewer.
+    </p>
+    <h2>JPG or PNG?</h2>
+    <ul>
+      <li><strong>JPG</strong> — right for almost everything: text pages, photos, scans. Small files, adjustable quality.</li>
+      <li><strong>PNG</strong> — exact pixels, no compression artefacts, sharpest small text and line art; bigger files.</li>
+      <li><strong>300 DPI</strong> — pick it when the image will be printed or OCR&rsquo;d later; 150 DPI is enough for screens and shares.</li>
+    </ul>
+    <h2>Privacy and limits</h2>
+    <p>
+      PDFs people want as images include invoices, bank statements, medical letters and passport scans. The
+      conversion here runs entirely in your tab with pdf.js and the browser&rsquo;s own canvas encoder: the file
+      is read from disk, rendered in memory and never transmitted. Large documents are processed page by page
+      to keep memory in check; very big 300 DPI jobs can take a few seconds per page on a phone.
+    </p>
+    <ol>{steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}</ol>
+  </div>
+</ToolPage>
+
+<style>
+  .pi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .7rem; margin-top: .9rem; }
+  .pi-card { border: 1px solid #17140e1f; border-radius: 10px; background: #fffdf8; padding: .45rem; display: flex; flex-direction: column; gap: .35rem; }
+  .pi-card img { width: 100%; display: block; border: 1px solid #17140e33; border-radius: 6px; background: #f1ebdd; }
+  .pi-card .pi-meta { font-size: .68rem; color: var(--muted); font-family: var(--font-display); letter-spacing: .05em; text-transform: uppercase; display: flex; justify-content: space-between; gap: .3rem; }
+  .pi-card .btn { padding: .3rem .5rem; font-size: .74rem; width: 100%; justify-content: center; }
+  .pi-card.pi-wait { opacity: .55; }
+</style>
+
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const drop = $('piDrop');
+  const fileInput = $('piFile') as HTMLInputElement;
+  const out = $('piOut');
+  const meta = $('piMeta');
+  const errEl = $('piErr');
+  let pdfjs: any = null;
+  let current: File | null = null;
+  let pages: number = 0;
+  let results: { name: string; blob: Blob; url: string }[] = [];
+  let busy = false;
+
+  function kb(n: number): string { return n >= 1048576 ? (n / 1048576).toFixed(2) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+  function parseRange(s: string, total: number): number[] {
+    const t = s.trim();
+    if (!t) return Array.from({ length: total }, (_, i) => i + 1);
+    const set = new Set<number>();
+    for (const part of t.split(',')) {
+      const m = /^\s*(\d+)(?:\s*-\s*(\d+))?\s*$/.exec(part);
+      if (!m) continue;
+      const a = Math.max(1, Number(m[1]));
+      const b = Math.min(total, Number(m[2] || m[1]));
+      for (let i = a; i <= b; i++) set.add(i);
+    }
+    return Array.from(set).sort((x, y) => x - y);
+  }
+  async function loadLib(): Promise<void> {
+    if (pdfjs) return;
+    meta.textContent = 'Loading PDF engine…';
+    pdfjs = await import('pdfjs-dist');
+    pdfjs.GlobalWorkerOptions.workerSrc = '/pdfjs/pdf.worker.min.mjs';
+  }
+  async function openFile(file: File): Promise<void> {
+    errEl.textContent = '';
+    out.textContent = '';
+    results.forEach((r) => URL.revokeObjectURL(r.url));
+    results = [];
+    ($('piZip') as HTMLButtonElement).disabled = true;
+    current = file;
+    pages = 0;
+    try {
+      await loadLib();
+      meta.textContent = 'Reading PDF…';
+      const task = pdfjs.getDocument({ data: await file.arrayBuffer() });
+      const doc = await task.promise;
+      pages = doc.numPages;
+      const info = await doc.getMetadata().catch(() => null);
+      const title = info && info.info && info.info.Title ? String(info.info.Title).slice(0, 48) + ' — ' : '';
+      meta.textContent = `${title}${pages} page${pages === 1 ? '' : 's'} · ${kb(file.size)}`;
+      ($('piGo') as HTMLButtonElement).disabled = false;
+      await task.destroy();
+    } catch (e) {
+      meta.textContent = '';
+      errEl.textContent = 'Could not read that PDF: ' + (e as Error).message;
+    }
+  }
+  async function convert(): Promise<void> {
+    if (busy || !current) return;
+    busy = true;
+    errEl.textContent = '';
+    out.textContent = '';
+    results.forEach((r) => URL.revokeObjectURL(r.url));
+    results = [];
+    ($('piGo') as HTMLButtonElement).disabled = true;
+    ($('piZip') as HTMLButtonElement).disabled = true;
+    try {
+      await loadLib();
+      const data = await current.arrayBuffer();
+      const task = pdfjs.getDocument({ data });
+      const doc = await task.promise;
+      const list = parseRange(($('piRange') as HTMLInputElement).value, doc.numPages);
+      if (!list.length) { errEl.textContent = 'No pages matched that range (document has ' + doc.numPages + ' pages).'; busy = false; ($('piGo') as HTMLButtonElement).disabled = false; return; }
+      const dpi = Number(($('piDpi') as HTMLSelectElement).value);
+      const fmt = ($('piFmt') as HTMLSelectElement).value;
+      const q = Number(($('piQ') as HTMLInputElement).value);
+      const base = current.name.replace(/\.pdf$/i, '');
+      const cards: HTMLElement[] = [];
+      let done = 0;
+      for (const n of list) {
+        meta.textContent = `Rendering page ${done + 1} of ${list.length}…`;
+        const card = document.createElement('div'); card.className = 'pi-card pi-wait';
+        const img = document.createElement('img'); img.alt = 'Page ' + n;
+        const mm = document.createElement('div'); mm.className = 'pi-meta'; mm.textContent = 'page ' + n;
+        const btn = document.createElement('button'); btn.className = 'btn btn-ghost'; btn.type = 'button'; btn.textContent = 'Download'; btn.disabled = true;
+        card.append(img, mm, btn); out.appendChild(card); cards.push(card);
+        await new Promise((r) => requestAnimationFrame(() => r(null)));
+        const page = await doc.getPage(n);
+        const scale = dpi / 72;
+        const vp = page.getViewport({ scale });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+        const ctx = canvas.getContext('2d')!;
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport: vp, canvas }).promise;
+        const blob: Blob = await new Promise((res) => canvas.toBlob((b) => res(b as Blob), fmt, fmt === 'image/jpeg' ? q : undefined));
+        const url = URL.createObjectURL(blob);
+        const name = `${base}-page-${String(n).padStart(2, '0')}.${fmt === 'image/png' ? 'png' : 'jpg'}`;
+        results.push({ name, blob, url });
+        img.src = url;
+        mm.textContent = `page ${n} · ${canvas.width}×${canvas.height} · ${kb(blob.size)}`;
+        btn.disabled = false;
+        btn.addEventListener('click', () => { const a = document.createElement('a'); a.href = url; a.download = name; a.click(); });
+        card.classList.remove('pi-wait');
+        page.cleanup();
+        done++;
+      }
+      ($('piZip') as HTMLButtonElement).disabled = results.length < 1;
+      meta.textContent = `${results.length} page${results.length === 1 ? '' : 's'} rendered at ${dpi} DPI · ${kb(results.reduce((s, r) => s + r.blob.size, 0))}`;
+      await task.destroy();
+    } catch (e) {
+      errEl.textContent = 'Conversion failed: ' + (e as Error).message;
+    }
+    ($('piGo') as HTMLButtonElement).disabled = false;
+    busy = false;
+  }
+  fileInput.addEventListener('change', () => { const f = fileInput.files && fileInput.files[0]; if (f) void openFile(f); fileInput.value = ''; });
+  ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', (e) => { const dt = (e as DragEvent).dataTransfer; if (dt && dt.files && dt.files[0]) void openFile(dt.files[0]); });
+  ($('piQ') as HTMLInputElement).addEventListener('input', () => { $('piQOut').textContent = Number(($('piQ') as HTMLInputElement).value).toFixed(2); });
+  $('piGo').addEventListener('click', () => void convert());
+  $('piZip').addEventListener('click', async () => {
+    if (!results.length) return;
+    meta.textContent = 'Packing ZIP…';
+    const mod: any = await import('fflate');
+    const files: Record<string, Uint8Array> = {};
+    for (const r of results) files[r.name] = new Uint8Array(await r.blob.arrayBuffer());
+    const zipped = mod.zipSync(files, { level: 0 });
+    const blob = new Blob([zipped], { type: 'application/zip' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'pdf-pages.zip'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    meta.textContent = `${results.length} pages in ZIP · ${kb(blob.size)}`;
+  });
+  $('piClear').addEventListener('click', () => {
+    results.forEach((r) => URL.revokeObjectURL(r.url)); results = []; out.textContent = '';
+    current = null; pages = 0; meta.textContent = ''; errEl.textContent = '';
+    ($('piGo') as HTMLButtonElement).disabled = true; ($('piZip') as HTMLButtonElement).disabled = true;
+  });
+</script>

@@ -1,0 +1,224 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+const faqs = [
+  { q: 'How do I make a ZIP file?', a: 'Choose “Create ZIP”, drop in the files you want (or pick them), give the archive a name and press Create ZIP. The archive is built in your browser and downloads straight away — nothing is uploaded, and there is no size limit imposed by a server because there is no server.' },
+  { q: 'How do I open a ZIP without installing anything?', a: 'Choose “Extract ZIP”, drop the archive in, and its contents are listed with sizes. Press Download on any file to save it, or “Download all” to save every file one by one. Folder structure inside the archive is kept in the file names (folder/file.txt).' },
+  { q: 'Does it work with files made on Windows or macOS?', a: 'Yes. The extractor reads standard ZIP archives including stored and deflated entries, the compression methods every operating system and zip tool writes by default. Password-protected archives cannot be read — encryption is handled differently by each tool and would need the password, which this page never asks for.' },
+  { q: 'Is my archive uploaded?', a: 'No. ZIP creation and extraction run with fflate, a small JavaScript compression library bundled in this page, inside your tab. Documents, photos and archives stay on your device; the page also works offline once loaded.' },
+];
+const steps = [
+  { name: 'Pick a direction', text: 'Create ZIP to bundle files, Extract ZIP to look inside an archive.' },
+  { name: 'Drop the files', text: 'Several files for an archive, a single .zip for extraction.' },
+  { name: 'Download', text: 'The new archive or the extracted files are saved through your browser’s normal download.' },
+];
+---
+<ToolPage
+  title="ZIP files in your browser — create and extract archives without installing anything"
+  description="Create a ZIP from several files or open and extract a ZIP archive, right in your browser. No upload, no size limit, nothing installed, works offline. Free."
+  h1="ZIP Files — Create &amp; Extract"
+  lede="Bundle files into a ZIP or open an existing archive and get its contents out. Runs entirely in your browser — no install, no upload, no server limit."
+  appName="ZIP Creator &amp; Extractor"
+  {faqs}
+  {steps}
+  featureList={['Create ZIP from any number of files', 'Custom archive name', 'Extract ZIP archives and list contents', 'Download one extracted file or all of them', 'Handles folders, stored and deflated entries', 'No upload, no install, works offline']}
+  others={[
+    { href: '/tools/pdf-merge-split/', label: 'Merge & Split PDF' },
+    { href: '/tools/pdf-to-images/', label: 'PDF to Images' },
+    { href: '/tools/', label: 'All tools' },
+  ]}
+>
+  <div class="tool-card">
+    <div class="switches">
+      <label class="switch">Mode
+        <select id="zpMode"><option value="create" selected>Create ZIP</option><option value="extract">Extract ZIP</option></select>
+      </label>
+      <label class="switch" id="zpNameWrap">Archive name <input type="text" id="zpName" value="archive.zip" style="width:10rem" /></label>
+    </div>
+    <label class="drop" id="zpDrop" for="zpFile">
+      <h2 id="zpDropTitle">Drop files to zip</h2>
+      <p id="zpDropText">or click to choose · several files at once · everything happens on your device</p>
+      <input type="file" id="zpFile" multiple />
+    </label>
+    <div class="actions">
+      <button class="btn" id="zpGo" type="button" disabled>Create ZIP</button>
+      <button class="btn btn-ghost" id="zpAll" type="button" disabled>Download all files</button>
+      <button class="btn btn-ghost" id="zpClear" type="button">Clear</button>
+      <span class="row-meta" id="zpMeta" aria-live="polite"></span>
+    </div>
+    <div class="zp-list" id="zpList"></div>
+    <p class="note">Compression and extraction run in this tab. <span class="err" id="zpErr"></span></p>
+  </div>
+  <div slot="prose">
+    <h2>Why do ZIP files still exist?</h2>
+    <p>
+      Email, chat apps and upload forms still hide behind a wall of attachments, and ZIP is the format that
+      turns twelve files into one. It also compresses: text, CSV, JSON and HTML shrink to a fraction of
+      their size because DEFLATE finds repeating patterns; JPEG, PNG and video barely shrink because they
+      are already compressed. A ZIP is a simple catalogue — each entry has a name, a size, a CRC checksum and
+      a compression method — followed by the data, which is why every operating system has opened them for
+      forty years.
+    </p>
+    <h2>What this page does</h2>
+    <ul>
+      <li><strong>Create:</strong> pick any number of files, name the archive, and get a standard ZIP with DEFLATE compression. Folders are not needed — the archive holds the file names exactly as your browser reports them.</li>
+      <li><strong>Extract:</strong> drop a .zip and every entry is listed with its size. Download files one by one or use “Download all files” to save each one without extra clicks.</li>
+      <li><strong>No limit from a server:</strong> most online ZIP services cap uploads because files must travel to a server and back. Here the archive is built from files already on your disk — the only ceiling is your device&rsquo;s memory.</li>
+    </ul>
+    <h2>Why do it locally</h2>
+    <p>
+      Things people zip: contracts, invoices, ID scans, code, photos of documents for a visa application.
+      Uploading those to a random ZIP website means a stranger&rsquo;s server holds them, often without deleting
+      them afterwards. This page uses fflate — a small pure JavaScript compression library — inside your
+      browser tab. No network request leaves the page after it loads, and it works with the Wi-Fi off.
+    </p>
+    <h2>Good to know</h2>
+    <p>
+      Password-protected ZIPs cannot be opened here; this tool never handles passwords. Very large archives
+      (hundreds of megabytes) are limited by the memory the tab can use — on a desktop that is usually
+      gigabytes, on a phone a few hundred megabytes. And because compression is CPU work, a 200 MB archive
+      can take several seconds to build.
+    </p>
+    <ol>{steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}</ol>
+  </div>
+</ToolPage>
+
+<style>
+  .zp-list { display: grid; gap: .4rem; margin-top: .8rem; }
+  .zp-row { display: flex; align-items: center; gap: .6rem; border: 1px solid #17140e1f; border-radius: 9px; background: #fffdf8; padding: .4rem .6rem; }
+  .zp-row .zp-n { flex: 1 1 auto; min-width: 0; font-size: .82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .zp-row .zp-s { flex: 0 0 auto; font-size: .7rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .zp-row .btn { padding: .28rem .6rem; font-size: .74rem; }
+</style>
+
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const drop = $('zpDrop');
+  const fileInput = $('zpFile') as HTMLInputElement;
+  const list = $('zpList');
+  const meta = $('zpMeta');
+  const errEl = $('zpErr');
+  const modeSel = $('zpMode') as HTMLSelectElement;
+  let picked: File[] = [];
+  let extracted: { name: string; data: Uint8Array }[] = [];
+
+  function kb(n: number): string { return n >= 1048576 ? (n / 1048576).toFixed(2) + ' MB' : n >= 1024 ? (n / 1024).toFixed(n < 10240 ? 1 : 0) + ' KB' : n + ' B'; }
+  function row(name: string, size: string, btnText: string, onBtn: () => void): HTMLElement {
+    const r = document.createElement('div'); r.className = 'zp-row';
+    const n = document.createElement('span'); n.className = 'zp-n'; n.textContent = name;
+    const s = document.createElement('span'); s.className = 'zp-s'; s.textContent = size;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-ghost'; b.textContent = btnText; b.addEventListener('click', onBtn);
+    r.append(n, s, b); return r;
+  }
+  function syncMode(): void {
+    const create = modeSel.value === 'create';
+    $('zpDropTitle').textContent = create ? 'Drop files to zip' : 'Drop a ZIP to open';
+    $('zpDropText').textContent = create ? 'or click to choose · several files at once · everything happens on your device' : 'or click to choose · contents are listed below';
+    ($('zpNameWrap') as HTMLElement).style.display = create ? '' : 'none';
+    $('zpGo').textContent = create ? 'Create ZIP' : 'Extract ZIP';
+    fileInput.multiple = create;
+    fileInput.accept = create ? '' : '.zip,application/zip';
+    picked = []; extracted = []; list.textContent = ''; meta.textContent = ''; errEl.textContent = '';
+    ($('zpGo') as HTMLButtonElement).disabled = true;
+    ($('zpAll') as HTMLButtonElement).disabled = true;
+  }
+  function addPicked(files: FileList | File[]): void {
+    errEl.textContent = '';
+    for (const f of Array.from(files)) {
+      picked.push(f);
+      list.appendChild(row(f.name, kb(f.size), 'Remove', () => {
+        picked = picked.filter((x) => x !== f);
+        syncListCreate();
+      }));
+    }
+    meta.textContent = `${picked.length} file${picked.length === 1 ? '' : 's'} · ${kb(picked.reduce((s, f) => s + f.size, 0))}`;
+    ($('zpGo') as HTMLButtonElement).disabled = picked.length === 0;
+  }
+  function syncListCreate(): void {
+    list.textContent = '';
+    for (const f of picked) {
+      list.appendChild(row(f.name, kb(f.size), 'Remove', () => {
+        picked = picked.filter((x) => x !== f);
+        syncListCreate();
+      }));
+    }
+    meta.textContent = picked.length ? `${picked.length} file${picked.length === 1 ? '' : 's'} · ${kb(picked.reduce((s, f) => s + f.size, 0))}` : '';
+    ($('zpGo') as HTMLButtonElement).disabled = picked.length === 0;
+  }
+  async function doCreate(): Promise<void> {
+    if (!picked.length) return;
+    errEl.textContent = '';
+    meta.textContent = 'Compressing…';
+    try {
+      const mod: any = await import('fflate');
+      const files: Record<string, Uint8Array> = {};
+      for (const f of picked) files[f.name] = new Uint8Array(await f.arrayBuffer());
+      const zipped = mod.zipSync(files, { level: 6 });
+      const blob = new Blob([zipped], { type: 'application/zip' });
+      let name = (($('zpName') as HTMLInputElement).value || 'archive.zip').trim();
+      if (!/\.zip$/i.test(name)) name += '.zip';
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      const before = picked.reduce((s, f) => s + f.size, 0);
+      const saved = before ? Math.max(0, Math.round(100 - (blob.size / before) * 100)) : 0;
+      meta.textContent = `${name} · ${kb(before)} → ${kb(blob.size)}` + (saved > 0 ? ` (${saved}% smaller)` : '');
+    } catch (e) {
+      errEl.textContent = 'Could not create ZIP: ' + (e as Error).message;
+      meta.textContent = '';
+    }
+  }
+  async function doExtract(): Promise<void> {
+    if (!picked.length) return;
+    errEl.textContent = '';
+    meta.textContent = 'Reading archive…';
+    list.textContent = '';
+    extracted = [];
+    try {
+      const mod: any = await import('fflate');
+      const buf = new Uint8Array(await picked[0].arrayBuffer());
+      const entries: Record<string, Uint8Array> = mod.unzipSync(buf, { filter: (f: any) => !f.name.endsWith('/') && f.originalSize < 512 * 1048576 });
+      const names = Object.keys(entries);
+      if (!names.length) { errEl.textContent = 'No files in that archive (or it is encrypted).'; meta.textContent = ''; return; }
+      for (const nm of names) extracted.push({ name: nm, data: entries[nm] });
+      for (const e of extracted) {
+        list.appendChild(row(e.name, kb(e.data.length), 'Download', () => {
+          const blob = new Blob([e.data as BlobPart], { type: 'application/octet-stream' });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = e.name.split('/').pop() || 'file'; a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        }));
+      }
+      const total = extracted.reduce((s, e) => s + e.data.length, 0);
+      meta.textContent = `${extracted.length} file${extracted.length === 1 ? '' : 's'} · ${kb(total)} uncompressed`;
+      ($('zpAll') as HTMLButtonElement).disabled = false;
+    } catch (e) {
+      errEl.textContent = 'Could not read that ZIP: ' + ((e as Error).message || 'not a zip archive');
+      meta.textContent = '';
+    }
+  }
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files && fileInput.files.length) {
+      if (modeSel.value === 'create') addPicked(fileInput.files);
+      else { picked = [fileInput.files[0]]; void doExtract(); }
+    }
+    fileInput.value = '';
+  });
+  ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', (e) => {
+    const dt = (e as DragEvent).dataTransfer;
+    if (!dt || !dt.files || !dt.files.length) return;
+    if (modeSel.value === 'create') addPicked(dt.files);
+    else { picked = [dt.files[0]]; void doExtract(); }
+  });
+  $('zpGo').addEventListener('click', () => { if (modeSel.value === 'create') void doCreate(); else void doExtract(); });
+  $('zpAll').addEventListener('click', () => {
+    for (const e of extracted) {
+      const blob = new Blob([e.data as BlobPart], { type: 'application/octet-stream' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = e.name.split('/').pop() || 'file'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }
+    meta.textContent = `${extracted.length} downloads started`;
+  });
+  $('zpClear').addEventListener('click', syncMode);
+  modeSel.addEventListener('change', syncMode);
+  syncMode();
+</script>

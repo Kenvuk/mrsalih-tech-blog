@@ -1,0 +1,292 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+const faqs = [
+  { q: 'How do I create an invoice for free?', a: 'Fill in who it is from, who it is for, the invoice number, dates and your line items. The preview updates as you type and the total is calculated for you. Press “Print / Save as PDF” and choose “Save as PDF” in the print dialog to get a clean PDF file — free, with no account and no watermark.' },
+  { q: 'How do I save it as a PDF?', a: 'Press Print / Save as PDF. A print-ready copy opens in a new window and the browser print dialog appears. Under Destination choose “Save as PDF” (or “Microsoft Print to PDF”); the result is a single-page PDF at full print quality, with your items table and totals. Nothing is uploaded — the invoice is built from your own form data.' },
+  { q: 'Is this invoice legally valid?', a: 'It produces a clean, itemised document with your business details, invoice number, dates, tax and totals — the standard layout accountants expect. Legal requirements differ by country (for example Morocco, France and the UAE each prescribe specific mentions), so tick the “Tax / VAT number” field and any extra notes your jurisdiction requires; for regulated invoices check with your accountant. This tool is a document generator, not legal or tax advice.' },
+  { q: 'What does it store?', a: 'Your draft, in this browser only: the fields are saved to localStorage so if you close the tab the invoice is still there next time. Nothing is sent to any server, there is no account, and “Reset” clears both the form and the saved draft.' },
+  { q: 'Can I use any currency and tax rate?', a: 'Yes: USD, EUR, GBP, MAD, AED, SAR, CAD and AUD are in the list, and tax and discount are percentages you set — 0 for no tax. Amounts are formatted with standard two-decimal currency notation.' },
+];
+const steps = [
+  { name: 'Fill in the two parties', text: 'Your business name, address and email; the client’s name and address.' },
+  { name: 'Add the invoice details', text: 'Number, issue date, due date, currency, tax rate and any notes or payment terms.' },
+  { name: 'Add items and totals', text: 'Each row is a description, quantity and unit price — the line amount and the totals are computed live.' },
+  { name: 'Print or save as PDF', text: 'A print-ready copy opens; choose Save as PDF in the browser dialog.' },
+];
+---
+<ToolPage
+  title="Free Invoice Generator — make a PDF invoice in your browser, no sign-up"
+  description="Create a professional invoice in your browser: your details, client, invoice number, dates, items, tax and discount, live totals, then print or save as PDF. Free, private, no account, no watermark."
+  h1="Invoice Generator"
+  lede="Fill in the form and get a clean, print-ready invoice — totals calculated live, saved as a draft in your browser, exported to PDF with your browser's print dialog. No account, no watermark, nothing uploaded."
+  appName="Invoice Generator"
+  {faqs}
+  {steps}
+  featureList={['Your business and client details', 'Invoice number, issue date and due date', 'Line items with quantity and unit price', 'Tax and discount percentages, live totals', '8 currencies: USD, EUR, GBP, MAD, AED, SAR, CAD, AUD', 'Draft saved in your browser, print / save as PDF, no watermark']}
+  others={[
+    { href: '/tools/pdf-merge-split/', label: 'Merge & Split PDF' },
+    { href: '/tools/pdf-to-images/', label: 'PDF to Images' },
+    { href: '/tools/', label: 'All tools' },
+  ]}
+>
+  <div class="tool-card inv">
+    <div class="js2-grid">
+      <div class="field">
+        <label for="invFrom">From — your business</label>
+        <textarea id="invFrom" class="tin inv-sm" rows="4" placeholder="Your Name or Studio&#10;12 Rue Example, Rabat&#10;hello@example.com"></textarea>
+      </div>
+      <div class="field">
+        <label for="invTo">Bill to — client</label>
+        <textarea id="invTo" class="tin inv-sm" rows="4" placeholder="Client Company&#10;Address line&#10;client@example.com"></textarea>
+      </div>
+    </div>
+    <div class="inv-grid4">
+      <div class="field"><label for="invNo">Invoice number</label><input type="text" id="invNo" value="INV-2026-001" /></div>
+      <div class="field"><label for="invDate">Issue date</label><input type="date" id="invDate" /></div>
+      <div class="field"><label for="invDue">Due date</label><input type="date" id="invDue" /></div>
+      <div class="field"><label for="invCur">Currency</label>
+        <select id="invCur">
+          <option value="USD">USD — US dollar</option><option value="EUR">EUR — euro</option><option value="GBP">GBP — pound</option>
+          <option value="MAD">MAD — dirham</option><option value="AED">AED — dirham</option><option value="SAR">SAR — riyal</option>
+          <option value="CAD">CAD — Canadian dollar</option><option value="AUD">AUD — Australian dollar</option>
+        </select>
+      </div>
+    </div>
+    <div class="inv-items">
+      <div class="inv-head"><span>Description</span><span>Qty</span><span>Unit price</span><span>Amount</span><span></span></div>
+      <div id="invRows"></div>
+    </div>
+    <div class="actions"><button class="btn btn-ghost" id="invAdd" type="button">+ Add item</button></div>
+    <div class="inv-grid3">
+      <div class="field"><label for="invTax">Tax / VAT %</label><input type="number" id="invTax" min="0" step="0.1" value="0" /></div>
+      <div class="field"><label for="invDisc">Discount %</label><input type="number" id="invDisc" min="0" max="100" step="0.1" value="0" /></div>
+      <div class="field"><label for="invVat">Tax number (optional)</label><input type="text" id="invVat" placeholder="VAT / ICE / SIRET…" /></div>
+    </div>
+    <div class="field"><label for="invNotes">Notes / payment terms</label>
+      <textarea id="invNotes" class="tin inv-sm" rows="2" placeholder="Payment within 14 days by bank transfer. Thank you."></textarea></div>
+    <div class="actions">
+      <button class="btn" id="invPrint" type="button">Print / Save as PDF</button>
+      <button class="btn btn-ghost" id="invReset" type="button">Reset</button>
+      <span class="row-meta" id="invMeta" aria-live="polite"></span>
+    </div>
+    <p class="note">Saved as a draft in this browser only — never uploaded. The PDF is produced by your browser's print dialog (“Save as PDF”).</p>
+    <h3 class="inv-preview-title">Preview</h3>
+    <div id="invPaper" class="inv-paper" aria-label="Invoice preview"></div>
+  </div>
+  <div slot="prose">
+    <h2>What an invoice actually needs</h2>
+    <p>
+      An invoice is a request for payment that has to survive an accountant’s desk: who issued it and how to
+      reach them, who owes the money, a unique number, the date it was issued and when payment is due, a
+      clear list of what was supplied with quantities and unit prices, and the total — with tax shown
+      separately where the business is registered for it. This generator lays out exactly those parts in the
+      usual order, in black on white for printing, with the totals right-aligned where eyes expect them.
+    </p>
+    <h2>How the totals are computed</h2>
+    <ul>
+      <li><strong>Line amount</strong> — quantity × unit price, per row, rounded to two decimals.</li>
+      <li><strong>Subtotal</strong> — the sum of line amounts.</li>
+      <li><strong>Discount</strong> — a percentage taken off the subtotal, shown as its own minus line.</li>
+      <li><strong>Tax</strong> — a percentage applied to the discounted subtotal, added as a separate line to reach the grand total.</li>
+    </ul>
+    <p>
+      Currency formatting follows the currency you pick — none in the list shows cents; two decimal places are
+      kept so the document matches bank exports. For regulated tax invoices, add your VAT or business number
+      in the dedicated field and any mandatory legal wording in the notes; rules differ by country, so check
+      the exact required mentions with your accountant (this page is a document tool, not tax advice).
+    </p>
+    <h2>Sending it: PDF without an account</h2>
+    <p>
+      Press “Print / Save as PDF” and the browser opens the invoice in a clean print window. Pick
+      “Save as PDF” (Windows, Chrome/Edge, Firefox) or “Print” → “Save to PDF” on macOS and the file is
+      written where you choose. No watermark, no “made with” footer, no page limit. Because the PDF comes
+      from your own browser, the invoice data never passes through any server: this page stores the draft
+      only in your browser’s storage and cannot transmit it anywhere.
+    </p>
+    <h2>Keeping books tidy</h2>
+    <p>
+      Number invoices in one sequence without gaps (INV-2026-001, 002, 003…) — tax offices expect it. The
+      form remembers your last draft in this browser, so reopening the page continues where you left off;
+      after you send an invoice, just change the number and the dates and save it as the next PDF. Keep the
+      PDFs in a folder named by year with the client surname; your future self doing declarations will thank
+      you.
+    </p>
+    <ol>{steps.map((s) => <li><strong>{s.name}.</strong> {s.text}</li>)}</ol>
+  </div>
+</ToolPage>
+
+<style>
+  .inv-grid4 { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-top: .7rem; }
+  .inv-grid3 { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-top: .7rem; }
+  .inv .inv-sm { min-height: 0; height: auto; }
+  .inv-items { margin-top: .9rem; border: 1px solid #17140e1f; border-radius: 10px; overflow: hidden; }
+  .inv-head, .inv-item { display: grid; grid-template-columns: 1fr 4rem 6.5rem 6.5rem 2rem; gap: .4rem; padding: .4rem .55rem; align-items: center; }
+  .inv-head { background: #f1ebdd; font-family: var(--font-display); font-size: .6rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .inv-item { border-top: 1px solid #17140e14; }
+  .inv-item input { font: inherit; font-size: .84rem; width: 100%; padding: .32rem .4rem; border: 1px solid #17140e26; border-radius: 6px; background: #fffdf8; color: inherit; min-width: 0; }
+  .inv-item .inv-amt { text-align: right; font-variant-numeric: tabular-nums; font-size: .8rem; }
+  .inv-item .inv-x { border: 0; background: transparent; cursor: pointer; font-size: 1rem; line-height: 1; opacity: .55; color: inherit; padding: .2rem; }
+  .inv-item .inv-x:hover { opacity: 1; color: #a8371a; }
+  .inv-preview-title { font-family: var(--font-display); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; margin: 1rem 0 .4rem; }
+  .inv-paper { border: 1px solid #17140e1f; border-radius: 10px; background: #fff; color: #111; padding: 1.1rem 1.2rem; font-family: Georgia, 'Times New Roman', serif; font-size: .82rem; line-height: 1.45; overflow-x: auto; }
+  .inv-paper .ip-top { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .inv-paper .ip-title { font-family: Georgia, serif; font-size: 1.5rem; letter-spacing: .04em; text-transform: uppercase; margin: 0 0 .3rem; }
+  .inv-paper .ip-meta { font-size: .72rem; text-align: right; white-space: pre-line; }
+  .inv-paper .ip-parties { display: flex; gap: 1.6rem; margin: .8rem 0 1rem; flex-wrap: wrap; }
+  .inv-paper .ip-lab { font-family: system-ui, sans-serif; font-size: .58rem; letter-spacing: .1em; text-transform: uppercase; color: #555; margin-bottom: .2rem; }
+  .inv-paper .ip-pre { margin: 0; white-space: pre-wrap; font-family: inherit; font-size: .8rem; }
+  .inv-paper table { width: 100%; border-collapse: collapse; margin: .4rem 0 .6rem; }
+  .inv-paper th, .inv-paper td { padding: .28rem .35rem; border-bottom: 1px solid #ccc; text-align: left; font-size: .78rem; }
+  .inv-paper th { font-family: system-ui, sans-serif; font-size: .58rem; letter-spacing: .08em; text-transform: uppercase; color: #555; border-bottom: 2px solid #111; }
+  .inv-paper th:not(:first-child), .inv-paper td:not(:first-child) { text-align: right; white-space: nowrap; }
+  .inv-paper .ip-tot { margin-left: auto; width: min(260px, 100%); font-size: .8rem; }
+  .inv-paper .ip-tot div { display: flex; justify-content: space-between; padding: .18rem 0; border-bottom: 1px solid #ddd; }
+  .inv-paper .ip-tot .ip-grand { border-bottom: 0; border-top: 2px solid #111; font-weight: 700; font-size: .9rem; margin-top: .15rem; }
+  .inv-paper .ip-notes { margin-top: .9rem; font-size: .74rem; color: #333; }
+  @media print { .inv-paper { border: 0; } }
+</style>
+
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const rowsWrap = $('invRows');
+  const paper = $('invPaper');
+  const meta = $('invMeta');
+  type Line = { desc: string; qty: number; price: number };
+  let lines: Line[] = [{ desc: 'Design work — April', qty: 1, price: 350 }];
+  const KEY = 'inv_draft_v1';
+
+  function fmt(n: number): string {
+    const cur = ($('invCur') as HTMLSelectElement).value;
+    try { return new Intl.NumberFormat('en-US', { style: 'currency', currency: cur, currencyDisplay: 'code', minimumFractionDigits: 2 }).format(n); }
+    catch { return cur + ' ' + n.toFixed(2); }
+  }
+  function iso(d: Date): string { return d.toISOString().slice(0, 10); }
+  function addDays(base: string, days: number): string { const d = base ? new Date(base + 'T00:00:00') : new Date(); d.setDate(d.getDate() + days); return iso(d); }
+  function totals(): { subs: number[]; subtotal: number; disc: number; after: number; tax: number; total: number } {
+    const subs = lines.map((l) => Math.round((Number(l.qty) || 0) * (Number(l.price) || 0) * 100) / 100);
+    const subtotal = Math.round(subs.reduce((s, v) => s + v, 0) * 100) / 100;
+    const discP = Math.max(0, Math.min(100, Number(($('invDisc') as HTMLInputElement).value) || 0));
+    const disc = Math.round(subtotal * discP) / 100;
+    const after = Math.round((subtotal - disc) * 100) / 100;
+    const taxP = Math.max(0, Number(($('invTax') as HTMLInputElement).value) || 0);
+    const tax = Math.round(after * taxP) / 100;
+    return { subs, subtotal, disc, after, tax, total: Math.round((after + tax) * 100) / 100 };
+  }
+  function esc(s: string): string { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string)); }
+  function buildRows(): void {
+    rowsWrap.textContent = '';
+    lines.forEach((ln, i) => {
+      const r = document.createElement('div'); r.className = 'inv-item';
+      const d = document.createElement('input'); d.type = 'text'; d.value = ln.desc; d.placeholder = 'Item or service'; d.setAttribute('aria-label', 'Item description');
+      const q = document.createElement('input'); q.type = 'number'; q.min = '0'; q.step = '1'; q.value = String(ln.qty); q.setAttribute('aria-label', 'Quantity');
+      const p = document.createElement('input'); p.type = 'number'; p.min = '0'; p.step = '0.01'; p.value = String(ln.price); p.setAttribute('aria-label', 'Unit price');
+      const a = document.createElement('span'); a.className = 'inv-amt';
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'inv-x'; x.textContent = '×'; x.setAttribute('aria-label', 'Remove item'); x.title = 'Remove item';
+      d.addEventListener('input', () => { ln.desc = d.value; render(); scheduleSave(); });
+      q.addEventListener('input', () => { ln.qty = Number(q.value) || 0; render(); scheduleSave(); });
+      p.addEventListener('input', () => { ln.price = Number(p.value) || 0; render(); scheduleSave(); });
+      x.addEventListener('click', () => { lines.splice(i, 1); if (!lines.length) lines.push({ desc: '', qty: 1, price: 0 }); buildRows(); render(); scheduleSave(); });
+      r.append(d, q, p, a, x);
+      rowsWrap.appendChild(r);
+      (ln as any)._amt = a;
+    });
+  }
+  function paperHtml(forPrint: boolean): string {
+    const t = totals();
+    const from = (($('invFrom') as HTMLTextAreaElement).value || '').trim();
+    const to = (($('invTo') as HTMLTextAreaElement).value || '').trim();
+    const notes = (($('invNotes') as HTMLTextAreaElement).value || '').trim();
+    const vat = (($('invVat') as HTMLInputElement).value || '').trim();
+    const itemsHtml = lines.map((ln, i) => `<tr><td>${esc(ln.desc || 'Item ' + (i + 1))}</td><td>${Number(ln.qty) || 0}</td><td>${esc(fmt(Number(ln.price) || 0))}</td><td>${esc(fmt(t.subs[i] || 0))}</td></tr>`).join('');
+    const discRow = t.disc > 0 ? `<div><span>Discount (${Number(($('invDisc') as HTMLInputElement).value) || 0}%)</span><span>−${esc(fmt(t.disc))}</span></div>` : '';
+    const taxRow = t.tax > 0 ? `<div><span>Tax (${Number(($('invTax') as HTMLInputElement).value) || 0}%)</span><span>${esc(fmt(t.tax))}</span></div>` : (Number(($('invTax') as HTMLInputElement).value) > 0 ? `<div><span>Tax (${Number(($('invTax') as HTMLInputElement).value) || 0}%)</span><span>${esc(fmt(0))}</span></div>` : '');
+    const vatLine = vat ? `<div class="ip-meta">Tax no. ${esc(vat)}</div>` : '';
+    return `<div class="ip-top"><div><h2 class="ip-title">Invoice</h2><div class="ip-lab">From</div><pre class="ip-pre">${esc(from || 'Your business name')}</pre>${vat ? `<div class="ip-lab" style="margin-top:.3rem">Tax no.</div><div>${esc(vat)}</div>` : ''}</div>
+      <div class="ip-meta">Invoice: ${esc(($('invNo') as HTMLInputElement).value || '—')}<br>Issued: ${esc(($('invDate') as HTMLInputElement).value || '—')}<br>Due: ${esc(($('invDue') as HTMLInputElement).value || '—')}</div></div>
+      <div class="ip-parties"><div><div class="ip-lab">Bill to</div><pre class="ip-pre">${esc(to || 'Client name')}</pre></div></div>
+      <table><thead><tr><th>Description</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>${itemsHtml}</tbody></table>
+      <div class="ip-tot"><div><span>Subtotal</span><span>${esc(fmt(t.subtotal))}</span></div>${discRow}${taxRow}<div class="ip-grand"><span>Total</span><span>${esc(fmt(t.total))}</span></div></div>
+      ${notes ? `<div class="ip-notes"><pre class="ip-pre">${esc(notes)}</pre></div>` : ''}`;
+  }
+  function render(): void {
+    const t = totals();
+    lines.forEach((ln, i) => { const el = (ln as any)._amt as HTMLElement | undefined; if (el) el.textContent = fmt(t.subs[i] || 0); });
+    paper.innerHTML = paperHtml(false);
+    meta.textContent = `Total ${fmt(t.total)}` + (lines.length ? ` · ${lines.length} item${lines.length === 1 ? '' : 's'}` : '');
+  }
+  let saveTimer: number | undefined;
+  function scheduleSave(): void { window.clearTimeout(saveTimer); saveTimer = window.setTimeout(save, 300); }
+  function save(): void {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        from: ($('invFrom') as HTMLTextAreaElement).value, to: ($('invTo') as HTMLTextAreaElement).value,
+        no: ($('invNo') as HTMLInputElement).value, date: ($('invDate') as HTMLInputElement).value, due: ($('invDue') as HTMLInputElement).value,
+        cur: ($('invCur') as HTMLSelectElement).value, tax: ($('invTax') as HTMLInputElement).value, disc: ($('invDisc') as HTMLInputElement).value,
+        vat: ($('invVat') as HTMLInputElement).value, notes: ($('invNotes') as HTMLTextAreaElement).value, lines,
+      }));
+    } catch { /* ignore */ }
+  }
+  function loadDraft(): void {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      ($('invFrom') as HTMLTextAreaElement).value = d.from || '';
+      ($('invTo') as HTMLTextAreaElement).value = d.to || '';
+      ($('invNo') as HTMLInputElement).value = d.no || ($('invNo') as HTMLInputElement).value;
+      ($('invDate') as HTMLInputElement).value = d.date || ($('invDate') as HTMLInputElement).value;
+      ($('invDue') as HTMLInputElement).value = d.due || ($('invDue') as HTMLInputElement).value;
+      ($('invCur') as HTMLSelectElement).value = d.cur || 'USD';
+      ($('invTax') as HTMLInputElement).value = d.tax ?? '0';
+      ($('invDisc') as HTMLInputElement).value = d.disc ?? '0';
+      ($('invVat') as HTMLInputElement).value = d.vat || '';
+      ($('invNotes') as HTMLTextAreaElement).value = d.notes || '';
+      if (Array.isArray(d.lines) && d.lines.length) lines = d.lines.map((l: any) => ({ desc: String(l.desc || ''), qty: Number(l.qty) || 0, price: Number(l.price) || 0 }));
+    } catch { /* ignore */ }
+  }
+  function wire(): void {
+    ['invFrom', 'invTo', 'invNo', 'invDate', 'invDue', 'invCur', 'invTax', 'invDisc', 'invVat', 'invNotes'].forEach((id) => {
+      $(id).addEventListener('input', () => { render(); scheduleSave(); });
+      $(id).addEventListener('change', () => { render(); scheduleSave(); });
+    });
+  }
+  $('invAdd').addEventListener('click', () => { lines.push({ desc: '', qty: 1, price: 0 }); buildRows(); render(); scheduleSave(); });
+  $('invReset').addEventListener('click', () => {
+    if (!confirm('Clear the invoice form and the saved draft?')) return;
+    try { localStorage.removeItem(KEY); } catch { /* ignore */ }
+    ($('invFrom') as HTMLTextAreaElement).value = '';
+    ($('invTo') as HTMLTextAreaElement).value = '';
+    ($('invNo') as HTMLInputElement).value = 'INV-' + new Date().getFullYear() + '-001';
+    ($('invDate') as HTMLInputElement).value = iso(new Date());
+    ($('invDue') as HTMLInputElement).value = addDays(iso(new Date()), 14);
+    ($('invCur') as HTMLSelectElement).value = 'USD';
+    ($('invTax') as HTMLInputElement).value = '0';
+    ($('invDisc') as HTMLInputElement).value = '0';
+    ($('invVat') as HTMLInputElement).value = '';
+    ($('invNotes') as HTMLTextAreaElement).value = '';
+    lines = [{ desc: '', qty: 1, price: 0 }];
+    buildRows(); render();
+  });
+  $('invPrint').addEventListener('click', () => {
+    const w = window.open('', '_blank', 'width=820,height=1000');
+    if (!w) { alert('Please allow pop-ups for this page to open the print view.'); return; }
+    const css = `@page{margin:16mm}*{box-sizing:border-box}body{font-family:Georgia,'Times New Roman',serif;font-size:12px;line-height:1.45;color:#111;margin:0;padding:0}
+.ip-top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.ip-title{font-size:26px;letter-spacing:.04em;text-transform:uppercase;margin:0 0 6px}
+.ip-meta{font-size:11px;text-align:right;white-space:pre-line}.ip-parties{display:flex;gap:24px;margin:14px 0 16px;flex-wrap:wrap}
+.ip-lab{font-family:Helvetica,Arial,sans-serif;font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:#555;margin-bottom:3px}
+.ip-pre{margin:0;white-space:pre-wrap;font-family:inherit;font-size:12px}
+table{width:100%;border-collapse:collapse;margin:8px 0 10px}th,td{padding:5px 6px;border-bottom:1px solid #ccc;text-align:left;font-size:11px}
+th{font-family:Helvetica,Arial,sans-serif;font-size:8px;letter-spacing:.08em;text-transform:uppercase;color:#555;border-bottom:2px solid #111}
+th:not(:first-child),td:not(:first-child){text-align:right;white-space:nowrap}
+.ip-tot{margin-left:auto;width:260px;font-size:12px}.ip-tot div{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #ddd}
+.ip-tot .ip-grand{border-bottom:0;border-top:2px solid #111;font-weight:700;font-size:14px;margin-top:3px}.ip-notes{margin-top:14px;font-size:11px;color:#333}`;
+    w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>' + esc(($('invNo') as HTMLInputElement).value || 'Invoice') + '</title><style>' + css + '</style></head><body>' + paperHtml(true) + '</body></html>');
+    w.document.close();
+    setTimeout(() => { try { w.focus(); w.print(); } catch { /* ignore */ } }, 400);
+  });
+  // defaults & boot
+  if (!($('invDate') as HTMLInputElement).value) ($('invDate') as HTMLInputElement).value = iso(new Date());
+  if (!($('invDue') as HTMLInputElement).value) ($('invDue') as HTMLInputElement).value = addDays(iso(new Date()), 14);
+  loadDraft();
+  buildRows(); wire(); render();
+</script>
