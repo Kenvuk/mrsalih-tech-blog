@@ -1,39 +1,21 @@
 ---
 import Base from '../../layouts/Base.astro';
-
-const tools = [
-  { href: '/tools/image-compressor/', k: 'Compress', name: 'Image Compressor', text: 'Shrink JPG, PNG and WebP photos to an exact size in kilobytes, or pick a quality level. Batch queue and ZIP download.' },
-  { href: '/tools/image-converter/', k: 'Convert', name: 'Image Converter', text: 'Convert JPG to PNG, PNG to JPG, or anything to WebP. Keeps transparency where the format allows it.' },
-  { href: '/tools/image-resizer/', k: 'Resize', name: 'Image Resizer', text: 'Presets for Instagram, YouTube thumbnails, Open Graph, passport photos and more, plus custom width and height.' },
-  { href: '/tools/remove-metadata/', k: 'Clean', name: 'Remove Photo Metadata', text: 'See the EXIF, GPS and camera data inside a photo, then strip it. Lossless for upright JPEG, PNG and WebP.' },
-  { href: '/tools/pdf-merge-split/', k: 'PDF', name: 'Merge and Split PDF', text: 'Join several PDFs into one file, or extract page ranges like 1-3,5 into a PDF or a ZIP of single pages.' },
-  { href: '/tools/favicon-generator/', k: 'Icons', name: 'Favicon Generator', text: 'One square image to favicon.ico, PNG icons from 16 to 512 px, SVG, a web manifest and the HTML snippet.' },
-  { href: '/tools/qr-code-generator/', k: 'QR', name: 'QR Code Generator', text: 'Turn a link or any text into a QR code. PNG for screens, crisp vector SVG for print, no tracking redirect.' },
-  { href: '/tools/password-generator/', k: 'Passwords', name: 'Password Generator', text: 'Strong random passwords from the browser cryptographic generator: length, symbols, look-alike filter, strength meter.' },
-  { href: '/tools/arabic-tashkeel/', k: 'Arabic', name: 'Arabic Tashkeel (add & remove)', text: 'Add tashkeel to Arabic text with a private model in your browser, or strip harakat and tatweel for search.' },
-  { href: '/tools/name-generator/', k: 'Names', name: 'Name Generator (BG/RU)', text: 'Decorated Bulgarian and Russian names: flowers, stars, brackets, spacing and a Latin-lookalike style.' },
-  { href: '/tools/base64/', k: 'Base64', name: 'Base64 Encoder / Decoder', text: 'Encode text to Base64 and back, UTF-8 safe for Arabic and emoji, with a URL-safe option.' },
-  { href: '/tools/word-counter/', k: 'Count', name: 'Word and Character Counter', text: 'Words, characters, sentences, reading and speaking time, and repeated keywords as you type.' },
-  { href: '/tools/case-converter/', k: 'Case', name: 'Case Converter', text: 'UPPERCASE, lowercase, Sentence case, Title Case, camelCase, snake_case and kebab-case in one click.' },
-  { href: '/tools/age-calculator/', k: 'Dates', name: 'Age Calculator', text: 'Exact age in years, months and days from a birth date, age on any date, weekday born and next birthday.' },
-  { href: '/tools/image-to-pdf/', k: 'To PDF', name: 'Images to PDF', text: 'Combine JPG, PNG and WebP images into one PDF: reorder pages, A4, Letter or fit-to-image, margins.' },
-  { href: '/tools/json-formatter/', k: 'JSON', name: 'JSON Formatter', text: 'Pretty-print, minify, validate and sort JSON keys. Errors reported with line and column.' },
-  { href: '/tools/fancy-text/', k: 'Fancy', name: 'Fancy Text Generator', text: '25 Unicode text styles for bios and names: bold, script, fraktur, circled, small caps, upside down, zalgo.' },
-  { href: '/tools/color-palette/', k: 'Colours', name: 'Color Palette Extractor', text: 'Get the six dominant colours of an image with hex, RGB, HSL and CSS variables.' },
-];
+import ToolIcon from '../../components/ToolIcon.astro';
+import { TOOLS, TOOL_CATS } from '../../lib/toolsCatalog';
 
 const ld = {
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
-  name: 'Free browser tools: images, PDF, QR codes, passwords, Arabic and Cyrillic text',
+  name: 'Free browser tools: images, PDF, QR codes, passwords, JSON, Arabic and Cyrillic text',
   url: 'https://mrsalih.top/tools/',
-  hasPart: tools.map((t) => ({ '@type': 'SoftwareApplication', name: t.name, url: 'https://mrsalih.top' + t.href, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any modern browser' })),
+  hasPart: TOOLS.map((t) => ({ '@type': 'SoftwareApplication', name: t.name, url: 'https://mrsalih.top' + t.href, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any modern browser' })),
 };
+const INITIAL = 6;
 ---
 
 <Base
-  title="Free tools: images, PDF, QR codes, passwords, Arabic and Cyrillic text"
-  description="Eighteen free browser tools: image compressor and converter, resizer presets, EXIF remover, PDF merge and split, favicon and QR generators, password generator, Base64, word counter, case converter, age calculator, Arabic tashkeel and a Bulgarian/Russian name generator. No account, files never uploaded."
+  title="Free tools: images, PDF, QR codes, passwords, JSON, Arabic and Cyrillic text"
+  description="Eighteen free browser tools: image compressor and converter, resizer presets, EXIF remover, colour palette, images to PDF, PDF merge and split, favicon and QR generators, password generator, JSON formatter, Base64, word counter, case converter, age calculator, Arabic tashkeel and a Bulgarian/Russian name generator. No account, files never uploaded."
 >
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />
   <div class="wrap tool-page">
@@ -41,18 +23,34 @@ const ld = {
     <header class="page-head">
       <p class="tool-badge"><b></b> Runs in your browser · no upload · no account</p>
       <h1>Free tools</h1>
-      <p>Eighteen small utilities for the annoying bits of everyday work: photos, PDFs, favicons, QR codes, passwords and text. Each one works entirely on your device. Your files are never uploaded, there is no queue and nothing to sign up for.</p>
+      <p>Eighteen small utilities for the annoying bits of everyday work: photos, PDFs, icons, QR codes, passwords, JSON and text. Pick a category or open a tool — each one works entirely on your device, nothing is uploaded, no account.</p>
     </header>
 
-    <div class="tool-tiles">
-      {tools.map((t) => (
-        <a class="tile" href={t.href}>
-          <span class="tile-k">{t.k}</span>
+    <div class="hub-bar">
+      <div class="hub-cats" role="tablist" aria-label="Tool categories">
+        {TOOL_CATS.map((c, i) => (
+          <button type="button" class="hub-cat" role="tab" data-cat={c.id} aria-selected={i === 0 ? 'true' : 'false'}>
+            {c.label}
+            <span>{c.id === 'all' ? TOOLS.length : TOOLS.filter((t) => t.cat === c.id).length}</span>
+          </button>
+        ))}
+      </div>
+      <p class="row-meta" id="hubCount" aria-live="polite">showing 6 of {TOOLS.length}</p>
+    </div>
+
+    <div class="tool-tiles hub-grid" id="toolGrid">
+      {TOOLS.map((t, i) => (
+        <a class="tile tool-tile" href={t.href} data-cat={t.cat} data-i={i} data-extra={i >= INITIAL ? '1' : '0'}>
+          <span class="tile-ico"><ToolIcon name={t.icon} size={22} /></span>
           <h3>{t.name}</h3>
-          <p>{t.text}</p>
+          <p>{t.blurb}</p>
           <span class="go">Open tool →</span>
         </a>
       ))}
+    </div>
+
+    <div class="hub-more">
+      <button class="btn" id="hubToggle" type="button">Show all {TOOLS.length} tools</button>
     </div>
 
     <div class="doc">
@@ -63,23 +61,14 @@ const ld = {
         Doing the work on the device in front of you means your file never leaves it, the
         result appears immediately, and the page keeps working offline once loaded.
       </p>
-      <h2>What each tool does best</h2>
-      <p>
-        For photos: the <a href="/tools/image-compressor/">compressor</a> hits an exact KB
-        limit, the <a href="/tools/image-converter/">converter</a> moves between JPEG, PNG
-        and WebP, the <a href="/tools/image-resizer/">resizer</a> applies platform presets and
-        the <a href="/tools/remove-metadata/">metadata remover</a> strips EXIF and GPS. For
-        documents: the <a href="/tools/pdf-merge-split/">PDF tool</a> merges and splits and the
-        <a href="/tools/image-to-pdf/">images to PDF</a> tool turns photos into pages. For
-        the web: the <a href="/tools/favicon-generator/">favicon generator</a> outputs a
-        complete icon set and the <a href="/tools/qr-code-generator/">QR generator</a> makes
-        codes for print and screen. For security: the <a href="/tools/password-generator/">password
-        generator</a>. For text: the <a href="/tools/arabic-tashkeel/">Arabic tashkeel tool</a>
-        (adds and removes harakat), the <a href="/tools/name-generator/">Bulgarian and Russian name
-        generator</a>, the <a href="/tools/base64/">Base64 encoder</a>, the
-        <a href="/tools/word-counter/">word counter</a> and the <a href="/tools/case-converter/">case converter</a>.
-        For dates: the <a href="/tools/age-calculator/">age calculator</a>.
-      </p>
+      <h2>The five groups</h2>
+      <ul>
+        <li><strong>Images</strong> — <a href="/tools/image-compressor/">compressor</a>, <a href="/tools/image-converter/">converter</a>, <a href="/tools/image-resizer/">resizer</a>, <a href="/tools/remove-metadata/">metadata remover</a>, <a href="/tools/color-palette/">colour palette</a>.</li>
+        <li><strong>PDF &amp; documents</strong> — <a href="/tools/image-to-pdf/">images to PDF</a> and <a href="/tools/pdf-merge-split/">PDF merge &amp; split</a>.</li>
+        <li><strong>Web &amp; dev</strong> — <a href="/tools/favicon-generator/">favicon generator</a>, <a href="/tools/qr-code-generator/">QR generator</a>, <a href="/tools/json-formatter/">JSON formatter</a>, <a href="/tools/base64/">Base64</a>.</li>
+        <li><strong>Text &amp; names</strong> — <a href="/tools/arabic-tashkeel/">Arabic tashkeel</a> (English, <a href="/ar/tools/arabic-tashkeel/">عربي</a>, <a href="/fr/tools/arabic-tashkeel/">français</a>), <a href="/tools/name-generator/">name generator</a>, <a href="/tools/fancy-text/">fancy text</a>, <a href="/tools/word-counter/">word counter</a>, <a href="/tools/case-converter/">case converter</a>.</li>
+        <li><strong>Everyday</strong> — <a href="/tools/password-generator/">password generator</a> and <a href="/tools/age-calculator/">age calculator</a>.</li>
+      </ul>
       <h2>Do the tools work offline, and do they need an account?</h2>
       <p>
         No account, no email, no cookie consent banner, because nothing here sets a tracking
@@ -96,4 +85,35 @@ const ld = {
       </p>
     </div>
   </div>
+  <script is:inline>
+    (() => {
+      const grid = document.getElementById('toolGrid');
+      const tiles = Array.from(grid.querySelectorAll('.tool-tile'));
+      const toggle = document.getElementById('hubToggle');
+      const count = document.getElementById('hubCount');
+      const chips = Array.from(document.querySelectorAll('.hub-cat'));
+      let cat = 'all';
+      let expanded = false;
+      function apply() {
+        let shown = 0;
+        tiles.forEach((t, i) => {
+          const inCat = cat === 'all' || t.dataset.cat === cat;
+          const visible = inCat && (expanded || cat !== 'all' || i < 6);
+          t.classList.toggle('hide', !visible);
+          if (visible) shown += 1;
+        });
+        count.textContent = `showing ${shown} of ${tiles.length}`;
+        toggle.classList.toggle('hide', cat !== 'all');
+        toggle.textContent = expanded ? 'Show fewer tools' : `Show all ${tiles.length} tools`;
+      }
+      chips.forEach((c) => c.addEventListener('click', () => {
+        cat = c.dataset.cat || 'all';
+        expanded = false;
+        chips.forEach((x) => x.setAttribute('aria-selected', String(x === c)));
+        apply();
+      }));
+      toggle.addEventListener('click', () => { expanded = !expanded; apply(); });
+      apply();
+    })();
+  </script>
 </Base>

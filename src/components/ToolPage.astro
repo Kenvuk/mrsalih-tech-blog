@@ -1,5 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import ToolIcon from './ToolIcon.astro';
+import { toolForPath } from '../lib/toolsCatalog';
 
 interface Props {
   title: string;
@@ -27,6 +29,17 @@ const {
   badge = 'Runs in your browser · no upload · no account',
   homeLabel = 'Home', toolsLabel = 'Tools', faqTitle = 'Questions people ask', moreLabel = 'More tools', toolsHref,
 } = Astro.props;
+const meta = toolForPath(Astro.url.pathname);
+const L10N: Record<string, Record<string, string>> = {
+  en: { how: 'How it works', feats: 'What it does' },
+  ar: { how: 'كيف تستخدمها', feats: 'ما تفعله الأداة' },
+  fr: { how: 'Comment ça marche', feats: 'Ce qu’il fait' },
+  es: { how: 'Cómo funciona', feats: 'Qué hace' },
+  bg: { how: 'Как работи', feats: 'Какво прави' },
+  ru: { how: 'Как это работает', feats: 'Что умеет' },
+  ja: { how: '使い方', feats: 'できること' },
+};
+const L = L10N[lang] || L10N.en;
 const homeHref = lang === 'en' ? '/' : `/${lang}/`;
 const toolsHrefResolved = toolsHref ?? (lang === 'en' ? '/tools/' : `/${lang}/tools/`);
 const url = 'https://mrsalih.top' + Astro.url.pathname;
@@ -76,16 +89,53 @@ const howLd = steps.length
       <span aria-hidden="true">/</span><span>{h1}</span>
     </nav>
 
-    <header class="page-head">
-      <p class="tool-badge"><b></b> {badge}</p>
-      <h1>{h1}</h1>
-      <p>{lede}</p>
-    </header>
+    {meta ? (
+      <header class="page-head with-ico">
+        <span class="ph-ico" aria-hidden="true"><ToolIcon name={meta.icon} size={28} /></span>
+        <div class="ph-text">
+          <p class="tool-badge"><b></b> {badge}</p>
+          <h1>{h1}</h1>
+          <p>{lede}</p>
+        </div>
+      </header>
+    ) : (
+      <header class="page-head">
+        <p class="tool-badge"><b></b> {badge}</p>
+        <h1>{h1}</h1>
+        <p>{lede}</p>
+      </header>
+    )}
 
     <slot />
 
     <div class="doc">
       <slot name="prose" />
+
+      {steps.length > 0 && (
+        <section class="tool-steps" aria-label={L.how}>
+          <h2>{L.how}</h2>
+          <ol>
+            {steps.map((s, i) => (
+              <li>
+                <span class="n" aria-hidden="true">{i + 1}</span>
+                <div>
+                  <strong>{s.name}</strong>
+                  <p>{s.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {featureList.length > 0 && (
+        <section class="tool-feats" aria-label={L.feats}>
+          <h2>{L.feats}</h2>
+          <ul>
+            {featureList.map((f) => <li>{f}</li>)}
+          </ul>
+        </section>
+      )}
 
       {faqs.length > 0 && (
         <div class="faq">
