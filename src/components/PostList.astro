@@ -1,4 +1,5 @@
 ---
+import { heroSrcSet } from '../lib/img';
 import { getCollection } from 'astro:content';
 import Cover from './Cover.astro';
 import { toneFor } from '../lib/tone';
@@ -35,6 +36,7 @@ const bandId = heading ? `band-${heading.toLowerCase().replace(/\s+/g, '-')}` : 
     <ul class="cards">
       {posts.map((post) => {
         const tone = toneFor(post.data.category);
+        const pic = heroSrcSet(post.data.heroImage);
         return (
           <li class="card">
             <a href={urlOf(post, Astro.site)}>
@@ -42,7 +44,14 @@ const bandId = heading ? `band-${heading.toLowerCase().replace(/\s+/g, '-')}` : 
                 {isPlaceholder(post.data.heroImage) ? (
                   <Cover seed={post.id} category={post.data.category} />
                 ) : (
-                  <img src={post.data.heroImage} alt={post.data.heroAlt ?? ''} loading="lazy" width="1200" height="675" />
+                  pic ? (
+                    <picture>
+                      <source type="image/webp" srcset={`${pic.sm} 640w, ${pic.lg} 1200w`} sizes="(max-width: 700px) 100vw, 420px" />
+                      <img src={post.data.heroImage} alt={post.data.heroAlt ?? ''} loading="lazy" decoding="async" width="1200" height="675" />
+                    </picture>
+                  ) : (
+                    <img src={post.data.heroImage} alt={post.data.heroAlt ?? ''} loading="lazy" decoding="async" width="1200" height="675" />
+                  )
                 )}
               </div>
               <div class="card-body">

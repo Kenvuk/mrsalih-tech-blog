@@ -1,4 +1,5 @@
 ---
+import { heroSrcSet } from '../lib/img';
 import Base from '../layouts/Base.astro';
 import PostList from '../components/PostList.astro';
 import Cover from '../components/Cover.astro';
@@ -11,6 +12,7 @@ const all = (await getCollection('blog', ({ data }) => !data.draft && langOf(dat
 const feature = all[0];
 const rail = all.slice(1, 7);
 const featureHero = feature?.data.heroImage && !feature.data.heroImage.includes('sample-hero') ? feature.data.heroImage : null;
+const featurePic = heroSrcSet(featureHero);
 
 const words = (body?: string) => body?.split(/\s+/).length ?? 0;
 const minutes = (body?: string) => Math.max(1, Math.round(words(body) / 220));
@@ -61,7 +63,14 @@ const desks = [...counts].map(([slug, v]) => ({ slug, ...v })).sort((a, b) => b.
         <a class="lead rise" href={`/blog/${feature.id}/`}>
           <div class="lead-media">
             {featureHero ? (
-              <img src={featureHero} alt={feature.data.heroAlt} width="1200" height="675" loading="eager" fetchpriority="high" />
+              featurePic ? (
+                <picture>
+                  <source type="image/webp" srcset={`${featurePic.sm} 640w, ${featurePic.lg} 1200w`} sizes="(max-width: 700px) 100vw, (max-width: 1240px) 62vw, 760px" />
+                  <img src={featureHero} alt={feature.data.heroAlt} width="1200" height="675" loading="eager" fetchpriority="high" decoding="async" />
+                </picture>
+              ) : (
+                <img src={featureHero} alt={feature.data.heroAlt} width="1200" height="675" loading="eager" fetchpriority="high" decoding="async" />
+              )
             ) : (
               <Cover seed={feature.id} category={feature.data.category} alt={feature.data.heroAlt} eager />
             )}

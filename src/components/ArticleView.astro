@@ -1,4 +1,5 @@
 ---
+import { heroSrcSet } from '../lib/img';
 import Base from '../layouts/Base.astro';
 import PostList from './PostList.astro';
 import Cover from './Cover.astro';
@@ -30,6 +31,7 @@ const related = all
 const words = post.body?.split(/\s+/).length ?? 0;
 const minutes = Math.max(1, Math.round(words / 220));
 const isPlaceholder = (src?: string) => !src || src.includes('sample-hero');
+const heroPic = heroSrcSet(post.data.heroImage);
 const faq = post.data.faq ?? [];
 const tldr = post.data.tldr ?? [];
 const affiliate = post.data.affiliate ?? [];
@@ -144,7 +146,14 @@ const faqLd = faq.length
         {isPlaceholder(post.data.heroImage) ? (
           <Cover seed={`${baseId(post.id)}:hero`} category={post.data.category} alt={post.data.heroAlt} eager />
         ) : (
-          <img src={post.data.heroImage} alt={post.data.heroAlt ?? ''} width="1200" height="675" />
+          heroPic ? (
+            <picture>
+              <source type="image/webp" srcset={`${heroPic.sm} 640w, ${heroPic.lg} 1200w`} sizes="(max-width: 900px) 100vw, 900px" />
+              <img src={post.data.heroImage} alt={post.data.heroAlt ?? ''} width="1200" height="675" fetchpriority="high" decoding="async" />
+            </picture>
+          ) : (
+            <img src={post.data.heroImage} alt={post.data.heroAlt ?? ''} width="1200" height="675" decoding="async" />
+          )
         )}
       </div>
       {post.data.heroAlt && <figcaption>{post.data.heroAlt}</figcaption>}
