@@ -1,0 +1,106 @@
+---
+import Base from '../../layouts/Base.astro';
+const faqs = [
+  { q: 'How do we start?', a: 'Send the page or channel you want improved through the contact form (Service / project quote), and I reply with one free sample — a 20–30 second video made in your style with the upgrades I suggest — then you decide if the paid pack is worth it. No deposit before you see the sample.' },
+  { q: 'What languages do the voiceovers and captions come in?', a: 'Arabic, French and English are first-class (script writing, voiceover, captions, right-to-left handling for Arabic). Other languages are possible through the same pipeline for standard languages like Spanish, German or Russian.' },
+  { q: 'How fast is a video delivered?', a: 'A sample in 24–48 hours. A pack of 12 videos is delivered over the month in batches (for example 3 per week), so your posting schedule stays regular. Rush delivery for a single video within 24 hours is possible for an extra fee.' },
+  { q: 'Do you need my account passwords?', a: 'No. You get finished video files (MP4, vertical 9:16, subtitles burned in) plus a caption/text file per video. You post them yourself, or you share access through a platform’s own invite mechanism if you want me to schedule. I never ask for your passwords.' },
+  { q: 'What does it cost?', a: 'Short-video packs: pilot 4 videos from $99, Starter 4 per month from $120–150, Growth 12 per month from $390–450, white-label for agencies from $600–800 per month. Automations (n8n workflows, posting pipelines, comment-to-DM setups): from $150 per workflow. Final price depends on the number of videos and the amount of editing — you get a fixed quote first.' },
+];
+const steps = [
+  { name: 'Pick the page you want improved', text: 'A business account, a YouTube/TikTok channel, or a product — or describe the offer you want to run.' },
+  { name: 'I send a free sample', text: 'One video in your style, with the upgrades I am proposing, delivered in a day or two.' },
+  { name: 'Choose a pack and start', text: 'Fixed quote, first batch delivered within a few days, revisions included per the pack.' },
+];
+---
+<Base title="Services — short-video packs and content automations" description="Done-for-you short videos in Arabic, French and English, plus automation builds (n8n, video pipelines, comment-to-DM). Free sample first, fixed prices, no account passwords needed.">
+  <div class="wrap tool-page">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Services</span></nav>
+    <header class="page-head">
+      <p class="tool-badge"><b></b> Free sample first · fixed prices · no account passwords</p>
+      <h1>Services</h1>
+      <p>Done-for-you short videos and the automations that make them repeatable. I run the pipeline myself on a Linux VPS — ffmpeg, n8n, AI voiceover, captions, publishing and comment-to-DM bots — so the marginal cost of each video is near zero and the price stays sensible.</p>
+    </header>
+
+    <div class="tool-tiles">
+      <a class="tile" href="#video-packs">
+        <span class="tile-k">Videos</span>
+        <h3>Short-video packs</h3>
+        <p>Vertical Reels / TikTok / Shorts for businesses: 20–40 seconds, scripted, voiceover in Arabic, French or English, captions burned in, cover image and a caption text per video.</p>
+        <span class="go">From $99 pilot →</span>
+      </a>
+      <a class="tile" href="/services/repo-videos/">
+        <span class="tile-k">Dev channels</span>
+        <h3>GitHub repo videos, upgraded</h3>
+        <p>For channels that post GitHub repositories: narration, word-by-word captions, music bed, auto covers, batch pipeline and a comment-to-DM automation that sends the repo link when someone comments a keyword.</p>
+        <span class="go">See the repo-video offer →</span>
+      </a>
+      <a class="tile" href="#automation">
+        <span class="tile-k">Automation</span>
+        <h3>n8n &amp; video pipelines</h3>
+        <p>Build or repair an automation on your own server: publishing workflows, translation pipelines, video rendering jobs, comment-to-DM flows, Cloudflare Tunnel + Docker setups.</p>
+        <span class="go">From $150 per workflow →</span>
+      </a>
+    </div>
+
+    <div class="doc">
+      <h2 id="video-packs">Short-video packs</h2>
+      <p>Who it is for: local businesses, gyms, restaurants, coaches, e-commerce shops, or anyone who needs to post regularly on Instagram / TikTok / YouTube Shorts but has no editor. Every video is built from your own footage, photos or product shots — plus scripts I write for you — in Arabic, French or English.</p>
+      <div class="cj-table" style="max-height:none">
+        <table>
+          <thead><tr><th>Pack</th><th>What you get</th><th>Indicative price</th></tr></thead>
+          <tbody>
+            <tr><td>Pilot</td><td>4 videos, 1 revision round each</td><td>from $99 (one-off)</td></tr>
+            <tr><td>Starter</td><td>4 videos per month, voice + captions, 1 revision</td><td>$120–150 / month</td></tr>
+            <tr><td>Growth</td><td>12 videos per month, 2 formats, covers, posting calendar, 2 revisions</td><td>$390–450 / month</td></tr>
+            <tr><td>Agency / white-label</td><td>20+ videos per month under your brand</td><td>$600–800 / month</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>What is always included: 9:16 MP4 ready for Reels/TikTok/Shorts, burned-in captions, an AI voiceover in your language, background music, a cover frame, and a caption text with hashtags. You post from your own account; I never ask for your password.</p>
+
+      <h2 id="automation">Automations &amp; technical builds</h2>
+      <ul>
+        <li><strong>n8n workflows</strong> — “when an article/idea is ready, do X” pipelines: publish to a site, generate a video, translate into 6 languages, post to socials. Built, documented and handed over.</li>
+        <li><strong>Video rendering pipelines</strong> — ffmpeg / Python jobs that turn a folder of clips + a script into finished vertical videos with captions and voiceover, running on a schedule.</li>
+        <li><strong>Comment-to-DM flows</strong> — ManyChat (or equivalent) setup: a keyword under your video triggers an automatic DM with the link, and you get the subscriber list.</li>
+        <li><strong>Deployments</strong> — Docker, reverse proxies and Cloudflare Tunnel on your VPS, or moving an automation off your laptop.</li>
+      </ul>
+      <p>Indicative pricing: <strong>from $150 per workflow</strong>; bigger pipelines are quoted after a short description of the inputs and outputs. If your automation is broken I can investigate first and quote the fix.</p>
+
+      <h2>How it works</h2>
+      <ol>
+        <li><strong>Free sample.</strong> Tell me which page, channel or account you want improved. In 24–48 hours you get one video made in your style with the upgrades I propose — no payment before you see it.</li>
+        <li><strong>Fixed quote.</strong> Pick a pack, I send a fixed price in writing for the first month.</li>
+        <li><strong>Delivery in batches.</strong> Videos arrive in batches so your posting stays weekly-regular; revisions are included per the pack.</li>
+      </ol>
+
+      <h2>Proof instead of promises</h2>
+      <p>Everything on this site is built and run by the same person: <a href="/tools/">26 browser tools</a> that work offline, an automated publishing and translation pipeline, and a video engine (ffmpeg + MoviePy + AI voice + captions) running on a Linux VPS. You can see how the tools work in <a href="/how-it-works/">How this site works</a> and read the <a href="/guides/">guides</a> for examples of the writing style.</p>
+    </div>
+
+    <div class="doc">
+      <section class="tool-steps" aria-label="How it works">
+        <h2>How it works</h2>
+        <ol>
+          {steps.map((s, i) => (
+            <li><span class="n" aria-hidden="true">{i + 1}</span><div><strong>{s.name}</strong><p>{s.text}</p></div></li>
+          ))}
+        </ol>
+      </section>
+      <div class="faq">
+        <h2>Questions people ask</h2>
+        <div class="faq-list">
+          {faqs.map((f) => (
+            <details class="faq-item"><summary>{f.q}</summary><p>{f.a}</p></details>
+          ))}
+        </div>
+      </div>
+      <div class="actions" style="margin-top:22px">
+        <a class="btn" href="/contact/?type=quote">Start a project</a>
+        <a class="btn btn-ghost" href="/services/repo-videos/">GitHub repo-video offer</a>
+        <a class="btn btn-ghost" href="/contact/?type=quote&tool=services">Ask a question</a>
+      </div>
+    </div>
+  </div>
+</Base>

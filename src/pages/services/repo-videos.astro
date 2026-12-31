@@ -1,0 +1,90 @@
+---
+import Base from '../../layouts/Base.astro';
+const faqs = [
+  { q: 'What exactly do you add to repo videos?', a: 'A scripted 25–40 second structure (hook, what the repo does, why it matters, link call-to-action), a clean voiceover in English, Arabic or French, word-by-word captions burned in, a licensed-free music bed, an auto-generated cover frame, a text caption per video, and a comment-to-DM automation so a keyword like “repo” sends the link automatically.' },
+  { q: 'Do you record my screen or do I send footage?', a: 'Either. You can send the raw repo recording you already make (or a link to the repo) — I can also generate the page walkthrough automatically from the repository (README, stars, language, license, top image) so new repos do not need manual recording at all.' },
+  { q: 'Which automation sends the repo link on comments?', a: 'Several tools do this — ManyChat on Instagram, or a small self-hosted bot that watches comments and replies with a DM. ManyChat’s free tier is enough to start, the keyword → link flow is set up once and works for every new video. On YouTube/TikTok the same idea works through their native automated replies + a pinned comment.' },
+  { q: 'Can I get only the automation or only the video upgrade?', a: 'Yes — each part can be bought separately: video upgrade pack, comment-to-DM setup, or a full channel package. If you want to see the quality first, the demo video costs nothing.' },
+  { q: 'How much does it cost?', a: 'Indicative prices: format upgrade (templates for music, captions, covers + one demo video) $149 one-off; managed pack of up to 12 videos per month $79–99; full channel package up to 30 videos per month + posting schedule + DM automation maintenance $249; automation setup alone (ManyChat flow with your brand) $99 one-off. Final quotes depend on volume and editing depth.' },
+];
+const steps = [
+  { name: 'Send 2–3 of your best recent videos', text: 'Or the repo you want to test with. A single video lets me match your style.' },
+  { name: 'You get a free upgraded demo', text: 'Same content, new format: script, voice, captions, music, cover and the comment-to-DM link flow shown working.' },
+  { name: 'Pick a pack', text: 'Format upgrade, managed videos per month, or the full channel package.' },
+];
+---
+<Base title="GitHub repo videos, upgraded — narration, captions, music, comment-to-DM" description="Upgrade a GitHub-repo video channel with scripted narration, burned-in captions, music, covers, a batch pipeline and comment-to-DM link automation. Free demo video first.">
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: 'GitHub repo video production and automation',
+    provider: { '@type': 'Person', name: 'Mr Salih', email: 'salihhowto@gmail.com' },
+    areaServed: 'Worldwide',
+    serviceType: 'Video content production and automation',
+    url: 'https://mrsalih.top/services/repo-videos/',
+    description: 'Scripted narration, captions, music, covers, batch video pipeline and comment-to-DM repo link automation for GitHub repository video channels.',
+  })} />
+  <div class="wrap tool-page">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/services/">Services</a><span aria-hidden="true">/</span><span>Repo videos</span></nav>
+    <header class="page-head">
+      <p class="tool-badge"><b></b> Free demo video first · built on my own pipeline · no passwords</p>
+      <h1>GitHub repo videos, upgraded</h1>
+      <p>You already make videos about GitHub repositories: a page recording, a voice, captions, a comment keyword that sends the repo link. I keep what works and upgrade the rest — script, narration, captions, music, covers, a batch pipeline, and a comment-to-DM automation that actually converts.</p>
+    </header>
+
+    <div class="doc">
+      <h2>What changes when the format is upgraded</h2>
+      <ul>
+        <li><strong>Script instead of description.</strong> 25–40 seconds: a hook (“a repo that turns the page into a video”), what it does in one sentence, why it matters, and the link call-to-action. No reading the README out loud.</li>
+        <li><strong>Voice + captions.</strong> A clean AI narration in English, Arabic or French with word-by-word captions burned into the video — most people watch on mute first.</li>
+        <li><strong>Music bed.</strong> A soft licensed-free track under the voice with automatic ducking, so the video feels finished instead of raw screen recording.</li>
+        <li><strong>Repo footage, reused and re-edited.</strong> Your existing recording, re-edited: zoom on the hero image, star count, language bar and license; or generated automatically from the repository page for each new repo — no manual recording per video.</li>
+        <li><strong>Cover + caption text.</strong> A thumbnail frame with the repo name and an auto-written post caption with hashtags, so posting is copy-paste.</li>
+        <li><strong>Comment-to-DM automation.</strong> One keyword per video (“repo”, “link”, the repo name) → an automatic DM with the repo URL. Built with ManyChat (free tier is enough to start) or a small self-hosted bot. Works for every new video without re-setup, and grows a subscriber list you own.</li>
+      </ul>
+
+      <h2>Packs</h2>
+      <div class="cj-table" style="max-height:none">
+        <table>
+          <thead><tr><th>Pack</th><th>What you get</th><th>Price (indicative)</th></tr></thead>
+          <tbody>
+            <tr><td>Demo</td><td>One repo video in the upgraded format, made from your content</td><td>Free</td></tr>
+            <tr><td>Format upgrade</td><td>Reusable templates: script structure, caption style, music bed, cover frames, caption text generator</td><td>$149 one-off</td></tr>
+            <tr><td>Managed pack</td><td>Up to 12 repo videos per month, delivered in batches</td><td>$79–99 / month</td></tr>
+            <tr><td>Full channel</td><td>Up to 30 videos per month, posting schedule, covers, DM automation managed</td><td>$249 / month</td></tr>
+            <tr><td>Automation only</td><td>Comment-to-DM flow with your brand + keyword per video tested</td><td>$99 one-off</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>The batch pipeline</h2>
+      <p>New repos are queued (a spreadsheet of name, description, link, optional notes) and rendered automatically: voiceover, captions, repo footage, music, cover, export. A video takes minutes, so the cost per video stays low even at 30 per month. Everything runs on my Linux VPS — you own the output files and the DM automation lives in your account.</p>
+
+      <h2>Another channel idea</h2>
+      <p>Because the pipeline is cheap, the same format can be launched as a second channel in a language that is underserved today — Arabic tech channels that explain open-source projects are rare, and an Arabic voice + Arabic captions for a repo video is a differentiator. I can run the setup for it the same way: one channel first, then clone the format.</p>
+
+      <section class="tool-steps" aria-label="How it works">
+        <h2>How it works</h2>
+        <ol>
+          {steps.map((s, i) => (
+            <li><span class="n" aria-hidden="true">{i + 1}</span><div><strong>{s.name}</strong><p>{s.text}</p></div></li>
+          ))}
+        </ol>
+      </section>
+
+      <div class="faq">
+        <h2>Questions people ask</h2>
+        <div class="faq-list">
+          {faqs.map((f) => (
+            <details class="faq-item"><summary>{f.q}</summary><p>{f.a}</p></details>
+          ))}
+        </div>
+      </div>
+
+      <div class="actions" style="margin-top:22px">
+        <a class="btn" href="/contact/?type=quote&tool=repo-videos">Get the free demo</a>
+        <a class="btn btn-ghost" href="/services/">All services</a>
+      </div>
+    </div>
+  </div>
+</Base>

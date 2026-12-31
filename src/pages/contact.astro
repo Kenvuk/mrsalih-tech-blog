@@ -21,6 +21,7 @@ import Base from '../layouts/Base.astro';
             <option value="bug">Bug report — something in a tool is broken</option>
             <option value="request">Tool request — a tool you would like</option>
             <option value="correction">Correction — an article is wrong</option>
+            <option value="quote">Service / project quote</option>
           </select>
         </div>
         <div class="field">
@@ -82,12 +83,12 @@ import Base from '../layouts/Base.astro';
   const openedAt = Date.now();
   // prefill from ?type=bug&tool=slug or ?page=/tools/...
   const t = params.get('type');
-  if (t && ['general', 'bug', 'request', 'correction'].includes(t)) typeSel.value = t;
+  if (t && ['general', 'bug', 'request', 'correction', 'quote'].includes(t)) typeSel.value = t;
   const tool = params.get('tool') || params.get('page') || '';
   if (tool) toolInp.value = tool.slice(0, 80);
 
   function subjectFor(): string {
-    const labels: Record<string, string> = { general: 'Question', bug: 'Bug report', request: 'Tool request', correction: 'Correction' };
+    const labels: Record<string, string> = { general: 'Question', bug: 'Bug report', request: 'Tool request', correction: 'Correction', quote: 'Project quote' };
     const label = labels[typeSel.value] || 'Message';
     return `[mrsalih] ${label}${toolInp.value ? ' — ' + toolInp.value : ''}`;
   }
