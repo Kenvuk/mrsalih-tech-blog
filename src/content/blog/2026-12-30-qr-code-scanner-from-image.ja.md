@@ -4,7 +4,6 @@ description: "QRコードはリンクの画像ではありません。ファイ�
 pubDate: 2026-12-30
 category: Technology
 tags: ["QR Code", "Encoding", "Privacy", "Tools"]
-heroImage: 
 heroAlt: "QRコードの解読処理と、画像ベースのスキャナーがカメラより適する場面の解説"
 author: "Mr Salih"
 generator: n8n

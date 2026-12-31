@@ -4,7 +4,6 @@ description: "Le HEIF avec HEVC divise par deux le poids des photos, mais casse 
 pubDate: 2026-12-30
 category: Technology
 tags: ["HEIC", "JPEG", "iPhone", "Images", "Tools"]
-heroImage: 
 heroAlt: ""
 author: "Mr Salih"
 generator: n8n

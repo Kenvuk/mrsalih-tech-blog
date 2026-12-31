@@ -4,7 +4,6 @@ description: "HEIF con HEVC reduce a la mitad el tamaño de las fotos y rompe su
 pubDate: 2026-12-30
 category: Technology
 tags: ["HEIC", "JPEG", "iPhone", "Images", "Tools"]
-heroImage: 
 heroAlt: ""
 author: "Mr Salih"
 generator: n8n

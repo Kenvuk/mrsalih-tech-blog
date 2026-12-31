@@ -4,7 +4,6 @@ description: "Un PDF guarda instrucciones, no píxeles. Convertir una página en
 pubDate: 2026-12-30
 category: Web
 tags: ["PDF", "Images", "DPI", "Tools"]
-heroImage: 
 heroAlt: "Página de PDF renderizada como imagen a distintas resoluciones"
 author: "Mr Salih"
 generator: n8n

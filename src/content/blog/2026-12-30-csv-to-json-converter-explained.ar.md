@@ -4,7 +4,6 @@ description: "فواصل داخل الأسماء، وفواصل منقوطة م�
 pubDate: 2026-12-30
 category: Web
 tags: ["CSV", "JSON", "Data", "Developer Tools"]
-heroImage: 
 heroAlt: "تحويل صفوف جدول بيانات إلى كائنات JSON والعودة مرة أخرى"
 author: "Mr Salih"
 generator: n8n

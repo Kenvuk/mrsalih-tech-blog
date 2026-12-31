@@ -4,7 +4,6 @@ description: "HEIF مع HEVC يقلّص حجم الصورة إلى النصف، 
 pubDate: 2026-12-30
 category: Technology
 tags: ["HEIC", "JPEG", "iPhone", "Images", "Tools"]
-heroImage: 
 heroAlt: ""
 author: "Mr Salih"
 generator: n8n

@@ -4,7 +4,6 @@ description: "HEIF с HEVC намалява размера на снимките
 pubDate: 2026-12-30
 category: Technology
 tags: ["HEIC", "JPEG", "iPhone", "Images", "Tools"]
-heroImage: 
 heroAlt: "Снимка от iPhone във формат HEIC, конвертирана в JPG с пълна резолюция"
 author: "Mr Salih"
 generator: n8n

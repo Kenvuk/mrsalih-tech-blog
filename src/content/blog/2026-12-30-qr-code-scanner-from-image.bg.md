@@ -4,7 +4,6 @@ description: "QR кодът не е просто картинка на линк:
 pubDate: 2026-12-30
 category: Technology
 tags: ["QR Code", "Encoding", "Privacy", "Tools"]
-heroImage: 
 heroAlt: ""
 author: "Mr Salih"
 generator: n8n

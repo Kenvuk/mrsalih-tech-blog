@@ -4,7 +4,6 @@ description: "Un ZIP, c'est un petit catalogue plus des données compressées, e
 pubDate: 2026-12-30
 category: Technology
 tags: ["ZIP", "Compression", "Files", "Tools"]
-heroImage: 
 heroAlt: ""
 author: "Mr Salih"
 generator: n8n

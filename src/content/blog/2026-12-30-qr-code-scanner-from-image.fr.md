@@ -4,7 +4,6 @@ description: "Un QR code n'est pas qu'une image de lien : motifs de repérage, c
 pubDate: 2026-12-30
 category: Technology
 tags: ["QR Code", "Encoding", "Privacy", "Tools"]
-heroImage: 
 heroAlt: ""
 author: "Mr Salih"
 generator: n8n

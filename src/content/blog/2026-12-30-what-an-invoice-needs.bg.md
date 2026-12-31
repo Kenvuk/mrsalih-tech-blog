@@ -4,7 +4,6 @@ description: "Име и адрес на двете страни, уникале�
 pubDate: 2026-12-30
 category: Business
 tags: ["Invoice", "Freelance", "PDF", "Tools"]
-heroImage: 
 heroAlt: "Фактура с позиции, данък и обща сума, готова за експорт като PDF без воден знак"
 author: "Mr Salih"
 generator: n8n

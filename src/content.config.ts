@@ -22,39 +22,41 @@ const blog = defineCollection({
   }),
   schema: z.object({
     title: z.string().max(120),
-    description: z.string().max(200),
+    description: z.string().max(200).nullish().transform((v) => v ?? ''),
     // ISO date of publication. Drives ordering and the sitemap.
     pubDate: z.coerce.date(),
     // Set for scheduled/automated drafts; unset for published articles.
-    updatedDate: z.coerce.date().optional(),
+    updatedDate: z.coerce.date().nullish().transform((v) => v ?? undefined),
     draft: z.boolean().default(false),
-    category: z.string().default('Technology'),
-    tags: z.array(z.string()).default([]),
+    category: z.string().nullish().transform((v) => v ?? 'Technology'),
+    tags: z.array(z.string()).nullish().transform((v) => v ?? []),
     // Path under /public, or an absolute URL.
-    heroImage: z.string().optional(),
-    heroAlt: z.string().optional(),
+    heroImage: z.string().nullish().transform((v) => (v ? v : undefined)),
+    heroAlt: z.string().nullish().transform((v) => (v ? v : undefined)),
     // Who produced it. Lets a human see at a glance which posts are
     // machine-generated and need review.
-    author: z.string().default('Mr Salih'),
-    generator: z.enum(['human', 'n8n']).default('human'),
+    author: z.string().nullish().transform((v) => v ?? 'Mr Salih'),
+    generator: z.enum(['human', 'n8n']).nullish().transform((v) => v ?? 'human'),
     // Sources are mandatory for automated articles: a publication that
     // cannot cite is not a publication.
     sources: z
       .array(z.object({ title: z.string(), url: z.string().url() }))
-      .default([]),
+      .nullish()
+      .transform((v) => v ?? []),
     // Prevents the same topic being regenerated forever.
-    topicKey: z.string().optional(),
+    topicKey: z.string().nullish().transform((v) => v ?? undefined),
     // Language of this file ('en' for the source article) and the shared key
     // that ties a translation to its original (defaults to the file name).
-    lang: z.string().default('en'),
-    translationKey: z.string().optional(),
+    lang: z.string().nullish().transform((v) => v ?? 'en'),
+    translationKey: z.string().nullish().transform((v) => v ?? undefined),
     // Structured extras (all optional) — summary box, FAQ accordion + FAQPage
     // structured data for answer engines, and disclosed affiliate links.
-    tldr: z.array(z.string()).default([]),
-    faq: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
+    tldr: z.array(z.string()).nullish().transform((v) => v ?? []),
+    faq: z.array(z.object({ q: z.string(), a: z.string() })).nullish().transform((v) => v ?? []),
     affiliate: z
       .array(z.object({ label: z.string(), url: z.string().url(), note: z.string().optional() }))
-      .default([]),
+      .nullish()
+      .transform((v) => v ?? []),
   }),
 });
 

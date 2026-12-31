@@ -4,7 +4,6 @@ description: "PDFはピクセルではなく描画命令を保存します。ペ
 pubDate: 2026-12-30
 category: Web
 tags: ["PDF", "Images", "DPI", "Tools"]
-heroImage: 
 heroAlt: "PDFページを画像に変換するときのDPIと解像度の関係を示す図"
 author: "Mr Salih"
 generator: n8n

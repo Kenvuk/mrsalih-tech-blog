@@ -4,7 +4,6 @@ description: "現代のブラウザはどれも話せます。SpeechSynthesis �
 pubDate: 2026-12-30
 category: Technology
 tags: ["Text to Speech", "Web Speech", "Accessibility", "Tools"]
-heroImage: 
 heroAlt: "ブラウザの音声合成機能と、端末にインストールされた音声の仕組みを表したイメージ"
 author: "Mr Salih"
 generator: n8n

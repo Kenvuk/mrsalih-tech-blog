@@ -4,7 +4,6 @@ description: "Ce que fait un outil de diff avec deux versions d'un texte, pourqu
 pubDate: 2026-12-30
 category: Web
 tags: ["Text Diff", "Editing", "Developer Tools", "Privacy"]
-heroImage: 
 heroAlt: "Comparaison de deux versions d'un texte ligne par ligne, avec lignes ajoutées en vert et supprimées en rouge"
 author: "Mr Salih"
 generator: n8n

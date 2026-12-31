@@ -4,7 +4,6 @@ description: "Virgules dans les noms, points-virgules d'Excel français, retours
 pubDate: 2026-12-30
 category: Web
 tags: ["CSV", "JSON", "Data", "Developer Tools"]
-heroImage: 
 heroAlt: ""
 author: "Mr Salih"
 generator: n8n

@@ -4,7 +4,6 @@ description: "كل متصفح حديث يستطيع النطق. ما هي Speech
 pubDate: 2026-12-30
 category: Technology
 tags: ["Text to Speech", "Web Speech", "Accessibility", "Tools"]
-heroImage: 
 heroAlt: "متصفح حديث يعرض قائمة أصوات محلية وسحابية لتحويل النص إلى كلام"
 author: "Mr Salih"
 generator: n8n

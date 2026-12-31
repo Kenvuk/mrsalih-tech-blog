@@ -4,7 +4,6 @@ description: "双方の名称と住所、固有の番号、日付、数量と単
 pubDate: 2026-12-30
 category: Business
 tags: ["Invoice", "Freelance", "PDF", "Tools"]
-heroImage: 
 heroAlt: "請求書に必要な項目と、ブラウザだけで透かしなしのPDFを作る方法"
 author: "Mr Salih"
 generator: n8n

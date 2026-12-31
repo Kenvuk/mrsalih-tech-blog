@@ -4,7 +4,6 @@ description: "Nom et adresse des deux parties, numéro unique, dates, lignes dé
 pubDate: 2026-12-30
 category: Business
 tags: ["Invoice", "Freelance", "PDF", "Tools"]
-heroImage: 
 heroAlt: "Facture en règle : mentions obligatoires, calcul des totaux et export PDF sans compte"
 author: "Mr Salih"
 generator: n8n

@@ -4,7 +4,6 @@ description: "ZIPは小さな目録と圧縮データの集まりで、1989年�
 pubDate: 2026-12-30
 category: Technology
 tags: ["ZIP", "Compression", "Files", "Tools"]
-heroImage: 
 heroAlt: "ZIPファイルの構造と圧縮の仕組みを表した図"
 author: "Mr Salih"
 generator: n8n

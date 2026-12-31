@@ -4,7 +4,6 @@ description: "HEIF с HEVC вдвое уменьшает размер фото, 
 pubDate: 2026-12-30
 category: Technology
 tags: ["HEIC", "JPEG", "iPhone", "Images", "Tools"]
-heroImage: 
 heroAlt: ""
 author: "Mr Salih"
 generator: n8n

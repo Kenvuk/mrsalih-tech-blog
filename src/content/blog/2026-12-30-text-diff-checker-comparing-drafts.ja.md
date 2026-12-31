@@ -4,7 +4,6 @@ description: "差分ツールがテキストの2つの版に対して何をす�
 pubDate: 2026-12-30
 category: Web
 tags: ["Text Diff", "Editing", "Developer Tools", "Privacy"]
-heroImage: 
 heroAlt: "2つのテキスト版を行単位で比較し、追加・削除・変更なしを色分けして表示する差分ツールの画面"
 author: "Mr Salih"
 generator: n8n

@@ -4,7 +4,6 @@ description: "Tous les navigateurs modernes savent parler. Ce qu'est vraiment Sp
 pubDate: 2026-12-30
 category: Technology
 tags: ["Text to Speech", "Web Speech", "Accessibility", "Tools"]
-heroImage: 
 heroAlt: "Synthèse vocale dans le navigateur : ce que la Web Speech API sait faire et ne sait pas faire"
 author: "Mr Salih"
 generator: n8n

@@ -4,7 +4,6 @@ description: "Comas dentro de nombres, puntos y coma del Excel francés, saltos 
 pubDate: 2026-12-30
 category: Web
 tags: ["CSV", "JSON", "Data", "Developer Tools"]
-heroImage: 
 heroAlt: ""
 author: "Mr Salih"
 generator: n8n

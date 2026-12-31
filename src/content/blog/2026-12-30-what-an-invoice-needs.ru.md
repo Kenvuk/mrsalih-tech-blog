@@ -4,7 +4,6 @@ description: "Название и адрес обеих сторон, уника
 pubDate: 2026-12-30
 category: Business
 tags: ["Invoice", "Freelance", "PDF", "Tools"]
-heroImage: 
 heroAlt: "Счёт с позициями, налогом и итогом, сохранённый в PDF без регистрации"
 author: "Mr Salih"
 generator: n8n

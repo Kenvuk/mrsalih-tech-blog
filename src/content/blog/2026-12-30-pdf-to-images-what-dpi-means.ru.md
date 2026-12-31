@@ -4,7 +4,6 @@ description: "PDF хранит инструкции, а не пиксели. П�
 pubDate: 2026-12-30
 category: Web
 tags: ["PDF", "Images", "DPI", "Tools"]
-heroImage: 
 heroAlt: ""
 author: "Mr Salih"
 generator: n8n

@@ -4,7 +4,6 @@ description: "Un código QR no es solo la foto de un enlace: patrones localizado
 pubDate: 2026-12-30
 category: Technology
 tags: ["QR Code", "Encoding", "Privacy", "Tools"]
-heroImage: 
 heroAlt: ""
 author: "Mr Salih"
 generator: n8n

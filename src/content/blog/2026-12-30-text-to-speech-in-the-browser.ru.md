@@ -4,7 +4,6 @@ description: "Каждый современный браузер умеет го
 pubDate: 2026-12-30
 category: Technology
 tags: ["Text to Speech", "Web Speech", "Accessibility", "Tools"]
-heroImage: 
 heroAlt: "Синтез речи в браузере через Web Speech API: локальные и облачные голоса"
 author: "Mr Salih"
 generator: n8n

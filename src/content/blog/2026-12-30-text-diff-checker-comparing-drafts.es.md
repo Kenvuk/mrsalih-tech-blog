@@ -4,7 +4,6 @@ description: "Qué hace una herramienta de diff con dos versiones de un texto, p
 pubDate: 2026-12-30
 category: Web
 tags: ["Text Diff", "Editing", "Developer Tools", "Privacy"]
-heroImage: 
 heroAlt: ""
 author: "Mr Salih"
 generator: n8n

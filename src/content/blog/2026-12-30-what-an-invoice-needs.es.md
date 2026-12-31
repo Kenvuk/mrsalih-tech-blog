@@ -4,7 +4,6 @@ description: "Nombre y dirección de ambas partes, número único, fechas, líne
 pubDate: 2026-12-30
 category: Business
 tags: ["Invoice", "Freelance", "PDF", "Tools"]
-heroImage: 
 heroAlt: "Factura en PDF generada desde el navegador sin registro ni marca de agua"
 author: "Mr Salih"
 generator: n8n

@@ -4,7 +4,6 @@ description: "QR-код это не просто картинка со ссыл�
 pubDate: 2026-12-30
 category: Technology
 tags: ["QR Code", "Encoding", "Privacy", "Tools"]
-heroImage: 
 heroAlt: "Схема QR-кода с тремя поисковыми квадратами и сеткой модулей"
 author: "Mr Salih"
 generator: n8n

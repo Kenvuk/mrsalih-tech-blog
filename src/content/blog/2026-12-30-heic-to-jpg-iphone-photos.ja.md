@@ -4,7 +4,6 @@ description: "HEVCを使うHEIFは写真のサイズを半分にしますが、�
 pubDate: 2026-12-30
 category: Technology
 tags: ["HEIC", "JPEG", "iPhone", "Images", "Tools"]
-heroImage: 
 heroAlt: "iPhoneの写真がHEIC形式で保存される理由とJPGへの変換についての解説"
 author: "Mr Salih"
 generator: n8n

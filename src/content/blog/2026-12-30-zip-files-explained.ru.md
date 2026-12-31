@@ -4,7 +4,6 @@ description: "ZIP это крошечный каталог плюс сжатые
 pubDate: 2026-12-30
 category: Technology
 tags: ["ZIP", "Compression", "Files", "Tools"]
-heroImage: 
 heroAlt: ""
 author: "Mr Salih"
 generator: n8n

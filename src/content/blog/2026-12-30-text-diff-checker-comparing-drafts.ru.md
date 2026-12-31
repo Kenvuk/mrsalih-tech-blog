@@ -4,7 +4,6 @@ description: "Что инструмент diff делает с двумя вер
 pubDate: 2026-12-30
 category: Web
 tags: ["Text Diff", "Editing", "Developer Tools", "Privacy"]
-heroImage: 
 heroAlt: "Сравнение двух версий текста: неизменённые строки серые, добавленные зелёные, удалённые красные"
 author: "Mr Salih"
 generator: n8n

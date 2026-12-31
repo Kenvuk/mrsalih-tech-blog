@@ -4,7 +4,6 @@ description: "Запятые в именах, точки с запятой из 
 pubDate: 2026-12-30
 category: Web
 tags: ["CSV", "JSON", "Data", "Developer Tools"]
-heroImage: 
 heroAlt: ""
 author: "Mr Salih"
 generator: n8n

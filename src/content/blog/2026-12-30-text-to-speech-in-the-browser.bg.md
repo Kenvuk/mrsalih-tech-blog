@@ -4,7 +4,6 @@ description: "Всеки съвременен браузър може да го�
 pubDate: 2026-12-30
 category: Technology
 tags: ["Text to Speech", "Web Speech", "Accessibility", "Tools"]
-heroImage: 
 heroAlt: ""
 author: "Mr Salih"
 generator: n8n

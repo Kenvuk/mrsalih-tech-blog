@@ -4,7 +4,6 @@ description: "اسم الطرفين وعنوانهما، ورقم فريد، و�
 pubDate: 2026-12-30
 category: Business
 tags: ["Invoice", "Freelance", "PDF", "Tools"]
-heroImage: 
 heroAlt: "فاتورة منظمة على شاشة حاسوب بجانب آلة حاسبة"
 author: "Mr Salih"
 generator: n8n

@@ -4,7 +4,6 @@ description: "ملف PDF يخزّن تعليمات لا بكسلات. تحويل
 pubDate: 2026-12-30
 category: Web
 tags: ["PDF", "Images", "DPI", "Tools"]
-heroImage: 
 heroAlt: ""
 author: "Mr Salih"
 generator: n8n

@@ -4,7 +4,6 @@ description: "Какво прави инструментът за diff с две
 pubDate: 2026-12-30
 category: Web
 tags: ["Text Diff", "Editing", "Developer Tools", "Privacy"]
-heroImage: 
 heroAlt: "Сравнение на две версии на текст с отбелязани добавени и премахнати редове"
 author: "Mr Salih"
 generator: n8n
