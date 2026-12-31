@@ -1,0 +1,57 @@
+---
+import Base from '../../layouts/Base.astro';
+const howLd = {
+  '@context': 'https://schema.org', '@type': 'HowTo',
+  name: 'How to compress an image to 200 KB without uploading',
+  step: [
+    { '@type': 'HowToStep', name: 'Open the Image Compressor', text: 'Go to /tools/image-compressor/.' },
+    { '@type': 'HowToStep', name: 'Drop the photo', text: 'Drag the image into the box or pick it from your device.' },
+    { '@type': 'HowToStep', name: 'Set 200 KB', text: 'Choose Target file size and type 200.' },
+    { '@type': 'HowToStep', name: 'Download', text: 'Save the compressed file; the size is checked against the limit before download.' },
+  ],
+};
+---
+<Base title="How to compress an image to 200 KB without uploading" description="Hit an exact upload limit (200 KB, 100 KB, 500 KB) on a JPG or PNG in your browser: steps, which format to pick, and why the file never leaves your device.">
+  <script type="application/ld+json" set:html={JSON.stringify(howLd)} />
+  <div class="wrap doc">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/guides/">Guides</a><span aria-hidden="true">/</span><span>Compress to 200 KB</span></nav>
+    <h1>How to compress an image to 200 KB without uploading</h1>
+    <p class="lede">Job portals, passport forms and university applications love a hard limit like “max 200 KB”. Here is the quickest way to hit it exactly — on your own device.</p>
+
+    <h2>Steps</h2>
+    <ol>
+      <li><strong>Open the <a href="/tools/image-compressor/">Image Compressor</a></strong> — it runs entirely in the tab, no account.</li>
+      <li><strong>Drop the photo</strong> onto the box (or click to choose). Several photos can go in at once.</li>
+      <li><strong>Pick “Target file size” and type 200</strong> (or 100, 500 — whatever the form says). Optionally cap the width, often 1024 px is plenty for a portrait photo.</li>
+      <li><strong>Download</strong>. The tool tries quality settings inside your browser until the encoded file fits the limit, and shows the final size next to the download button.</li>
+    </ol>
+
+    <h2>Which format should you choose?</h2>
+    <p>
+      WebP is the smallest at the same quality, but some portals only accept JPG. Choose <strong>JPEG</strong> when the
+      form says “jpg only”, <strong>PNG</strong> only when the picture needs transparency or is line art (PNG ignores
+      quality — it shrinks by reducing dimensions).
+    </p>
+
+    <h2>If 200 KB is still impossible</h2>
+    <p>
+      Very large dimensions are the usual reason: a 6000 px phone photo needs aggressive quality to fit 200 KB. Reduce
+      the width first with the <a href="/tools/image-resizer/">Image Resizer</a> (e.g. 1600 px), then compress.
+      Need a specific paper size like 3.5 × 4.5 cm passport? The resizer has a preset at 300 DPI —
+      then compress the result.
+    </p>
+
+    <h2>Privacy: the photo stays local</h2>
+    <p>
+      Your photo is decoded and re-encoded by your browser’s canvas engine; it never travels to a server. ID photos,
+      family pictures and anything personal are safe to compress here — see
+      <a href="/how-it-works/">how this site works</a>.
+    </p>
+
+    <nav class="tool-links" aria-label="Related">
+      <a href="/tools/image-compressor/">Image Compressor</a>
+      <a href="/tools/image-resizer/">Image Resizer</a>
+      <a href="/tools/images/">All image tools</a>
+    </nav>
+  </div>
+</Base>

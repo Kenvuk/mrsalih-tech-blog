@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="How this site works" description="mrsalih.top runs every tool in your browser: no file uploads, no account, no advertising cookies. Here is how that works and who runs the site.">
+  <div class="wrap doc">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>How this site works</span></nav>
+    <h1>How this site works</h1>
+    <p class="lede">Short version: the tools run inside your browser tab, your files never travel to a server, and you never need an account.</p>
+
+    <h2>Tools run locally in your browser</h2>
+    <p>
+      Every tool on <a href="/tools/">/tools/</a> is a normal web page with a piece of JavaScript that does the work on your
+      own device: images are re-encoded on a canvas, PDFs are written with pdf-lib or read with pdf.js, ZIP files are
+      compressed with fflate, HEIC photos are decoded by a WebAssembly build of libheif, QR codes are read with jsQR.
+      The page is served as static files from Cloudflare's edge; after it loads, the tool keeps working even without
+      a network connection.
+    </p>
+    <h2>Files are not uploaded</h2>
+    <p>
+      There is no upload endpoint and no storage bucket behind this site. When a tool shows a result, that result was
+      produced from bytes already on your disk and lives only in the memory of your tab until you close it. Nothing you
+      open, paste or type into a tool is transmitted anywhere by the page.
+    </p>
+    <h2>No account required</h2>
+    <p>
+      There is no sign-up, no login, no newsletter gate and no paywall. A few tools remember a setting between
+      visits (for example the invoice draft or the last name you typed) in your browser's localStorage only —
+      clearing site data removes them.
+    </p>
+    <h2>What the site does collect</h2>
+    <p>
+      Nothing that identifies you. Cloudflare Web Analytics records cookieless, aggregated page views (which pages,
+      roughly which country, referring site) at the edge so no cross-site profile can be built; details are in the
+      <a href="/privacy/">Privacy notice</a>. There are no advertising cookies, no ad networks, and no third-party
+      trackers embedded in pages.
+    </p>
+    <h2>Who runs it</h2>
+    <p>
+      mrsalih.top is an independent publication and toolset written and maintained by Mr Salih
+      (<a href="/contact/">salihhowto@gmail.com</a>). Articles cover AI, psychology, technology and open source;
+      the tools are free because they cost almost nothing to serve as static files.
+    </p>
+    <h2>Found a problem?</h2>
+    <p>
+      Use the <a href="/contact/?type=bug">contact form</a> (or the “Report a bug” link that sits at the bottom of every
+      tool page) and include the page name and the browser you use. Legal texts remain at
+      <a href="/terms/">Terms</a> and <a href="/privacy/">Privacy</a>.
+    </p>
+  </div>
+</Base>

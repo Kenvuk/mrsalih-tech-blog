@@ -23,8 +23,17 @@ const INITIAL = 6;
     <header class="page-head">
       <p class="tool-badge"><b></b> Runs in your browser · no upload · no account</p>
       <h1>Free tools</h1>
-      <p>Twenty-six small utilities for the annoying bits of everyday work: photos, PDFs, icons, QR codes, passwords, JSON, text, spreadsheets, QR codes, photos, speech and invoices. Pick a category or open a tool — each one works entirely on your device, nothing is uploaded, no account.</p>
+      <p>Twenty-six small utilities for the annoying bits of everyday work: photos, PDFs, icons, QR codes, passwords, JSON, text, spreadsheets, speech and invoices. Pick a category or open a tool — each one works entirely on your device, nothing is uploaded, no account.</p>
     </header>
+
+    <nav class="cat-links" aria-label="Browse tools by category">
+      {TOOL_CATS.filter((c) => c.id !== 'all').map((c) => (
+        <a href={`/tools/${c.id}/`}>{c.label}</a>
+      ))}
+      <a href="/guides/">Guides</a>
+    </nav>
+
+    <h2 class="sr-only">All {TOOLS.length} tools</h2>
 
     <div class="hub-bar">
       <div class="hub-cats" role="tablist" aria-label="Tool categories">

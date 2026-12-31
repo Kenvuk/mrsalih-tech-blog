@@ -1,13 +1,54 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-
-<Base title="Contact" description="How to reach mrsalih.top with tips, corrections or questions.">
+<Base title="Contact — report a bug, request a tool" description="Contact mrsalih.top: report a bug in a tool, request a new tool, send a correction or a tip. Email salihhowto@gmail.com — the form below prepares the message on your device.">
   <div class="wrap doc">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Contact</span></nav>
     <h1>Contact</h1>
-    <p class="lede">Corrections are taken seriously and answered quickly.</p>
+    <p class="lede">Report a bug, request a tool, send a correction. Email: <a href="mailto:salihhowto@gmail.com">salihhowto@gmail.com</a></p>
 
-    <h2>Email</h2>
+    <h2>Send a message</h2>
+    <p>
+      This form has no server: it builds the email and opens your mail app with everything filled in, so nothing you
+      type is sent to this site. No files are needed — and please don’t attach anything personal.
+    </p>
+    <form id="cf" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="cfType">What is it about?</label>
+          <select id="cfType" name="type">
+            <option value="general">General question</option>
+            <option value="bug">Bug report — something in a tool is broken</option>
+            <option value="request">Tool request — a tool you would like</option>
+            <option value="correction">Correction — an article is wrong</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cfTool">Tool or page (optional)</label>
+          <input type="text" id="cfTool" name="tool" placeholder="e.g. heic-to-jpg" autocomplete="off" />
+        </div>
+        <div class="field full">
+          <label for="cfMsg">Message</label>
+          <textarea id="cfMsg" name="message" required placeholder="What happened, what you expected, and the browser you use…"></textarea>
+        </div>
+      </div>
+      <div class="hp" aria-hidden="true">
+        <label for="cfSite">Leave this field empty</label>
+        <input type="text" id="cfSite" name="website" tabindex="-1" autocomplete="off" />
+      </div>
+      <div class="actions">
+        <button class="btn" type="submit" id="cfSend">Prepare email</button>
+        <button class="btn btn-ghost" type="button" id="cfCopy">Copy message text</button>
+        <span class="row-meta" id="cfMeta"></span>
+      </div>
+      <p class="form-status" id="cfStatus" role="status" aria-live="polite"></p>
+      <div class="form-fallback" id="cfFallback" hidden>
+        <label for="cfText" style="font-family:var(--font-display);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)">If your mail app did not open, copy this text and email it to salihhowto@gmail.com</label>
+        <textarea id="cfText" readonly></textarea>
+      </div>
+    </form>
+
+    <h2>Email directly</h2>
     <p><a href="mailto:salihhowto@gmail.com">salihhowto@gmail.com</a></p>
 
     <h2>Corrections</h2>
@@ -19,10 +60,67 @@ import Base from '../layouts/Base.astro';
     <h2>Tips</h2>
     <p>
       Send a link, not an attachment. Anything sent on background is treated as
-      background unless you say otherwise.
+      background unless you say so.
     </p>
 
     <h2>Response time</h2>
     <p>Usually within two working days. Automated outreach is ignored.</p>
   </div>
 </Base>
+
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const form = $('cf') as HTMLFormElement;
+  const status = $('cfStatus');
+  const params = new URLSearchParams(location.search);
+  const typeSel = $('cfType') as HTMLSelectElement;
+  const toolInp = $('cfTool') as HTMLInputElement;
+  const msgEl = $('cfMsg') as HTMLTextAreaElement;
+  const fallback = $('cfFallback');
+  const textBox = $('cfText') as HTMLTextAreaElement;
+  const EMAIL = 'salihhowto@gmail.com';
+  const openedAt = Date.now();
+  // prefill from ?type=bug&tool=slug or ?page=/tools/...
+  const t = params.get('type');
+  if (t && ['general', 'bug', 'request', 'correction'].includes(t)) typeSel.value = t;
+  const tool = params.get('tool') || params.get('page') || '';
+  if (tool) toolInp.value = tool.slice(0, 80);
+
+  function subjectFor(): string {
+    const labels: Record<string, string> = { general: 'Question', bug: 'Bug report', request: 'Tool request', correction: 'Correction' };
+    const label = labels[typeSel.value] || 'Message';
+    return `[mrsalih] ${label}${toolInp.value ? ' — ' + toolInp.value : ''}`;
+  }
+  function bodyFor(): string {
+    const lines = [msgEl.value.trim(), '', '---', `Type: ${typeSel.value}`];
+    if (toolInp.value.trim()) lines.push(`Tool/page: ${toolInp.value.trim()}`);
+    lines.push(`Sent from: ${location.href}`);
+    return lines.join('\n');
+  }
+  function fail(msg: string): void {
+    status.className = 'form-status bad';
+    status.textContent = msg;
+  }
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    // spam traps: hidden honeypot filled OR submitted impossibly fast
+    if (($('cfSite') as HTMLInputElement).value.trim() !== '') { return; }
+    if (Date.now() - openedAt < 1200) { fail('Please wait a moment and try again.'); return; }
+    const msg = msgEl.value.trim();
+    if (msg.length < 5) { fail('Please write a short message first (at least 5 characters).'); msgEl.focus(); return; }
+    if (msg.length > 4000) { fail('That message is very long — please keep it under 4,000 characters.'); return; }
+    const subject = subjectFor();
+    const body = bodyFor();
+    textBox.value = `To: ${EMAIL}\nSubject: ${subject}\n\n${body}`;
+    fallback.hidden = false;
+    status.className = 'form-status ok';
+    status.textContent = 'Opening your email app with the message ready — press Send there. If nothing opened, copy the text below and send it to ' + EMAIL + '.';
+    try { (window as any).__mrsTrack?.('contact_prepare', { type: typeSel.value, tool: toolInp.value }); } catch (err) { /* ignore */ }
+    location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  });
+  $('cfCopy').addEventListener('click', async () => {
+    const text = textBox.value || `To: ${EMAIL}\nSubject: ${subjectFor()}\n\n${bodyFor()}`;
+    try { await navigator.clipboard.writeText(text); $('cfMeta').textContent = 'Copied — paste it into an email to ' + EMAIL; }
+    catch { fallback.hidden = false; textBox.value = text; fail('Clipboard blocked — the text is selected below, copy it manually.'); textBox.focus(); textBox.select(); }
+  });
+</script>

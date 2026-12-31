@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+const guides = [
+  { href: '/guides/compress-image-to-200kb/', title: 'How to compress an image to 200 KB without uploading', text: 'The exact target most forms ask for, and how to hit it in one pass.' },
+  { href: '/guides/convert-heic-to-jpg/', title: 'How to turn iPhone HEIC photos into JPG', text: 'Why HEIC breaks uploads and older apps, and how to convert locally in a few clicks.' },
+  { href: '/guides/qr-code-from-screenshot/', title: 'How to read a QR code from a screenshot', text: 'Paste the image, read the link before opening it — no camera involved.' },
+];
+---
+<Base title="Guides: short how-tos for the tools" description="Short practical guides for using the browser tools on mrsalih.top: compress an image to an exact size, convert iPhone HEIC photos to JPG, read a QR code from a screenshot.">
+  <div class="wrap doc">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Guides</span></nav>
+    <h1>Guides</h1>
+    <p class="lede">Short, practical how-tos for the tools — each one finishes at a tool that runs entirely in your browser.</p>
+    <div class="guide-list">
+      {guides.map((x) => (
+        <div class="guide-card">
+          <h3><a href={x.href}>{x.title}</a></h3>
+          <p>{x.text}</p>
+          <a class="go" href={x.href}>Read guide →</a>
+        </div>
+      ))}
+    </div>
+    <nav class="tool-links" aria-label="Tools">
+      <a href="/tools/">All tools</a>
+      <a href="/tools/images/">Image tools</a>
+      <a href="/tools/web/">Web tools</a>
+    </nav>
+  </div>
+</Base>

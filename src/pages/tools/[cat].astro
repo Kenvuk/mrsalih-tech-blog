@@ -1,0 +1,81 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolIcon from '../../components/ToolIcon.astro';
+import { TOOLS, TOOL_CATS } from '../../lib/toolsCatalog';
+
+const LEDES: Record<string, string> = {
+  images: 'Compress, convert, resize and clean photos — HEIC, JPG, PNG and WebP — plus colour extraction and PDF image export. Every file is processed on your device.',
+  docs: 'PDF tools that never upload: merge and split documents, build a PDF from photos, and render PDF pages to JPG or PNG.',
+  text: 'Text helpers: count words, switch case, compare two versions line by line, add or remove Arabic tashkeel, generate fancy text and names, read text aloud.',
+  web: 'Developer and web utilities: format and validate JSON, encode Base64, convert CSV to JSON, scan QR codes, zip files and generate favicons.',
+  everyday: 'Small useful calculations and generators: passwords, exact age, QR codes and a print-ready invoice generator.',
+};
+const GUIDES: Record<string, { href: string; title: string; text: string }[]> = {
+  images: [
+    { href: '/guides/compress-image-to-200kb/', title: 'How to compress an image to 200 KB without uploading', text: 'Step-by-step for the exact-KB target the form asks for.' },
+    { href: '/guides/convert-heic-to-jpg/', title: 'How to turn iPhone HEIC photos into JPG', text: 'Why the format breaks elsewhere and how to convert it locally.' },
+  ],
+  docs: [
+    { href: '/blog/2026-12-30-pdf-to-images-what-dpi-means/', title: 'PDF pages as images: what DPI really means', text: 'When to pick 72, 150 or 300 DPI and JPG versus PNG.' },
+  ],
+  web: [
+    { href: '/guides/qr-code-from-screenshot/', title: 'How to read a QR code from a screenshot', text: 'Paste an image and get the link — without a camera.' },
+  ],
+};
+export function getStaticPaths() {
+  return TOOL_CATS.filter((c) => c.id !== 'all').map((c) => ({ params: { cat: c.id }, props: { id: c.id, label: c.label } }));
+}
+const { id, label } = Astro.props;
+const list = TOOLS.filter((t) => t.cat === id);
+const guides = GUIDES[id] ?? [];
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: `${label} — mrsalih.top`,
+  url: `https://mrsalih.top/tools/${id}/`,
+  hasPart: list.map((t) => ({ '@type': 'SoftwareApplication', name: t.name, url: 'https://mrsalih.top' + t.href, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any modern browser' })),
+};
+---
+<Base title={`${label} — free browser tools`} description={`${label} on mrsalih.top: ${list.map((t) => t.name).join(', ')}. All run in your browser — no uploads, no account.`}>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <div class="wrap tool-page">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a><span aria-hidden="true">/</span><a href="/tools/">Tools</a><span aria-hidden="true">/</span><span>{label}</span>
+    </nav>
+    <header class="page-head">
+      <p class="tool-badge"><b></b> {list.length} tool{list.length === 1 ? '' : 's'} · runs in your browser · no upload</p>
+      <h1>{label}</h1>
+      <p>{LEDES[id] ?? ''}</p>
+    </header>
+    <div class="tool-tiles hub-grid">
+      {list.map((t) => (
+        <a class="tile tool-tile" href={t.href}>
+          <span class="tile-k">{label}</span>
+          <h3>{t.name}</h3>
+          <p>{t.blurb}</p>
+          <span class="go">Open tool →</span>
+        </a>
+      ))}
+    </div>
+    {guides.length > 0 && (
+      <section class="doc">
+        <h2>Guides for these tools</h2>
+        <div class="guide-list">
+          {guides.map((g) => (
+            <div class="guide-card">
+              <h3><a href={g.href}>{g.title}</a></h3>
+              <p>{g.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+    <div class="doc">
+      <nav class="tool-links" aria-label="More">
+        <a href="/tools/">All {TOOLS.length} tools</a>
+        <a href="/blog/">Latest articles</a>
+        <a href="/how-it-works/">How this site works</a>
+      </nav>
+    </div>
+  </div>
+</Base>

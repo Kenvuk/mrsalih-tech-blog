@@ -3,6 +3,7 @@ import '../styles/site.css';
 import { getCollection } from 'astro:content';
 import { tOf, isRtl, LOCALES, langOf, baseId, type Lang } from '../i18n/ui';
 import type { Alt } from '../lib/posts';
+import { SITE } from '../config/site';
 
 export interface Props {
   title: string;
@@ -90,6 +91,9 @@ for (const p of parts) {
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="robots" content="index, follow, max-image-preview:large" />
+    {SITE.googleSiteVerification && <meta name="google-site-verification" content={SITE.googleSiteVerification} />}
+    {SITE.bingSiteVerification && <meta name="msvalidate.01" content={SITE.bingSiteVerification} />}
+    {SITE.analyticsScript && <script defer src={SITE.analyticsScript} data-website-id={SITE.analyticsSiteId || undefined}></script>}
 
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content="mrsalih.top" />
@@ -173,6 +177,19 @@ for (const p of parts) {
       )}
     </header>
 
+    <div class="trust-bar" role="note" aria-label="About this site">
+      <div class="wrap trust-inner">
+        <span class="trust-msg"><b>Runs in your browser</b><span class="trust-dot" aria-hidden="true">•</span>No file uploads<span class="trust-dot" aria-hidden="true">•</span>No account required</span>
+        <nav class="trust-links" aria-label="Site information">
+          <a href="/how-it-works/">How it works</a>
+          <a href="/about/">About</a>
+          <a href="/privacy/">Privacy</a>
+          <a href="/terms/">Terms</a>
+          <a href="/contact/">Contact</a>
+        </nav>
+      </div>
+    </div>
+
     <main id="main">
       <slot />
     </main>
@@ -201,11 +218,13 @@ for (const p of parts) {
               <a href="/categories/">{t.categories}</a>
               <a href="/play/">{t.play}</a>
               <a href="/tools/">{t.tools}</a>
+              <a href="/guides/">Guides</a>
               <a href="/tags/">Tags</a>
               <a href="/rss.xml">RSS</a>
             </div>
             <div class="foot-col">
               <h3>Legal</h3>
+              <a href="/how-it-works/">How it works</a>
               <a href="/contact/">Contact</a>
               <a href="/privacy/">Privacy</a>
               <a href="/terms/">Terms</a>
@@ -306,6 +325,29 @@ for (const p of parts) {
           hint.hidden = false;
           return;
         }
+      })();
+    </script>
+    <script is:inline>
+      // Privacy-safe client telemetry: keeps the last errors/events in localStorage and
+      // pushes to dataLayer / umami / plausible if such a tool is ever configured.
+      // No file contents, no identifiers, and nothing is sent to a server by this snippet.
+      (function () {
+        function store(key, item, max) {
+          try { var a = JSON.parse(localStorage.getItem(key) || '[]'); a.push(item); while (a.length > max) a.shift(); localStorage.setItem(key, JSON.stringify(a)); } catch (e) {}
+        }
+        window.addEventListener('error', function (e) { store('mrs_errors_v1', { m: String((e && e.message) || 'error').slice(0, 200), p: location.pathname, t: Date.now() }, 20); });
+        window.addEventListener('unhandledrejection', function (e) { store('mrs_errors_v1', { m: String((e && e.reason) || 'rejection').slice(0, 200), p: location.pathname, t: Date.now() }, 20); });
+        window.__mrsTrack = function (name, data) {
+          data = data || {};
+          try {
+            window.dataLayer = window.dataLayer || [];
+            window.dataLayer.push(Object.assign({ event: name }, data));
+            if (window.umami && typeof window.umami.track === 'function') window.umami.track(name, data);
+            if (typeof window.plausible === 'function') window.plausible(name, { props: data });
+            store('mrs_events_v1', { n: name, d: data, t: Date.now() }, 30);
+          } catch (e) {}
+        };
+        window.__mrsErrors = function () { try { return JSON.parse(localStorage.getItem('mrs_errors_v1') || '[]'); } catch (e) { return []; } };
       })();
     </script>
   </body>

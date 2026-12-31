@@ -30,6 +30,28 @@ const {
   homeLabel = 'Home', toolsLabel = 'Tools', faqTitle = 'Questions people ask', moreLabel = 'More tools', toolsHref,
 } = Astro.props;
 const meta = toolForPath(Astro.url.pathname);
+const CAT_META: Record<string, { label: string; href: string }> = {
+  images: { label: 'Image tools', href: '/tools/images/' },
+  docs: { label: 'PDF & document tools', href: '/tools/docs/' },
+  text: { label: 'Text & name tools', href: '/tools/text/' },
+  web: { label: 'Web & developer tools', href: '/tools/web/' },
+  everyday: { label: 'Everyday tools', href: '/tools/everyday/' },
+};
+const catInfo = meta ? CAT_META[meta.cat] ?? null : null;
+const isEnPage = lang === 'en';
+const toolSlug = meta?.slug ?? '';
+const PRIV: Record<string, string> = {
+  en: 'Processed locally in your browser; no upload. Nothing you open, paste or type here is sent to a server.',
+  ar: 'تتم المعالجة داخل متصفحك؛ لا يُرفع أي ملف. لا يُرسل أي شيء تكتبه أو تفتحه هنا إلى أي خادم.',
+  fr: 'Traitement local dans votre navigateur ; aucun envoi. Rien de ce que vous ouvrez ou saisissez ici n’est transmis à un serveur.',
+};
+const FB: Record<string, { q: string; bug: string; req: string }> = {
+  en: { q: 'Something wrong or missing?', bug: 'Report a bug', req: 'Request a tool' },
+  ar: { q: 'هل هناك خطأ أو نقص؟', bug: 'أبلغ عن خطأ', req: 'اطلب أداة' },
+  fr: { q: 'Un problème ou une idée ?', bug: 'Signaler un bug', req: 'Demander un outil' },
+};
+const privText = PRIV[lang] || PRIV.en;
+const fb = FB[lang] || FB.en;
 const L10N: Record<string, Record<string, string>> = {
   en: { how: 'How it works', feats: 'What it does' },
   ar: { how: 'كيف تستخدمها', feats: 'ما تفعله الأداة' },
@@ -86,6 +108,7 @@ const howLd = steps.length
   <div class="wrap tool-page">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a href={homeHref}>{homeLabel}</a><span aria-hidden="true">/</span><a href={toolsHrefResolved}>{toolsLabel}</a>
+      {catInfo && isEnPage && (<><span aria-hidden="true">/</span><a href={catInfo.href}>{catInfo.label}</a></>)}
       <span aria-hidden="true">/</span><span>{h1}</span>
     </nav>
 
@@ -105,6 +128,8 @@ const howLd = steps.length
         <p>{lede}</p>
       </header>
     )}
+
+    <p class="tool-privacy"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg> <span>{privText}</span></p>
 
     <slot />
 
@@ -154,8 +179,34 @@ const howLd = steps.length
       {others.length > 0 && (
         <nav class="tool-links" aria-label={moreLabel}>
           {others.map((o) => <a href={o.href}>{o.label}</a>)}
+          {catInfo && isEnPage && <a href={catInfo.href}>← {catInfo.label}</a>}
         </nav>
+      )}
+
+      {toolSlug && (
+        <div class="tool-feedback" data-slug={toolSlug}>
+          <span>{fb.q}</span>
+          <a href={`/contact/?type=bug&tool=${toolSlug}`}>{fb.bug}</a>
+          <a href={`/contact/?type=request&tool=${toolSlug}`}>{fb.req}</a>
+        </div>
       )}
     </div>
   </div>
+
+<script>
+  // First meaningful interaction with a tool = one "tool_used" event (no PII, no file contents).
+  (() => {
+    const app = document.getElementById('app') || document.querySelector('.tool-card');
+    if (!app) return;
+    const slug = location.pathname.replace(/^\/(ar|fr|ja|bg|ru|es)(?=\/tools\/)/, '').replace(/^\/tools\//, '').replace(/\/$/, '');
+    let fired = false;
+    const fire = () => {
+      if (fired) return;
+      fired = true;
+      const t = (window as any).__mrsTrack;
+      if (typeof t === 'function') t('tool_used', { tool: slug });
+    };
+    ['pointerdown', 'keydown', 'change', 'input'].forEach((ev) => app.addEventListener(ev, fire, { capture: true, passive: true }));
+  })();
+</script>
 </Base>

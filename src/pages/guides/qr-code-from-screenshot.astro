@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+const howLd = {
+  '@context': 'https://schema.org', '@type': 'HowTo',
+  name: 'How to read a QR code from a screenshot',
+  step: [
+    { '@type': 'HowToStep', name: 'Take or copy the image', text: 'Any screenshot, photo or saved picture of the QR code.' },
+    { '@type': 'HowToStep', name: 'Open the QR Code Scanner', text: 'Go to /tools/qr-scanner/.' },
+    { '@type': 'HowToStep', name: 'Paste or drop it', text: 'Press Ctrl+V / Cmd+V, or drop the file onto the box.' },
+    { '@type': 'HowToStep', name: 'Read before opening', text: 'The decoded text or URL is shown first; open the link only if you trust it.' },
+  ],
+};
+---
+<Base title="How to read a QR code from a screenshot on a computer" description="Decode a QR code from a screenshot or saved image in your browser: paste or drop the picture, read the link before opening it. No camera, no app, no upload.">
+  <script type="application/ld+json" set:html={JSON.stringify(howLd)} />
+  <div class="wrap doc">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/guides/">Guides</a><span aria-hidden="true">/</span><span>QR from a screenshot</span></nav>
+    <h1>How to read a QR code from a screenshot</h1>
+    <p class="lede">A QR code in a PDF, a chat screenshot or on your own monitor cannot be pointed at a phone camera. Paste the image here instead.</p>
+
+    <h2>Steps</h2>
+    <ol>
+      <li><strong>Copy the image</strong> — take a screenshot (PrtScn / Shift+Win+S / Cmd+Shift+4) or copy the picture itself.</li>
+      <li><strong>Open the <a href="/tools/qr-scanner/">QR Code Scanner</a></strong>.</li>
+      <li><strong>Press Ctrl+V</strong> (Cmd+V on Mac), or drop the file onto the box, or click to browse.</li>
+      <li><strong>Read the result.</strong> The decoded text or full URL appears under the preview, and an <em>Open link</em> button shows only next to the exact address that was encoded.</li>
+    </ol>
+
+    <h2>If it says “no QR code found”</h2>
+    <ul>
+      <li>Crop closer so the whole code plus a white margin is visible.</li>
+      <li>Sharpen or re-take slightly angled photos; screenshots of QR codes almost always decode.</li>
+      <li>Dark-mode screenshots are handled — the scanner also tries inverted (light-on-dark) codes.</li>
+    </ul>
+
+    <h2>Stay safe</h2>
+    <p>
+      A QR code is just text, usually a link. Check the domain before opening — stickers placed over real payment
+      codes are a known scam. The scanner never opens anything automatically.
+    </p>
+
+    <h2>Privacy</h2>
+    <p>
+      Decoding happens with jsQR inside your tab; the image is never uploaded and no camera permission is requested.
+      See <a href="/how-it-works/">how this site works</a>.
+    </p>
+
+    <nav class="tool-links" aria-label="Related">
+      <a href="/tools/qr-scanner/">QR Code Scanner</a>
+      <a href="/tools/qr-code-generator/">QR Code Generator</a>
+      <a href="/tools/web/">All web tools</a>
+    </nav>
+  </div>
+</Base>

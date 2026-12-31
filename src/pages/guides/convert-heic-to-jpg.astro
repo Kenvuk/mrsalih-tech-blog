@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+const howLd = {
+  '@context': 'https://schema.org', '@type': 'HowTo',
+  name: 'How to turn iPhone HEIC photos into JPG',
+  step: [
+    { '@type': 'HowToStep', name: 'Open HEIC to JPG', text: 'Go to /tools/heic-to-jpg/.' },
+    { '@type': 'HowToStep', name: 'Add the HEIC files', text: 'Drop one or several .heic photos, or pick them.' },
+    { '@type': 'HowToStep', name: 'Wait for conversion', text: 'Each photo is decoded on your device and shown with its new size.' },
+    { '@type': 'HowToStep', name: 'Download', text: 'Save the JPG; resolution is unchanged.' },
+  ],
+};
+---
+<Base title="How to turn iPhone HEIC photos into JPG — free and without uploading" description="Convert HEIC / HEIF photos from an iPhone to JPG right in your browser so they open on Windows, Android and any upload form. Steps, quality tips, no upload.">
+  <script type="application/ld+json" set:html={JSON.stringify(howLd)} />
+  <div class="wrap doc">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/guides/">Guides</a><span aria-hidden="true">/</span><span>HEIC to JPG</span></nav>
+    <h1>How to turn iPhone HEIC photos into JPG</h1>
+    <p class="lede">Windows asks for a codec, upload forms reject the file, old editors won’t open it. Fix it in under a minute — the photo never leaves your device.</p>
+
+    <h2>Steps</h2>
+    <ol>
+      <li><strong>Open <a href="/tools/heic-to-jpg/">HEIC to JPG</a></strong>.</li>
+      <li><strong>Drop the </strong>.heic / .heif files (several at once is fine).</li>
+      <li><strong>Leave quality at 0.92</strong> — visually identical to the original; lower to 0.8 if the result should be smaller for messaging.</li>
+      <li><strong>Download each JPG.</strong> Dimensions stay the same as the iPhone photo; the tool shows size before → after.</li>
+    </ol>
+
+    <h2>Why HEIC exists, and why it breaks things</h2>
+    <p>
+      iPhones save photos as HEIC — the HEIF container with HEVC compression — because it is about half the size of a
+      JPEG at the same quality. The catch is support: Windows needs an extra codec, Android often can’t read it, and
+      most web forms only accept JPG or PNG. A JPG opens everywhere.
+    </p>
+
+    <h2>Prefer the phone to shoot JPG?</h2>
+    <p>
+      Settings → Camera → Formats → <strong>Most Compatible</strong> makes iPhone capture JPEG directly. You trade the
+      smaller files and some depth data, but nothing ever needs converting again.
+    </p>
+
+    <h2>Privacy</h2>
+    <p>
+      Decoding runs in your browser using a WebAssembly build of libheif; the photo is processed locally and never
+      uploaded. See <a href="/how-it-works/">how this site works</a>.
+    </p>
+
+    <nav class="tool-links" aria-label="Related">
+      <a href="/tools/heic-to-jpg/">HEIC to JPG</a>
+      <a href="/tools/image-compressor/">Image Compressor</a>
+      <a href="/tools/images/">All image tools</a>
+    </nav>
+  </div>
+</Base>
